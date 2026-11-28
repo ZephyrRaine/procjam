@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<objects serializationModel="Studio.02.03.00">
+	<object class="MasterAssetFolder" id="{8971925b-4cd7-4dba-889a-a6aaa87afcb2}">
+		<property name="assetDirectory">
+			<value>Assets</value>
+		</property>
+	</object>
+</objects>
