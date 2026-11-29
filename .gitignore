@@ -4,7 +4,7 @@ coverage/*
 !coverage/.gdignore
 
 .godot/
-bin/
+./bin/
 obj/
 .generated/
 .vs/
