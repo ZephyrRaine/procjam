@@ -1,6 +1,9 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <objects serializationModel="Studio.02.03.00">
 	<object class="Workspace" id="{e220853b-5490-480c-acb3-99c2b419b2b3}">
+		<property name="builtBanksOutputDirectory">
+			<value>../../assets/audio</value>
+		</property>
 		<relationship name="masterEventFolder">
 			<destination>{3190b3d5-a995-4f3f-9e5d-830089f891c9}</destination>
 		</relationship>

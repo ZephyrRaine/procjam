@@ -5,6 +5,7 @@ using Chickensoft.GameTools.Displays;
 
 #if RUN_TESTS
 using System.Reflection;
+using Chickensoft.GameTools.Environment;
 using Chickensoft.GoDotTest;
 using Chickensoft.GodotNodeInterfaces;
 #endif
