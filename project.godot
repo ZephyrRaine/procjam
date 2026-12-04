@@ -19,6 +19,10 @@ run/main_scene="res://src/Main.tscn"
 config/features=PackedStringArray("4.8", "C#", "Mobile")
 config/icon="res://icon.png"
 
+[audio]
+
+buses/default_bus_layout="uid://ccbsnm0h23poc"
+
 [autoload]
 
 ImGuiRoot="*res://addons/imgui-godot/data/ImGuiRoot.tscn"
