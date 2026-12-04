@@ -6,16 +6,16 @@ namespace PROCJAM;
 
 public partial class Simulation : Node
 {
-  
+
   public struct Agent
   {
     public Vector2 Position;
     public float Angle;
-    public float RemainingLife;
-    public int SpeciesIndex;
+    // public float RemainingLife;
+    // public int SpeciesIndex;
   }
 
-  [Export] public int MaxAgents { get; set; } = 1000;
+  [Export] public int MaxAgents { get; set; } = 5;
   [Export] public Vector2 SpawnPos { get; set; } = new Vector2(0.5f, 0.5f);
   [Export] public int HyphaeLife { get; set; } = 100;
   [Export] public int StepPerFrame { get; set; } = 1;
@@ -31,7 +31,9 @@ public partial class Simulation : Node
     {
       Vector2 startPos = SpawnPos;
       float angle = GD.Randf() * Mathf.Tau;
-      agents[i] = new Agent() { Position = startPos, Angle = angle, RemainingLife = HyphaeLife };
+      // agents[i] = new Agent() { Position = startPos, Angle = 1f, RemainingLife = HyphaeLife };
+      agents[i] = new Agent() { Angle = 1f, Position = new Vector2(i, 2f) };
+      GD.Print($"(before) Agent {i} : pos : {agents[i].Position} - angle : {agents[i].Angle}");
     }
 
     // load pipeline and shader
@@ -39,8 +41,9 @@ public partial class Simulation : Node
     var shaderFile = GD.Load<RDShaderFile>("res://src/mycelium/simulation.glsl");
     var shaderBytecode = shaderFile.GetSpirV();
     var shader = rd.ShaderCreateFromSpirV(shaderBytecode);
-    
+
     // convert the agent array into a buffer that the compute shader uses.
+    // Tableau de struct => Span bytes => Array de bytes
     byte[] inputBytes = MemoryMarshal.AsBytes(agents.AsSpan()).ToArray();
     var buffer = rd.StorageBufferCreate((uint)inputBytes.Length, inputBytes);
 
@@ -61,12 +64,22 @@ public partial class Simulation : Node
     rd.ComputeListBindUniformSet(computeList, uniformSet, 0);
     rd.ComputeListDispatch(computeList, xGroups: 8, yGroups: 8, zGroups: 1);
     rd.ComputeListEnd();
+
+    rd.Submit();
+    rd.Sync();
+
+    var outputBytes = rd.BufferGetData(buffer).AsSpan(); //Array de bytes
+    var agentsRead = MemoryMarshal.Cast<byte, Agent>(outputBytes).ToArray();
+    for (var i = 0; i < agentsRead.Length; i++)
+    {
+      GD.Print($"(after) Agent {i} : pos : {agentsRead[i].Position} - angle : {agentsRead[i].Angle}");
+    }
   }
 
 
   void RunSimulation()
   {
-    
+
   }
   public override void _Ready()
   {
@@ -90,4 +103,3 @@ public partial class Simulation : Node
 
 
 }
-
