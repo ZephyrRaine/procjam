@@ -33,7 +33,6 @@ disable_3d = true
 size = Vector2i(2048, 2048)
 
 [node name="ColorRect" type="ColorRect" parent="SubViewport" unique_id=736645504]
-visible = false
 material = SubResource("ShaderMaterial_2c5w0")
 anchors_preset = 15
 anchor_right = 1.0
@@ -42,10 +41,7 @@ grow_horizontal = 2
 grow_vertical = 2
 
 [node name="TextureRect" type="TextureRect" parent="." unique_id=494756349]
-visible = false
 layout_mode = 0
 offset_right = 932.0
 offset_bottom = 848.0
 texture = SubResource("ViewportTexture_kqvf5")
-
-[node name="FmodAudioStreamPlayer" type="FmodAudioStreamPlayer" parent="." unique_id=203585800]
