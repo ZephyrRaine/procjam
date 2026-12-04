@@ -9,16 +9,18 @@ public partial class Simulation : Node
 
   public struct Agent
   {
-    public Vector2 Position;
+    public float X;
+    public float Y;
     public float Angle;
-    // public float RemainingLife;
-    // public int SpeciesIndex;
+    public float RemainingLife;
+    public uint SpeciesIndex;
   }
 
   [Export] public int MaxAgents { get; set; } = 5;
   [Export] public Vector2 SpawnPos { get; set; } = new Vector2(0.5f, 0.5f);
   [Export] public int HyphaeLife { get; set; } = 100;
   [Export] public int StepPerFrame { get; set; } = 1;
+
 
   private void InitGpu()
   {
@@ -31,9 +33,8 @@ public partial class Simulation : Node
     {
       Vector2 startPos = SpawnPos;
       float angle = GD.Randf() * Mathf.Tau;
-      // agents[i] = new Agent() { Position = startPos, Angle = 1f, RemainingLife = HyphaeLife };
-      agents[i] = new Agent() { Angle = 1f, Position = new Vector2(i, 2f) };
-      GD.Print($"(before) Agent {i} : pos : {agents[i].Position} - angle : {agents[i].Angle}");
+      agents[i] = new Agent() { Angle = 1f, X = i, Y = 2f, RemainingLife = HyphaeLife, SpeciesIndex=0};
+      GD.Print($"(before) Agent {i} : pos : {agents[i].X},{agents[i].Y} - angle : {agents[i].Angle}");
     }
 
     // load pipeline and shader
@@ -44,7 +45,7 @@ public partial class Simulation : Node
 
     // convert the agent array into a buffer that the compute shader uses.
     // Tableau de struct => Span bytes => Array de bytes
-    byte[] inputBytes = MemoryMarshal.AsBytes(agents.AsSpan()).ToArray();
+    byte[] inputBytes = MemoryMarshal.Cast<Agent, byte>(agents.AsSpan()).ToArray();
     var buffer = rd.StorageBufferCreate((uint)inputBytes.Length, inputBytes);
 
     // give the buffer to the shader
@@ -62,7 +63,7 @@ public partial class Simulation : Node
     var computeList = rd.ComputeListBegin();
     rd.ComputeListBindComputePipeline(computeList, pipeline);
     rd.ComputeListBindUniformSet(computeList, uniformSet, 0);
-    rd.ComputeListDispatch(computeList, xGroups: 8, yGroups: 8, zGroups: 1);
+    rd.ComputeListDispatch(computeList, xGroups: (uint)MaxAgents, yGroups: 1, zGroups: 1);
     rd.ComputeListEnd();
 
     rd.Submit();
@@ -72,7 +73,8 @@ public partial class Simulation : Node
     var agentsRead = MemoryMarshal.Cast<byte, Agent>(outputBytes).ToArray();
     for (var i = 0; i < agentsRead.Length; i++)
     {
-      GD.Print($"(after) Agent {i} : pos : {agentsRead[i].Position} - angle : {agentsRead[i].Angle}");
+      GD.Print($"(before) Agent {i} : pos : {agentsRead[i].X},{agentsRead[i].Y} - angle : {agentsRead[i].Angle}");
+
     }
   }
 
@@ -84,7 +86,7 @@ public partial class Simulation : Node
   public override void _Ready()
   {
     InitGpu();
-    GD.Print("hy");
+    GD.Print("after init gpu");
   }
 
   public override void _PhysicsProcess(double delta)
