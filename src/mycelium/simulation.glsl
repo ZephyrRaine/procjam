@@ -19,6 +19,7 @@ struct Params {
     uint height;
     float life;
     float delta;
+    float time;
 };
 
 
@@ -40,13 +41,28 @@ layout(set = 0, binding = 2, std430) readonly buffer ParamsBuffer
 params_buffer;
 
 
+uint hash(uint state) {
+    state ^= 2747636419u;
+    state *= 2654435769u;
+    state ^= state >> 16;
+    state *= 2654435769u;
+    state ^= state >> 16;
+    state *= 2654435769u;
+    return state;
+}
+
+float scaleToRange01(uint state) {
+    return min(1, max(0, float(state) / 4294967295.0));
+}
+
 // The code we want to execute in each invocation
 void main() {
-    // gl_GlobalInvocationID.x uniquely identifies this invocation across all work groups
-    agent_buffer.data[gl_GlobalInvocationID.x].angle += 1;
+    Agent current_agent = agent_buffer.data[gl_GlobalInvocationID.x];
 
-		agent_buffer.data[gl_GlobalInvocationID.x].angle = 1.0 - texture(INPUT_TEXTURE, vec2(0.0,0.0)).x;
+		agent_buffer.data[gl_GlobalInvocationID.x].x++;
+    vec2 agent_uv = vec2(current_agent.x / params_buffer.params.width, current_agent.y / params_buffer.params.height); 
+    
 		vec4 color = vec4(1.0, 0.0, 1.0, 1.0); // Calculated by Compute Shader
-		ivec2 texel = ivec2(gl_GlobalInvocationID.xy);
+		ivec2 texel = ivec2(int(agent_uv.x * 512), int(agent_uv.y * 512));
 		imageStore(OUTPUT_TEXTURE, texel, color);
 }
