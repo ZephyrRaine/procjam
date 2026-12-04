@@ -13,6 +13,6 @@ obj/
 *.old
 *.translation
 
-fmod/*/.user/
-fmod/*/.unsaved/
+fmod/*/.user
+fmod/*/.unsaved
 fmod/*/.cache
