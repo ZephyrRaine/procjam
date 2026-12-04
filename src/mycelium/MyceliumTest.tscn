@@ -1,0 +1,6 @@
+[gd_scene format=3 uid="uid://dw3ext5jtvh8f"]
+
+[ext_resource type="Script" uid="uid://bggcxd16x808e" path="res://src/mycelium/Simulation.cs" id="1_ev6fp"]
+
+[node name="MyceliumTest" type="Node2D" unique_id=1985763870]
+script = ExtResource("1_ev6fp")

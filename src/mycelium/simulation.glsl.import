@@ -1,0 +1,14 @@
+[remap]
+
+importer="glsl"
+type="RDShaderFile"
+uid="uid://hduiye5gnsx0"
+path="res://.godot/imported/simulation.glsl-14ea1333c7abd36b7c7da7578f28e51f.res"
+
+[deps]
+
+source_file="res://src/mycelium/simulation.glsl"
+dest_files=["res://.godot/imported/simulation.glsl-14ea1333c7abd36b7c7da7578f28e51f.res"]
+
+[params]
+
