@@ -20,8 +20,14 @@ layout(set = 0, binding = 0, std430) restrict buffer AngleBuffer {
 }
 agent_buffer;
 
+layout(r8, binding = 1) restrict uniform image2D map;
+
 // The code we want to execute in each invocation
 void main() {
     // gl_GlobalInvocationID.x uniquely identifies this invocation across all work groups
     agent_buffer.data[gl_GlobalInvocationID.x].angle += 1;
+
+    // Grab the current pixel's position from the ID of this specific invocation ("thread").
+	  ivec2 coords = ivec2(gl_GlobalInvocationID.xy);
+	  ivec2 dimensions = imageSize(map);
 }
