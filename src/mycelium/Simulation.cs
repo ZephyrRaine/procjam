@@ -1,15 +1,22 @@
+namespace PROCJAM;
+
+using ComputeShader.Compute;
 using Godot;
 using System.Runtime.InteropServices;
-namespace PROCJAM;
+using static Godot.CanvasItem;
 
 public partial class Simulation : Node
 {
 
-  public enum Buffers
+  private enum Buffers
   {
-    Agent, Map, Params, Trail
+    Agent,
+    Params,
+    Environment,
+    Trail
   }
-  public struct Params
+
+  private struct SimulationParams
   {
     public uint NumAgents;
     public uint Spawn_x;
@@ -21,7 +28,7 @@ public partial class Simulation : Node
     public float Time;
   };
 
-  public struct Agent
+  private struct AgentData
   {
     public float X;
     public float Y;
@@ -30,26 +37,11 @@ public partial class Simulation : Node
     public uint SpeciesIndex;
   }
 
-  public RenderingDevice Rd;
-  public Rid TrailMapRid;
-
-  [Export] public int StepPerFrame { get; set; } = 1;
-
-  [Export] public TextureRect TextureRect { get; set; }
-  [Export] public Texture2D EnvironmentTexture;
-
-  public Params agent_params;
-
-  public Rid params_buffer;
-  public Rid agents_buffer;
-  public Rid pipeline;
-  public Rid uniformSet;
-
-  public Params GetDefaultParams()
+  private SimulationParams GetDefaultParams()
   {
-    return new Params()
+    return new SimulationParams()
     {
-      NumAgents = 10,
+      NumAgents = 100,
       Spawn_x = 42,
       Spawn_y = 0,
       Width = 512,
@@ -59,187 +51,99 @@ public partial class Simulation : Node
     };
   }
 
-  internal static byte[] ConvertToBytes<T>(T param) where T : struct
-  {
-    var size = Marshal.SizeOf(param);
-    var arr = new byte[size];
+  [Export] public int StepPerFrame { get; set; } = 1;
 
-    var ptr = Marshal.AllocHGlobal(size);
-    Marshal.StructureToPtr(param, ptr, true);
-    Marshal.Copy(ptr, arr, 0, size);
-    Marshal.FreeHGlobal(ptr);
+  [Export] public TextureRect TextureRect { get; set; }
+  [Export] public Texture2D EnvironmentTexture;
+  private ComputeManager _computeManager;
+  private SimulationParams _simulationParams;
 
-    return arr;
-  }
-
-
-  private RDUniform InitParams()
-  {
-    Byte[] param_bytes = ConvertToBytes(agent_params);
-    params_buffer = Rd.StorageBufferCreate((uint)param_bytes.Length, param_bytes);
-
-
-    var uniform = new RDUniform
-    {
-      UniformType = RenderingDevice.UniformType.StorageBuffer,
-      Binding = (int)Buffers.Params,
-    };
-    uniform.AddId(params_buffer);
-    return uniform;
-  }
-
-
-  private void InitGpu()
-  {
-    // Following https://docs.godotengine.org/en/latest/tutorials/shaders/compute_shaders.html
-    // every line is not cristal clear. 
-    agent_params = GetDefaultParams();
-    // Initialize agents 
-    Agent[] agents = new Agent[agent_params.NumAgents];
-    var random = new RandomNumberGenerator();
-
-    for (int i = 0; i < agents.Length; i++)
-    {
-      float angle = GD.Randf() * Mathf.Tau;
-      agents[i] = new Agent() { Angle = 1f, X = random.RandiRange(0, 512), Y = random.RandiRange(0, 512), RemainingLife = agent_params.Life, SpeciesIndex = 0 };
-      GD.Print($"(before) Agent {i} : pos : {agents[i].X},{agents[i].Y} - angle : {agents[i].Angle}");
-    }
-
-    // load pipeline and shader
-    Rd = RenderingServer.CreateLocalRenderingDevice();
-    var shaderFile = GD.Load<RDShaderFile>("res://src/mycelium/simulation.glsl");
-    var shaderBytecode = shaderFile.GetSpirV();
-    var shader = Rd.ShaderCreateFromSpirV(shaderBytecode);
-
-    // convert the agent array into a buffer that the compute shader uses.
-    // Tableau de struct => Span bytes => Array de bytes
-    byte[] inputBytes = MemoryMarshal.Cast<Agent, byte>(agents.AsSpan()).ToArray();
-    agents_buffer = Rd.StorageBufferCreate((uint)inputBytes.Length, inputBytes);
-
-    // give the buffer to the shader
-    var uniform = new RDUniform
-    {
-      UniformType = RenderingDevice.UniformType.StorageBuffer,
-      Binding = (int)Buffers.Agent,
-    };
-    uniform.AddId(agents_buffer);
-
-    var map_format = new RDTextureFormat
-    {
-      Format = RenderingDevice.DataFormat.R32G32B32A32Sfloat,
-      Width = 512,
-      Height = 512,
-      UsageBits = RenderingDevice.TextureUsageBits.StorageBit | RenderingDevice.TextureUsageBits.CanUpdateBit | RenderingDevice.TextureUsageBits.CanCopyFromBit
-    };
-
-    var outputImage = Image.CreateEmpty(512, 512, false, Image.Format.Rgbaf);
-    TrailMapRid = Rd.TextureCreate(map_format, new RDTextureView(), [outputImage.GetData()]);
-
-    var map_uniform = new RDUniform
-    {
-      UniformType = RenderingDevice.UniformType.Image,
-      Binding = (int)Buffers.Trail,
-    };
-    map_uniform.AddId(TrailMapRid);
-
-    var sampler_state = new RDSamplerState();
-    var sampler = Rd.SamplerCreate(sampler_state);
-    var image = EnvironmentTexture.GetImage();
-    image.Convert(Image.Format.Rgbaf);
-
-    var environmentMapFormat = new RDTextureFormat
-    {
-      Format = RenderingDevice.DataFormat.R32G32B32A32Sfloat,
-      Width = (uint)image.GetWidth(),
-      Height = (uint)image.GetHeight(),
-      UsageBits = RenderingDevice.TextureUsageBits.CanCopyFromBit | RenderingDevice.TextureUsageBits.SamplingBit | RenderingDevice.TextureUsageBits.CanUpdateBit
-    };
-
-    var view = new RDTextureView();
-
-    var environmentTex = Rd.TextureCreate(environmentMapFormat, view, [image.GetData()]);
-    var environmentSamplerUniform = new RDUniform
-    {
-      UniformType = RenderingDevice.UniformType.SamplerWithTexture,
-      Binding = (int)Buffers.Map
-    };
-    environmentSamplerUniform.AddId(sampler);
-    environmentSamplerUniform.AddId(environmentTex);
-
-    var params_uniforms = InitParams();
-    uniformSet = Rd.UniformSetCreate([uniform, environmentSamplerUniform, params_uniforms, map_uniform], shader, 0);
-
-    // Create a compute pipeline
-    pipeline = Rd.ComputePipelineCreate(shader);
-    var computeList = Rd.ComputeListBegin();
-    Rd.ComputeListBindComputePipeline(computeList, pipeline);
-    Rd.ComputeListBindUniformSet(computeList, uniformSet, 0);
-    Rd.ComputeListDispatch(computeList, xGroups: agent_params.NumAgents, yGroups: 1, zGroups: 1);
-    Rd.ComputeListEnd();
-  }
-
-  /*
-
-  public void UpdateBuffer(int bufferId, byte[] data) {
-      Rd.BufferUpdate(RidLookup[bufferId], 0, (uint)data.Length, data);
-  }
-
-  */
-
-  private void RunSimulation(double delta)
-  {
-
-    var data = ConvertToBytes(agent_params with
-    {
-      Delta = (float)delta,
-      Time = Time.GetTicksMsec()
-    });
-
-    Rd.BufferUpdate(
-        params_buffer,
-        0,
-        (uint)data.Length,
-        data
-    );
-
-    var computeList = Rd.ComputeListBegin();
-    Rd.ComputeListBindComputePipeline(computeList, pipeline);
-    Rd.ComputeListBindUniformSet(computeList, uniformSet, 0);
-    Rd.ComputeListDispatch(computeList, xGroups: agent_params.NumAgents, yGroups: 1, zGroups: 1);
-    Rd.ComputeListEnd();
-
-
-    Rd.Submit();
-    Rd.Sync();
-
-
-    GD.Print(Time.GetTicksMsec());
-
-    var byteData = Rd.TextureGetData(TrailMapRid, 0);
-    var resultTexture = Image.CreateFromData(512, 512, false, Image.Format.Rgbaf, byteData);
-
-    var outputBytes = Rd.BufferGetData(agents_buffer).AsSpan(); //Array de bytes
-    var agentsRead = MemoryMarshal.Cast<byte, Agent>(outputBytes).ToArray();
-    for (var i = 0; i < agentsRead.Length; i++)
-    {
-      GD.Print($"(before) Agent {i} : pos : {agentsRead[i].X},{agentsRead[i].Y} - angle : {agentsRead[i].Angle}");
-
-    }
-
-    TextureRect.Texture = ImageTexture.CreateFromImage(resultTexture);
-  }
+  private ImageTexture _trailsDisplayTexture;
+  private byte[] _trailsReadData;
+  private ImageTexture _environmentDisplayTexture;
+  private byte[] _environmentReadData;
+  private Sprite2D _displaySprite;
+  private double _time;
 
   public override void _Ready()
   {
-    InitGpu();
-    GD.Print("after init gpu");
+    InitCompute();
+
+    var displayShaderMaterial = new ShaderMaterial { Shader = GD.Load<Shader>("res://src/display/DisplayShader.gdshader") };
+    displayShaderMaterial.SetShaderParameter("trailMap", _trailsDisplayTexture);
+
+    var size = GetViewport().GetVisibleRect().Size;
+    // Create the Sprite node
+    _displaySprite = new Sprite2D
+    {
+      TextureFilter = TextureFilterEnum.Linear,
+      // We are using a different texture in case we want to upscale, etc.
+      // This could change, without impacting the way the world is represented
+      Texture = ImageTexture.CreateFromImage(
+            Image.CreateEmpty((int)size.X, (int)size.Y, false, Image.Format.Rgba8)
+        ),
+      Material = displayShaderMaterial
+    };
+
+    // Add it to the world
+    AddChild(_displaySprite);
+  }
+  private void InitCompute()
+  {
+    //Managers init
+    _computeManager = new ComputeManager();
+    _simulationParams = GetDefaultParams();
+
+    // Initialize agents 
+    var agents = new AgentData[_simulationParams.NumAgents];
+    var random = new RandomNumberGenerator();
+
+    for (var i = 0; i < agents.Length; i++)
+    {
+      var angle = GD.Randf() * Mathf.Tau;
+      agents[i] = new AgentData() { Angle = angle, X = random.RandiRange(0, 512), Y = random.RandiRange(0, 512), RemainingLife = _simulationParams.Life, SpeciesIndex = 0 };
+    }
+
+    // EnvironmentImage generated by res://src/environment/fractal.gdshader
+    var environmentImage = EnvironmentTexture.GetImage();
+    _environmentDisplayTexture = ImageTexture.CreateFromImage(environmentImage);
+    _environmentReadData = environmentImage.GetData();
+
+    // Agents trail map 
+    var trailsImage = Image.CreateEmpty(512, 512, false, Image.Format.Rgba8);
+    _trailsDisplayTexture = ImageTexture.CreateFromImage(trailsImage);
+    _trailsReadData = trailsImage.GetData();
+
+    _computeManager
+      .AddPipeline("res://src/mycelium/simulation.glsl", _simulationParams.NumAgents, 1, 1)
+      .StoreAndAddStep((int)Buffers.Agent, agents)
+      .StoreAndAddStep((int)Buffers.Params, _simulationParams)
+      .StoreAndAddStep((int)Buffers.Environment, _environmentReadData)
+      .StoreAndAddStep((int)Buffers.Trail, _trailsReadData)
+      .Build();
   }
 
-  public override void _PhysicsProcess(double delta)
+  public override void _Process(double delta)
   {
-    for (int i = 0; i < StepPerFrame; i++)
+    _time += delta;
+
+    _computeManager.UpdateBuffer(
+      (int)Buffers.Params,
+      _simulationParams with
+      {
+        Delta = (float)delta,
+        Time = (float)_time,
+      }
+      );
+
+    _computeManager.Execute();
+
+    if (_computeManager.JustSynced)
     {
-      RunSimulation(delta);
+      _trailsReadData = _computeManager.GetDataFromBuffer((int)Buffers.Trail);
+      _trailsDisplayTexture.Update(
+        Image.CreateFromData((int)_simulationParams.Width, (int)_simulationParams.Height, false, Image.Format.Rgba8, _trailsReadData)
+              );
     }
   }
 }

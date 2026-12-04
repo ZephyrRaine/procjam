@@ -17,9 +17,8 @@ shader_parameter/color_low = Color(1, 1, 1, 1)
 shader_parameter/color_mid = Color(0.5, 0.5, 0.5, 1)
 shader_parameter/color_high = Color(0, 0, 0, 1)
 
-[node name="MyceliumTest" type="Node2D" unique_id=1985763870 node_paths=PackedStringArray("TextureRect")]
+[node name="MyceliumTest" type="Node2D" unique_id=1985763870]
 script = ExtResource("1_ev6fp")
-TextureRect = NodePath("TextureRect")
 EnvironmentTexture = ExtResource("2_8sytk")
 
 [node name="SubViewport" type="SubViewport" parent="." unique_id=670876452]
@@ -33,7 +32,3 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-
-[node name="TextureRect" type="TextureRect" parent="." unique_id=810397797]
-offset_right = 932.0
-offset_bottom = 848.0
