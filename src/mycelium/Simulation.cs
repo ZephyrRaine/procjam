@@ -21,6 +21,8 @@ public partial class Simulation : Node
   [Export] public int HyphaeLife { get; set; } = 100;
   [Export] public int StepPerFrame { get; set; } = 1;
 
+  [Export] public Texture2D EnvironmentTexture;
+
 
   private void InitGpu()
   {
@@ -33,7 +35,7 @@ public partial class Simulation : Node
     {
       Vector2 startPos = SpawnPos;
       float angle = GD.Randf() * Mathf.Tau;
-      agents[i] = new Agent() { Angle = 1f, X = i, Y = 2f, RemainingLife = HyphaeLife, SpeciesIndex=0};
+      agents[i] = new Agent() { Angle = 1f, X = i, Y = 2f, RemainingLife = HyphaeLife, SpeciesIndex = 0 };
       GD.Print($"(before) Agent {i} : pos : {agents[i].X},{agents[i].Y} - angle : {agents[i].Angle}");
     }
 
@@ -74,7 +76,6 @@ public partial class Simulation : Node
     for (var i = 0; i < agentsRead.Length; i++)
     {
       GD.Print($"(before) Agent {i} : pos : {agentsRead[i].X},{agentsRead[i].Y} - angle : {agentsRead[i].Angle}");
-
     }
   }
 
