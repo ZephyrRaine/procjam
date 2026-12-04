@@ -22,6 +22,7 @@ public partial class Simulation : Node
   [Export] public int StepPerFrame { get; set; } = 1;
 
   [Export] public Texture texture { get; set; }
+  [Export] public TextureRect TextureRect { get; set; }
 
 
   private void InitGpu()
@@ -60,13 +61,14 @@ public partial class Simulation : Node
 
     var map_format = new RDTextureFormat
     {
-      Format = RenderingDevice.DataFormat.R8Unorm,
+      Format = RenderingDevice.DataFormat.R32G32B32A32Sfloat,
       Width = 512,
       Height = 512,
       UsageBits = RenderingDevice.TextureUsageBits.StorageBit | RenderingDevice.TextureUsageBits.CanUpdateBit | RenderingDevice.TextureUsageBits.CanCopyFromBit
     };
 
-    var map_rid = rd.TextureCreate(map_format, new RDTextureView());
+    var outputImage = Image.CreateEmpty(512, 512, false, Image.Format.Rgbaf);
+    var map_rid = rd.TextureCreate(map_format, new RDTextureView(), [outputImage.GetData()]);
 
     var map_uniform = new RDUniform
     {
@@ -75,7 +77,33 @@ public partial class Simulation : Node
     };
     map_uniform.AddId(map_rid);
 
-    var uniformSet = rd.UniformSetCreate([uniform, map_uniform], shader, 0);
+
+
+    var sampler_state = new RDSamplerState();
+    var sampler = rd.SamplerCreate(sampler_state);
+    var image = EnvironmentTexture.GetImage();
+    image.Convert(Image.Format.Rgbaf);
+
+    var environmentMapFormat = new RDTextureFormat
+    {
+      Format = RenderingDevice.DataFormat.R32G32B32A32Sfloat,
+      Width = (uint)image.GetWidth(),
+      Height = (uint)image.GetHeight(),
+      UsageBits = RenderingDevice.TextureUsageBits.CanCopyFromBit | RenderingDevice.TextureUsageBits.SamplingBit | RenderingDevice.TextureUsageBits.CanUpdateBit
+    };
+
+    var view = new RDTextureView();
+
+    var environmentTex = rd.TextureCreate(environmentMapFormat, view, [image.GetData()]);
+    var environmentSamplerUniform = new RDUniform
+    {
+      UniformType = RenderingDevice.UniformType.SamplerWithTexture,
+      Binding = 2
+    };
+    environmentSamplerUniform.AddId(sampler);
+    environmentSamplerUniform.AddId(environmentTex);
+
+    var uniformSet = rd.UniformSetCreate([uniform, map_uniform, environmentSamplerUniform], shader, 0);
 
     // Create a compute pipeline
     var pipeline = rd.ComputePipelineCreate(shader);
@@ -88,11 +116,16 @@ public partial class Simulation : Node
     rd.Submit();
     rd.Sync();
 
+    var byteData = rd.TextureGetData(map_rid, 0);
+    var resultTexture = Image.CreateFromData(512, 512, false, Image.Format.Rgbaf, byteData);
+
+    TextureRect.Texture = ImageTexture.CreateFromImage(resultTexture);
+
     var outputBytes = rd.BufferGetData(buffer).AsSpan(); //Array de bytes
     var agentsRead = MemoryMarshal.Cast<byte, Agent>(outputBytes).ToArray();
     for (var i = 0; i < agentsRead.Length; i++)
     {
-      GD.Print($"(before) Agent {i} : pos : {agentsRead[i].X},{agentsRead[i].Y} - angle : {agentsRead[i].Angle}");
+      GD.Print($"(after) Agent {i} : pos : {agentsRead[i].X},{agentsRead[i].Y} - angle : {agentsRead[i].Angle}");
 
     }
   }
@@ -123,7 +156,7 @@ public partial class Simulation : Node
   {
     for (int i = 0; i < StepPerFrame; i++)
     {
-      RunSimulation();
+      //RunSimulation();
     }
   }
 }

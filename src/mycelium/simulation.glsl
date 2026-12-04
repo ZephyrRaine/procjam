@@ -9,7 +9,7 @@ struct Agent {
   uint specie;
 };
 
-layout(set = 0, binding = 0) uniform sampler2D INPUT_TEXTURE;
+layout(set = 0, binding = 2) uniform sampler2D INPUT_TEXTURE;
 
 // Invocations in the (x, y, z) dimension
 layout(local_size_x = 1, local_size_y = 1, local_size_z = 1) in;
@@ -20,14 +20,15 @@ layout(set = 0, binding = 0, std430) restrict buffer AngleBuffer {
 }
 agent_buffer;
 
-layout(r8, binding = 1) restrict uniform image2D map;
+layout(rgba32f, set = 0, binding = 1) restrict uniform image2D OUTPUT_TEXTURE;
 
 // The code we want to execute in each invocation
 void main() {
     // gl_GlobalInvocationID.x uniquely identifies this invocation across all work groups
     agent_buffer.data[gl_GlobalInvocationID.x].angle += 1;
 
-    // Grab the current pixel's position from the ID of this specific invocation ("thread").
-	  ivec2 coords = ivec2(gl_GlobalInvocationID.xy);
-	  ivec2 dimensions = imageSize(map);
+		agent_buffer.data[gl_GlobalInvocationID.x].angle = 1.0 - texture(INPUT_TEXTURE, vec2(0.0,0.0)).x;
+		vec4 color = vec4(1.0, 0.0, 1.0, 1.0); // Calculated by Compute Shader
+		ivec2 texel = ivec2(gl_GlobalInvocationID.xy);
+		imageStore(OUTPUT_TEXTURE, texel, color);
 }
