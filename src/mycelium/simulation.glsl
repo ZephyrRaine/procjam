@@ -10,6 +10,12 @@ struct Params {
     int width;
     int height;
     float life;
+    float lifeRandRatio;
+    float moveSpeed;
+    int sensorSize;
+    float sensorOffsetDst;
+    int sensorAngleDegrees;
+    float turnSpeed;
     float trail_weight;
     float delta;
     float time;
@@ -22,7 +28,7 @@ struct Agent {
   float life;
   uint specie;
 };
-layout(local_size_x = 1, local_size_y = 1, local_size_z = 1) in;
+layout(local_size_x = 256, local_size_y = 1, local_size_z = 1) in;
 
 // A binding to the buffer we create in our script
 layout(set = 0, binding = 0, std430) restrict buffer AngleBuffer {
@@ -129,6 +135,42 @@ vec3 checkEnv(vec2 pos, float angle, float increment)
   return checked;
 }
 
+float sense(Agent agent, float sensorAngleOffset) {
+    uint id = gl_GlobalInvocationID.x;
+
+    int width = params_buffer.params.width;
+    int height = params_buffer.params.height;
+    int sensorSize = params_buffer.params.sensorSize;
+    float sensorOffsetDst = params_buffer.params.sensorOffsetDst;
+
+    float sensorAngle = agent.angle + sensorAngleOffset;
+    vec2 sensorDir = vec2(cos(sensorAngle), sin(sensorAngle));
+
+    vec2 sensorPos = vec2(agent.x, agent.y) + sensorDir * sensorOffsetDst;
+    int sensorCenterX = int(sensorPos.x);
+    int sensorCenterY = int(sensorPos.y);
+
+    float sum = 0.0;
+
+    //    ivec4 senseWeight = agent.speciesMask * 2 - 1;
+
+    for (int offsetY = -sensorSize; offsetY <= sensorSize; offsetY++) {
+        int sampleY = int(mod(sensorCenterY + offsetY, height));
+        uint row = sampleY * width;
+
+        for (int offsetX = -sensorSize; offsetX <= sensorSize; offsetX++) {
+            int sampleX = int(mod(sensorCenterX + offsetX, width));
+            uint cell = row + sampleX;
+
+            vec4 color = parseCombinedColor(trailMapRead_buffer.data[cell]);
+            // sum += dot(agent.type == 1 ? vec4(1, -0.5, -1, 0) : vec4(-4, 0.75, -1, 0), color);
+            sum += dot(vec4(1, 1, 1, 1), color);
+        }
+    }
+
+    return sum;
+}
+
 // The code we want to execute in each invocation
 void main() {
     uint numAgents = params_buffer.params.numAgents;
@@ -139,8 +181,12 @@ void main() {
     float life = params_buffer.params.life;
     float delta = params_buffer.params.delta;
     float time = params_buffer.params.time;
+    float moveSpeed = params_buffer.params.moveSpeed;
     float trail_weight = params_buffer.params.trail_weight;
-  
+    float sensorAngleDegrees = params_buffer.params.sensorAngleDegrees;
+    float turnSpeed = params_buffer.params.turnSpeed;
+    float lifeRandRatio  = params_buffer.params.lifeRandRatio;
+
     uint id = gl_GlobalInvocationID.x;
 
     //this is where we can manage the pool, numAgents and maxAgents could both exist
@@ -156,11 +202,12 @@ void main() {
     float newAngle = agent.angle;
     //only one random used on each iteration, might be bad or not idk
     uint random = hash(uint(pos.y * width + pos.x * height) + hash(id + uint(time * 100000.0)));
+  
 
     //If an agent has died in the previous frame we "reset" it
     if(agent.life <= 0.0)
     {
-      newLife = life;
+      newLife = life * scaleToRange01(random) * lifeRandRatio;
       pos = vec2(spawn_x, spawn_y);
       newAngle = scaleToRange01(random) * TAU;
     }
@@ -171,37 +218,34 @@ void main() {
     //seeks "whiter" environment
     float winner = max(samples.z, max(samples.x, samples.y));
 
+    float sensorAngleRad = sensorAngleDegrees * (3.1415 * 0.00555555555);
+    float weightForward = sense(agent, 0.0);
+    float weightLeft = sense(agent, sensorAngleRad);
+    float weightRight = sense(agent, -sensorAngleRad);
+    float randomSteerStrength = scaleToRange01(random);
 
-    // //i removed everything to "smooth" movement but it was something like : 
-    // // newAngle += (random - 0.5) * 2.0 + torqueSpeed * deltaTime etc
-    // if(winner == samples.y)
-    // {
-    //   newAngle = newAngle;
-    // }
-    // else if(winner == samples.x)
-    // {
-    //   newAngle -= increment;
-    // }
-    // else if(winner == samples.z)
-    // {
-    //   newAngle += increment;
-    // }
-    
-    vec2 direction = vec2(cos(agent.angle), sin(agent.angle));
-    vec2 newPos = pos + direction * delta * 10;
-
-    
-    // Wrap...
-    if (newPos.x < 0.0 || newPos.x >= float(width)) {
-        newPos.x = mod(newPos.x, float(width));
+    // Continue in same direction
+    if (weightForward > weightLeft && weightForward > weightRight) {
+        newAngle += 0.0;
+    }
+    // Turn randomly
+    else if (weightForward < weightLeft && weightForward < weightRight) {
+        newAngle += (randomSteerStrength - 0.5) * 2.0 * turnSpeed * delta;
+    }
+    // Turn right
+    else if (weightRight > weightLeft) {
+        newAngle -= randomSteerStrength * turnSpeed * delta;
+    }
+    // Turn left
+    else if (weightLeft > weightRight) {
+        newAngle += randomSteerStrength * turnSpeed * delta;
     }
 
-    if (newPos.y < 0.0 || newPos.y >= float(height)) {
-        newPos.y = mod(newPos.y, float(height));
-    }
     
+    vec2 direction = vec2(cos(newAngle), sin(newAngle));
+    vec2 newPos = pos + direction * delta * moveSpeed;
 
-
+    
     //Save agent data to buffer
 		agent_buffer.data[id].x = newPos.x;
 		agent_buffer.data[id].y = newPos.y;
@@ -210,13 +254,25 @@ void main() {
 
 
 		uint cell = getCellIdx(newPos);
-		
-		vec4 white = vec4(1.0, 1.0, 1.0, 1.0); // Calculated by Compute Shader
-		vec4 current = sampleTrailMap(newPos);
-    vec4 new_color = min(current + white * delta * trail_weight,1);
-		trailMapWrite_buffer.data[cell] = combineColorComponents(new_color);
-		//trailMapWrite_buffer.data[cell] = combineColorComponents(color);
 
-		//This is just to debug the environment is taken into account
-		//trailMapWrite_buffer.data[cell] = combineColorComponents(sampleEnvMap(newPos));
+    // When hitting a wall => random direction. (Sebastien Lague version) 
+    if (newPos.x < 0 || newPos.x >= width || newPos.y < 0 || newPos.y >= height) 
+    {
+      float randomAngle = scaleToRange01(random) * TAU;
+      newPos.x = min(width-1,max(0, newPos.x));
+      newPos.y = min(height-1,max(0, newPos.y));
+      agent_buffer.data[id].angle = randomAngle;
+    }
+    else
+    {
+      vec4 white = vec4(1.0, 1.0, 1.0, 1.0); // Calculated by Compute Shader
+      vec4 current = sampleTrailMap(newPos);
+      vec4 new_color = min(current + white * delta * trail_weight,1);
+      // COmpute-shader Repo code alternative: 
+      // vec4 new_color = mix(current, white, trail_weight * delta);
+      trailMapWrite_buffer.data[cell] = combineColorComponents(new_color);
+    }
+	
+
+		
 }
