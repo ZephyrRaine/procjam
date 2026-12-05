@@ -1,0 +1,14 @@
+[remap]
+
+importer="glsl"
+type="RDShaderFile"
+uid="uid://cbfsohw8tiw6a"
+path="res://.godot/imported/diffusion.glsl-7e55404e92d16623c636b5e472cb7dc9.res"
+
+[deps]
+
+source_file="res://src/mycelium/diffusion.glsl"
+dest_files=["res://.godot/imported/diffusion.glsl-7e55404e92d16623c636b5e472cb7dc9.res"]
+
+[params]
+

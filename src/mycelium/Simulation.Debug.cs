@@ -34,21 +34,13 @@ public partial class Simulation : Node
 
   private bool _initDebug = false;
   private System.Reflection.FieldInfo[] _debugSimulationParamsFields;
+  private System.Reflection.FieldInfo[] _debugDiffusionParamsFields;
 
-  public void PrintDebug()
+  public void PrintReflectiveDebugTools(FieldInfo[] fieldInfos)
   {
-    ImGui.Begin("Simulation Debug", ImGuiWindowFlags.AlwaysAutoResize);
-    if (!_initDebug)
-    {
-      var type = typeof(SimulationParams);
-      _debugSimulationParamsFields = type.GetFields();
-
-      _initDebug = true;
-    }
-
     try
     {
-      foreach (var p in _debugSimulationParamsFields)
+      foreach (var p in fieldInfos)
       {
         if (p.FieldType == typeof(int))
         {
@@ -100,10 +92,31 @@ public partial class Simulation : Node
     {
       GD.PrintErr(e);
     }
+  }
+
+  public void PrintDebug()
+  {
+    ImGui.Begin("Simulation Debug", ImGuiWindowFlags.AlwaysAutoResize);
+    if (!_initDebug)
+    {
+      _debugSimulationParamsFields = typeof(SimulationParams).GetFields();
+      _debugDiffusionParamsFields = typeof(DiffusionParams).GetFields();
+      _initDebug = true;
+    }
+
+    if (ImGui.CollapsingHeader("Simulation Params"))
+    {
+      PrintReflectiveDebugTools(_debugSimulationParamsFields);
+    }
+    if (ImGui.CollapsingHeader("Diffusion Params"))
+    {
+      //    PrintReflectiveDebugTools(_debugDiffusionParamsFields);
+    }
 
     if (ImGui.Button("Set Default Params"))
     {
       _simulationParams = GetDefaultParams();
+      _diffusionParams = GetDefaultDiffusionParams(_simulationParams.Width, _simulationParams.Height);
     }
 
     if (ImGui.Button("Clear"))

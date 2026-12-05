@@ -13,7 +13,9 @@ public partial class Simulation : Node
     Agent,
     Params,
     Environment,
-    Trail
+    TrailRead,
+    TrailWrite,
+    DiffusionParams
   }
 
   private struct SimulationParams
@@ -29,6 +31,7 @@ public partial class Simulation : Node
     [Range<int>(128, 2048, 128)]
     public int Height;
 
+    [Range<float>(0, 120, 1)]
     public float Life;
 
     [DisplayOnly()]
@@ -36,6 +39,16 @@ public partial class Simulation : Node
     [DisplayOnly()]
     public float Time;
   };
+
+  public struct DiffusionParams
+  {
+    public int Width;
+    public int Height;
+    public float Delta;
+    public float EvaporateSpeed;
+    public float DiffuseSpeed;
+  };
+
 
   private struct AgentData
   {
@@ -60,12 +73,25 @@ public partial class Simulation : Node
     };
   }
 
+  private DiffusionParams GetDefaultDiffusionParams(int width, int height)
+  {
+    return new DiffusionParams()
+    {
+      Width = width,
+      Height = height,
+      Delta = 0f,
+      EvaporateSpeed = 6f,
+      DiffuseSpeed = 0.4f,
+    };
+  }
+
   [Export] public int StepPerFrame { get; set; } = 1;
 
   [Export] public TextureRect TextureRect { get; set; }
   [Export] public Viewport Viewport;
   private ComputeManager? _computeManager;
   private SimulationParams _simulationParams;
+  private DiffusionParams _diffusionParams;
 
   private ImageTexture _trailsDisplayTexture;
   private byte[] _trailsReadData;
@@ -78,6 +104,7 @@ public partial class Simulation : Node
   public override void _Ready()
   {
     _simulationParams = GetDefaultParams();
+    _diffusionParams = GetDefaultDiffusionParams(_simulationParams.Width, _simulationParams.Height);
     InitCompute();
     InitDisplay();
   }
@@ -116,8 +143,22 @@ public partial class Simulation : Node
       .StoreAndAddStep((int)Buffers.Agent, agents)
       .StoreAndAddStep((int)Buffers.Params, _simulationParams)
       .StoreAndAddStep((int)Buffers.Environment, _environmentReadData)
-      .StoreAndAddStep((int)Buffers.Trail, _trailsReadData)
+      .StoreAndAddStep((int)Buffers.TrailRead, _trailsReadData)
+      .StoreAndAddStep((int)Buffers.TrailWrite, _trailsReadData)
       .Build();
+
+
+    // Diffuse Pipeline
+    _computeManager
+        .AddPipeline("res://src/mycelium/diffusion.glsl", (uint)(_simulationParams.Width * _simulationParams.Height), 1, 1)
+        .StoreAndAddStep((int)Buffers.DiffusionParams, _diffusionParams)
+        // Double buffer, so we can scan and update without mutation to the current state
+        // Note that it reuses buffers from the previous, but swaps them.
+        // This allows us to not allocate memory for new ones.
+        .AddStep((int)Buffers.TrailWrite)
+        .AddStep((int)Buffers.TrailRead)
+        .Build();
+
   }
 
   public void InitDisplay()
@@ -127,7 +168,9 @@ public partial class Simulation : Node
     displayShaderMaterial.SetShaderParameter("trailMap", _trailsDisplayTexture);
     displayShaderMaterial.SetShaderParameter("environmentMap", Viewport.GetTexture());
 
-    var size = GetViewport().GetVisibleRect().Size;
+    //this is shit idk
+    //var size = GetViewport().GetVisibleRect().Size;
+
     // Create the Sprite node
     _displaySprite = new Sprite2D
     {
@@ -159,10 +202,20 @@ public partial class Simulation : Node
 
     _time += delta;
 
+    if (_computeManager.JustSynced)
+    {
+      _computeManager.UpdateBuffer((int)Buffers.TrailRead, _trailsReadData);
+    }
+
     _simulationParams = _simulationParams with
     {
       Delta = (float)delta,
       Time = (float)_time,
+    };
+
+    _diffusionParams = _diffusionParams with
+    {
+      Delta = (float)delta
     };
 
     _computeManager.UpdateBuffer(
@@ -170,11 +223,16 @@ public partial class Simulation : Node
       _simulationParams
       );
 
+    _computeManager.UpdateBuffer(
+      (int)Buffers.DiffusionParams,
+      _diffusionParams
+    );
+
     _computeManager.Execute();
 
     if (_computeManager.JustSynced)
     {
-      _trailsReadData = _computeManager.GetDataFromBuffer((int)Buffers.Trail);
+      _trailsReadData = _computeManager.GetDataFromBuffer((int)Buffers.TrailWrite);
       _trailsDisplayTexture.Update(
         Image.CreateFromData((int)_simulationParams.Width, (int)_simulationParams.Height, false, Image.Format.Rgba8, _trailsReadData)
               );

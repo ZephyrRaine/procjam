@@ -38,9 +38,13 @@ layout(set = 0, binding = 2, std430) buffer environment {
     uint data[];
 } environment_buffer;
 
-layout(set = 0, binding = 3, std430) buffer trailMap {
+layout(set = 0, binding = 3, std430) buffer trailMapRead {
     uint data[];
-} trailMap_buffer;
+} trailMapRead_buffer;
+
+layout(set = 0, binding = 4, std430) buffer trailMapWrite {
+    uint data[];
+} trailMapWrite_buffer;
 
 //convert vec4 color to uint for byte buffer
 uint combineColorComponents(vec4 color) {
@@ -97,6 +101,12 @@ vec4 sampleEnvMap(vec2 pos)
 {
   uint cell = getCellIdx(pos);
   return parseCombinedColor(environment_buffer.data[cell]);
+}
+
+vec4 sampleTrailMap(vec2 pos)
+{
+  uint cell = getCellIdx(pos);
+  return parseCombinedColor(trailMapRead_buffer.data[cell]);
 }
 
 //check env in general direction :
@@ -196,10 +206,14 @@ void main() {
 		agent_buffer.data[id].life = newLife;
 		agent_buffer.data[id].angle = newAngle;
 
+
+		uint cell = getCellIdx(newPos);
 		
 		vec4 color = vec4(1.0, 0.0, 1.0, 1.0); // Calculated by Compute Shader
-		//trailMap_buffer.data[getCellIdx(newPos)] = combineColorComponents(vec4(1.0, 0.0, 1.0, 1.0));
+		vec4 current = sampleTrailMap(newPos);
+		trailMapWrite_buffer.data[cell] = combineColorComponents( mix(current, color, 0.5*delta));
+		//trailMapWrite_buffer.data[cell] = combineColorComponents(color);
 
 		//This is just to debug the environment is taken into account
-		trailMap_buffer.data[getCellIdx(newPos)] = combineColorComponents(sampleEnvMap(newPos));
+		//trailMapWrite_buffer.data[cell] = combineColorComponents(sampleEnvMap(newPos));
 }
