@@ -70,6 +70,7 @@ public partial class Simulation : Node
   {
     InitCompute();
 
+    //This is where we can change the rendering, I'll make tools one day I swear
     var displayShaderMaterial = new ShaderMaterial { Shader = GD.Load<Shader>("res://src/display/DisplayShader.gdshader") };
     displayShaderMaterial.SetShaderParameter("trailMap", _trailsDisplayTexture);
     displayShaderMaterial.SetShaderParameter("environmentMap", Viewport.GetTexture());
@@ -96,7 +97,7 @@ public partial class Simulation : Node
     _computeManager = new ComputeManager();
     _simulationParams = GetDefaultParams();
 
-    // Initialize agents 
+    // Shader compute does the init now
     var agents = new AgentData[_simulationParams.NumAgents];
 
     for (var i = 0; i < agents.Length; i++)
@@ -151,6 +152,7 @@ public partial class Simulation : Node
         Image.CreateFromData((int)_simulationParams.Width, (int)_simulationParams.Height, false, Image.Format.Rgba8, _trailsReadData)
               );
 
+      //This is what we need to update the environment if we want it to "move"
       var environmentImage = _viewportTexture.GetImage();
       environmentImage.Convert(Image.Format.Rgba8);
       _computeManager.UpdateBuffer((int)Buffers.Environment, environmentImage.GetData());

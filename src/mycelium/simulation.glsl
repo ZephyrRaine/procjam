@@ -80,7 +80,7 @@ float randRange(uint state, float min, float max) {
   return min + (max-min) * scaleToRange01(state);
 }
 
-
+//from vec2 to which array index in the buffer "maps"
 uint getCellIdx(vec2 pos)
 {
   uint width = params_buffer.params.width;
@@ -92,6 +92,7 @@ uint getCellIdx(float x, float y)
   return getCellIdx(vec2(x, y));
 }
 
+//return the pixel color of env_map at that position
 vec4 sampleEnvMap(vec2 pos)
 {
   uint cell = getCellIdx(pos);
@@ -100,7 +101,8 @@ vec4 sampleEnvMap(vec2 pos)
 
 //check env in general direction :
 // |     x       |   y   |    z      |
-// |forward - 45°|forward|forward+45°|
+// |forward - increment|forward|forward+increment| (in radians ofc)
+// tofix : we check direction * 1 but we could check further ahead or not by changing it (delta?)
 vec3 checkEnv(vec2 pos, float angle, float increment)
 {
   vec3 checked = vec3(0.0, 0.0, 0.0);
@@ -129,6 +131,7 @@ void main() {
   
     uint id = gl_GlobalInvocationID.x;
 
+    //this is where we can manage the pool, numAgents and maxAgents could both exist
     if(id >= numAgents) {
       return;
     }
@@ -139,8 +142,8 @@ void main() {
 
     float newLife = agent.life - delta;
     float newAngle = agent.angle;
+    //only one random used on each iteration, might be bad or not idk
     uint random = hash(uint(pos.y * width + pos.x * height) + hash(id + uint(time * 100000.0)));
-
 
     //If an agent has died in the previous frame we "reset" it
     if(agent.life <= 0.0)
@@ -156,6 +159,9 @@ void main() {
     //seeks "whiter" environment
     float winner = max(samples.z, max(samples.x, samples.y));
 
+
+    //i removed everything to "smooth" movement but it was something like : 
+    // newAngle += (random - 0.5) * 2.0 + torqueSpeed * deltaTime etc
     if(winner == samples.y)
     {
       newAngle = newAngle;
@@ -193,6 +199,7 @@ void main() {
 		
 		vec4 color = vec4(1.0, 0.0, 1.0, 1.0); // Calculated by Compute Shader
 		//trailMap_buffer.data[getCellIdx(newPos)] = combineColorComponents(vec4(1.0, 0.0, 1.0, 1.0));
+
+		//This is just to debug the environment is taken into account
 		trailMap_buffer.data[getCellIdx(newPos)] = combineColorComponents(sampleEnvMap(newPos));
-		//imageStore(OUTPUT_TEXTURE, texel, color);
 }
