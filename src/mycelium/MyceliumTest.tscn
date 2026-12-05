@@ -38,7 +38,6 @@ grow_horizontal = 2
 grow_vertical = 2
 
 [node name="Camera2D" type="Camera2D" parent="." unique_id=1341274911]
-zoom = Vector2(2, 2)
 
 [node name="TextureRect" type="TextureRect" parent="." unique_id=1692721534]
 visible = false
