@@ -193,8 +193,11 @@ public class ComputePipeline
     _uniformSet = _rd.UniformSetCreate(_uniforms, _shader, 0);
     _pipeline = _rd.ComputePipelineCreate(_shader);
 
-    _to_free.Add(_uniformSet);
-    _to_free.Add(_pipeline);
+    //GD.Print($"Uniform set RID to free : {_uniformSet}");
+
+    //_to_free.Add(_uniformSet);
+    //GD.Print($"Pipeline RID to free : {_pipeline}");
+    //_to_free.Add(_pipeline);
     _isBuilt = true;
     return this;
   }
@@ -217,12 +220,15 @@ public class ComputePipeline
   {
     var compute = GD.Load<RDShaderFile>(shaderPath);
     _shader = _rd.ShaderCreateFromSpirV(compute.GetSpirV());
+    GD.Print($"Shader RID to free : {_shader}");
     _to_free.Add(_shader);
   }
 
   private Rid CreateStorageBufferOnRd(byte[] bytes)
   {
     var buffer = _rd.StorageBufferCreate((uint)bytes.Length, bytes);
+    GD.Print($"Buffer RID to free : {buffer}");
+
     _to_free.Add(buffer);
 
     return CreateStorageBufferOnRdWithRid(buffer);
@@ -244,7 +250,14 @@ public class ComputePipeline
   {
     foreach (var rid in _to_free)
     {
-      _rd.FreeRid(rid);
+      try
+      {
+        _rd.FreeRid(rid);
+      }
+      catch (Exception e)
+      {
+        GD.Print($"Not valid RID : {rid} - {e}");
+      }
     }
   }
 }

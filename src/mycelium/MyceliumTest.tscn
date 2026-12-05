@@ -19,6 +19,9 @@ shader_parameter/color_high = Color(1, 1, 1, 1)
 [sub_resource type="ViewportTexture" id="ViewportTexture_vh3d1"]
 viewport_path = NodePath("SubViewport")
 
+[sub_resource type="FmodEventAudioStream" id="FmodEventAudioStream_vh3d1"]
+event_guid = Vector4i(-1881359913, 1313689930, 1083476385, 271880534)
+
 [node name="MyceliumTest" type="Node2D" unique_id=1985763870 node_paths=PackedStringArray("Viewport")]
 script = ExtResource("1_ev6fp")
 Viewport = NodePath("SubViewport")
@@ -41,3 +44,7 @@ visible = false
 offset_right = 40.0
 offset_bottom = 40.0
 texture = SubResource("ViewportTexture_vh3d1")
+
+[node name="AudioStreamPlayer" type="AudioStreamPlayer" parent="." unique_id=1676678987]
+stream = SubResource("FmodEventAudioStream_vh3d1")
+autoplay = true

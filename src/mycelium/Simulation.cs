@@ -55,7 +55,7 @@ public partial class Simulation : Node
 
   [Export] public TextureRect TextureRect { get; set; }
   [Export] public Viewport Viewport;
-  private ComputeManager _computeManager;
+  private ComputeManager? _computeManager;
   private SimulationParams _simulationParams;
 
   private ImageTexture _trailsDisplayTexture;
@@ -69,28 +69,9 @@ public partial class Simulation : Node
   public override void _Ready()
   {
     InitCompute();
-
-    //This is where we can change the rendering, I'll make tools one day I swear
-    var displayShaderMaterial = new ShaderMaterial { Shader = GD.Load<Shader>("res://src/display/DisplayShader.gdshader") };
-    displayShaderMaterial.SetShaderParameter("trailMap", _trailsDisplayTexture);
-    displayShaderMaterial.SetShaderParameter("environmentMap", Viewport.GetTexture());
-
-    var size = GetViewport().GetVisibleRect().Size;
-    // Create the Sprite node
-    _displaySprite = new Sprite2D
-    {
-      TextureFilter = TextureFilterEnum.Linear,
-      // We are using a different texture in case we want to upscale, etc.
-      // This could change, without impacting the way the world is represented
-      Texture = ImageTexture.CreateFromImage(
-            Image.CreateEmpty((int)_simulationParams.Width, (int)_simulationParams.Height, false, Image.Format.Rgba8)
-        ),
-      Material = displayShaderMaterial
-    };
-
-    // Add it to the world
-    AddChild(_displaySprite);
+    InitDisplay();
   }
+
   private void InitCompute()
   {
     //Managers init
@@ -130,8 +111,43 @@ public partial class Simulation : Node
       .Build();
   }
 
+  public void InitDisplay()
+  {
+    //This is where we can change the rendering, I'll make tools one day I swear
+    var displayShaderMaterial = new ShaderMaterial { Shader = GD.Load<Shader>("res://src/display/DisplayShader.gdshader") };
+    displayShaderMaterial.SetShaderParameter("trailMap", _trailsDisplayTexture);
+    displayShaderMaterial.SetShaderParameter("environmentMap", Viewport.GetTexture());
+
+    var size = GetViewport().GetVisibleRect().Size;
+    // Create the Sprite node
+    _displaySprite = new Sprite2D
+    {
+      TextureFilter = TextureFilterEnum.Linear,
+      // We are using a different texture in case we want to upscale, etc.
+      // This could change, without impacting the way the world is represented
+      Texture = ImageTexture.CreateFromImage(
+            Image.CreateEmpty((int)_simulationParams.Width, (int)_simulationParams.Height, false, Image.Format.Rgba8)
+        ),
+      Material = displayShaderMaterial
+    };
+
+    // Add it to the world
+    AddChild(_displaySprite);
+  }
+
   public override void _Process(double delta)
   {
+    StepSimulation(delta);
+    PrintDebug();
+  }
+
+  public void StepSimulation(double delta)
+  {
+    if (_computeManager is null)
+    {
+      return;
+    }
+
     _time += delta;
 
     _computeManager.UpdateBuffer(
@@ -157,5 +173,24 @@ public partial class Simulation : Node
       environmentImage.Convert(Image.Format.Rgba8);
       _computeManager.UpdateBuffer((int)Buffers.Environment, environmentImage.GetData());
     }
+
+  }
+
+  public void ResetSimulation()
+  {
+    FreeSimulation();
+    InitCompute();
+    InitDisplay();
+  }
+
+  public void FreeSimulation()
+  {
+    _computeManager?.CleanUp();
+    _computeManager = null;
+    if (IsInstanceValid(_displaySprite))
+    {
+      _displaySprite.Free();
+    }
+    _time = 0f;
   }
 }
