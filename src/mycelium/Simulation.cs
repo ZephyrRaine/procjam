@@ -100,6 +100,7 @@ public partial class Simulation : Node
   private Sprite2D _displaySprite;
   private double _time;
   private ViewportTexture _viewportTexture;
+  private ShaderMaterial _displayShaderMaterial;
 
   public override void _Ready()
   {
@@ -164,9 +165,9 @@ public partial class Simulation : Node
   public void InitDisplay()
   {
     //This is where we can change the rendering, I'll make tools one day I swear
-    var displayShaderMaterial = new ShaderMaterial { Shader = GD.Load<Shader>("res://src/display/DisplayShader.gdshader") };
-    displayShaderMaterial.SetShaderParameter("trailMap", _trailsDisplayTexture);
-    displayShaderMaterial.SetShaderParameter("environmentMap", Viewport.GetTexture());
+    _displayShaderMaterial = new ShaderMaterial { Shader = GD.Load<Shader>("res://src/display/DisplayShader.gdshader") };
+    _displayShaderMaterial.SetShaderParameter("trailMap", _trailsDisplayTexture);
+    _displayShaderMaterial.SetShaderParameter("environmentMap", Viewport.GetTexture());
 
     //this is shit idk
     //var size = GetViewport().GetVisibleRect().Size;
@@ -180,7 +181,7 @@ public partial class Simulation : Node
       Texture = ImageTexture.CreateFromImage(
             Image.CreateEmpty(_simulationParams.Width, _simulationParams.Height, false, Image.Format.Rgba8)
         ),
-      Material = displayShaderMaterial
+      Material = _displayShaderMaterial
     };
 
     // Add it to the world
