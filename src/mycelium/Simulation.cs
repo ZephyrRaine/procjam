@@ -34,6 +34,9 @@ public partial class Simulation : Node
     [Range<float>(0, 120, 1)]
     public float Life;
 
+    [Range<float>(5, 200, 5)]
+    public float TrailWeight;
+
     [DisplayOnly()]
     public float Delta;
     [DisplayOnly()]
@@ -63,13 +66,14 @@ public partial class Simulation : Node
   {
     return new SimulationParams()
     {
-      NumAgents = 100000,
-      Spawn_x = 256,
-      Spawn_y = 256,
-      Width = 512,
-      Height = 512,
-      Life = 10,
-      Delta = 0
+      NumAgents = 10,
+      Spawn_x = 32,
+      Spawn_y = 32,
+      Width = 64,
+      Height = 64,
+      Life = 2,
+      TrailWeight = 40f,
+      Delta = 0,
     };
   }
 
@@ -80,8 +84,8 @@ public partial class Simulation : Node
       Width = width,
       Height = height,
       Delta = 0f,
-      EvaporateSpeed = 6f,
-      DiffuseSpeed = 0.4f,
+      EvaporateSpeed = 0.2f,
+      DiffuseSpeed = 0f,
     };
   }
 
@@ -171,6 +175,10 @@ public partial class Simulation : Node
 
     //this is shit idk
     //var size = GetViewport().GetVisibleRect().Size;
+    var view_port_size = GetViewport().GetVisibleRect().Size;
+    GD.Print("view_port_size", view_port_size);
+    var min_scale = Math.Min(view_port_size.X / _simulationParams.Width, view_port_size.Y / _simulationParams.Height);
+
 
     // Create the Sprite node
     _displaySprite = new Sprite2D
@@ -181,10 +189,12 @@ public partial class Simulation : Node
       Texture = ImageTexture.CreateFromImage(
             Image.CreateEmpty(_simulationParams.Width, _simulationParams.Height, false, Image.Format.Rgba8)
         ),
-      Material = _displayShaderMaterial
+      Material = _displayShaderMaterial,
+      Scale = new Vector2(min_scale, min_scale)
     };
 
     // Add it to the world
+    GD.Print("min_scale", min_scale);
     AddChild(_displaySprite);
   }
 
