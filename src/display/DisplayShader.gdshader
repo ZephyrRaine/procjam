@@ -2,6 +2,7 @@ shader_type canvas_item;
 render_mode blend_mix;
 
 uniform sampler2D trailMap;
+uniform sampler2D environmentMap;
 
 // https://godotshaders.com/shader/sub-pixel-accurate-pixel-sprite-filtering/
 // *** Sub-pixel Accurate Pixel-Sprite Filtering ***
@@ -47,5 +48,5 @@ void fragment() {
 	uv = (mix(uv_pixel_src - 1.0, uv_pixel_src, uv_factor) + 0.5) * TEXTURE_PIXEL_SIZE;
 
 	// now we can use the uv as always...
-	COLOR = texture(trailMap, uv).rgba;
+	COLOR = texture(trailMap, uv).rgba + texture(environmentMap, uv).rgba * 0.5;
 }

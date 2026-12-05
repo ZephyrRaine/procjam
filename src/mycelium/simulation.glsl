@@ -1,6 +1,7 @@
 #[compute]
 #version 450
-
+const float TAU = 6.28318530718;
+const float PI = 3.14159265359;
 
 struct Params {
     uint numAgents;
@@ -36,10 +37,12 @@ params_buffer;
 layout(set = 0, binding = 2, std430) buffer environment {
     uint data[];
 } environment_buffer;
+
 layout(set = 0, binding = 3, std430) buffer trailMap {
     uint data[];
 } trailMap_buffer;
 
+//convert vec4 color to uint for byte buffer
 uint combineColorComponents(vec4 color) {
     uint combinedColor = uint(color.a * 255.0) << 24u |
     uint(color.b * 255.0) << 16u |
@@ -48,7 +51,16 @@ uint combineColorComponents(vec4 color) {
     return combinedColor;
 }
 
+//convert uint from byte buffer to vec4 color
+vec4 parseCombinedColor(uint combinedColor) {
+    uint bitMask = 255u;
+    float alpha = float((combinedColor >> 24u) & bitMask) / 255.0;
+    float blue = float((combinedColor >> 16u) & bitMask) / 255.0;
+    float green = float((combinedColor >> 8u) & bitMask) / 255.0;
+    float red = float(combinedColor & bitMask) / 255.0;
 
+    return vec4(red, green, blue, alpha);
+}
 
 uint hash(uint state) {
     state ^= 2747636419u;
@@ -64,21 +76,123 @@ float scaleToRange01(uint state) {
     return min(1, max(0, float(state) / 4294967295.0));
 }
 
+float randRange(uint state, float min, float max) {
+  return min + (max-min) * scaleToRange01(state);
+}
+
+
+uint getCellIdx(vec2 pos)
+{
+  uint width = params_buffer.params.width;
+  return uint(pos.y) * width + uint(pos.x);
+}
+
+uint getCellIdx(float x, float y)
+{
+  return getCellIdx(vec2(x, y));
+}
+
+vec4 sampleEnvMap(vec2 pos)
+{
+  uint cell = getCellIdx(pos);
+  return parseCombinedColor(environment_buffer.data[cell]);
+}
+
+//check env in general direction :
+// |     x       |   y   |    z      |
+// |forward - 45°|forward|forward+45°|
+vec3 checkEnv(vec2 pos, float angle, float increment)
+{
+  vec3 checked = vec3(0.0, 0.0, 0.0);
+  vec2 direction = vec2(cos(angle - increment), sin(angle - increment));
+  vec2 newPos = pos + direction * 1;
+  checked.x = sampleEnvMap(newPos).x;
+  direction = vec2(cos(angle), sin(angle));
+  newPos = pos + direction * 1;
+  checked.y = sampleEnvMap(newPos).x;
+  direction = vec2(cos(angle + increment), sin(angle + increment));
+  newPos = pos + direction * 1;
+  checked.z = sampleEnvMap(newPos).x;
+  return checked;
+}
+
 // The code we want to execute in each invocation
 void main() {
-    Agent current_agent = agent_buffer.data[gl_GlobalInvocationID.x];
+    uint numAgents = params_buffer.params.numAgents;
+    uint spawn_x = params_buffer.params.spawn_x;
+    uint spawn_y = params_buffer.params.spawn_y;
+    uint width = params_buffer.params.width;
+    uint height = params_buffer.params.height;
+    float life = params_buffer.params.life;
+    float delta = params_buffer.params.delta;
+    float time = params_buffer.params.time;
+  
+    uint id = gl_GlobalInvocationID.x;
 
-    int width = int(params_buffer.params.width);
-    int height = int(params_buffer.params.height);
+    if(id >= numAgents) {
+      return;
+    }
     
-		agent_buffer.data[gl_GlobalInvocationID.x].x++;
-    vec2 agent_uv = vec2(current_agent.x / params_buffer.params.width, current_agent.y / params_buffer.params.height); 
+    Agent agent = agent_buffer.data[id];
     
-		vec4 color = vec4(1.0, 0.0, 1.0, 1.0); // Calculated by Compute Shader
-		ivec2 texel = ivec2(int(agent_uv.x * 512), int(agent_uv.y * 512));
+    vec2 pos = vec2(agent.x, agent.y);
+
+    float newLife = agent.life - delta;
+    float newAngle = agent.angle;
+    uint random = hash(uint(pos.y * width + pos.x * height) + hash(id + uint(time * 100000.0)));
+
+
+    //If an agent has died in the previous frame we "reset" it
+    if(agent.life <= 0.0)
+    {
+      newLife = randRange(random, life, life + 10);
+      pos = vec2(spawn_x, spawn_y);
+      newAngle = scaleToRange01(random) * TAU;
+    }
+
+    float increment = PI/4.0;
+    vec3 samples = checkEnv(pos, newAngle, increment);
+
+    //seeks "whiter" environment
+    float winner = max(samples.z, max(samples.x, samples.y));
+
+    if(winner == samples.y)
+    {
+      newAngle = newAngle;
+    }
+    else if(winner == samples.x)
+    {
+      newAngle -= increment;
+    }
+    else if(winner == samples.z)
+    {
+      newAngle += increment;
+    }
+    
+    vec2 direction = vec2(cos(agent.angle), sin(agent.angle));
+    vec2 newPos = pos + direction * delta * 10;
+
+    
+    // Wrap...
+    if (newPos.x < 0.0 || newPos.x >= float(width)) {
+        newPos.x = mod(newPos.x, float(width));
+    }
+
+    if (newPos.y < 0.0 || newPos.y >= float(height)) {
+        newPos.y = mod(newPos.y, float(height));
+    }
+    
+
+
+    //Save agent data to buffer
+		agent_buffer.data[id].x = newPos.x;
+		agent_buffer.data[id].y = newPos.y;
+		agent_buffer.data[id].life = newLife;
+		agent_buffer.data[id].angle = newAngle;
 
 		
-		uint cell = uint(texel.y) * width + uint(texel.x);
-		trailMap_buffer.data[cell] = combineColorComponents(vec4(1.0, 0.0, 1.0, 1.0));
+		vec4 color = vec4(1.0, 0.0, 1.0, 1.0); // Calculated by Compute Shader
+		//trailMap_buffer.data[getCellIdx(newPos)] = combineColorComponents(vec4(1.0, 0.0, 1.0, 1.0));
+		trailMap_buffer.data[getCellIdx(newPos)] = combineColorComponents(sampleEnvMap(newPos));
 		//imageStore(OUTPUT_TEXTURE, texel, color);
 }

@@ -1,29 +1,30 @@
 [gd_scene format=3 uid="uid://dw3ext5jtvh8f"]
 
 [ext_resource type="Script" uid="uid://bggcxd16x808e" path="res://src/mycelium/Simulation.cs" id="1_ev6fp"]
-[ext_resource type="Texture2D" uid="uid://c8ak3e7qncxj6" path="res://image_test.png" id="2_8sytk"]
 [ext_resource type="Shader" uid="uid://r56wcgq118bw" path="res://src/environment/fractal.gdshader" id="2_vh3d1"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_8sytk"]
 shader = ExtResource("2_vh3d1")
-shader_parameter/speed = 0.01
-shader_parameter/pixelation = 8.0
-shader_parameter/zoom = 1.257
-shader_parameter/gradient_pixelation = 0.2090000099275
+shader_parameter/speed = 0.001
+shader_parameter/pixelation = 3.549
+shader_parameter/zoom = 0.447
+shader_parameter/gradient_pixelation = 0.234000011115
 shader_parameter/background_threshold = 0.0
 shader_parameter/color_low_threshold = 0.0
-shader_parameter/color_mid_threshold = 0.34000001615
-shader_parameter/color_low = Color(1, 1, 1, 1)
+shader_parameter/color_mid_threshold = 0.10000000475
+shader_parameter/color_low = Color(0, 0, 0, 1)
 shader_parameter/color_mid = Color(0.5, 0.5, 0.5, 1)
-shader_parameter/color_high = Color(0, 0, 0, 1)
+shader_parameter/color_high = Color(1, 1, 1, 1)
 
-[node name="MyceliumTest" type="Node2D" unique_id=1985763870]
+[sub_resource type="ViewportTexture" id="ViewportTexture_vh3d1"]
+viewport_path = NodePath("SubViewport")
+
+[node name="MyceliumTest" type="Node2D" unique_id=1985763870 node_paths=PackedStringArray("Viewport")]
 script = ExtResource("1_ev6fp")
-EnvironmentTexture = ExtResource("2_8sytk")
+Viewport = NodePath("SubViewport")
 
 [node name="SubViewport" type="SubViewport" parent="." unique_id=670876452]
 disable_3d = true
-size = Vector2i(2048, 2048)
 
 [node name="ColorRect" type="ColorRect" parent="SubViewport" unique_id=1562400834]
 material = SubResource("ShaderMaterial_8sytk")
@@ -32,3 +33,11 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
+
+[node name="Camera2D" type="Camera2D" parent="." unique_id=1341274911]
+
+[node name="TextureRect" type="TextureRect" parent="." unique_id=1692721534]
+visible = false
+offset_right = 40.0
+offset_bottom = 40.0
+texture = SubResource("ViewportTexture_vh3d1")
