@@ -220,14 +220,14 @@ public class ComputePipeline
   {
     var compute = GD.Load<RDShaderFile>(shaderPath);
     _shader = _rd.ShaderCreateFromSpirV(compute.GetSpirV());
-    GD.Print($"Shader RID to free : {_shader}");
+    // GD.Print($"Shader RID to free : {_shader}");
     _to_free.Add(_shader);
   }
 
   private Rid CreateStorageBufferOnRd(byte[] bytes)
   {
     var buffer = _rd.StorageBufferCreate((uint)bytes.Length, bytes);
-    GD.Print($"Buffer RID to free : {buffer}");
+    // GD.Print($"Buffer RID to free : {buffer}");
 
     _to_free.Add(buffer);
 
@@ -256,7 +256,7 @@ public class ComputePipeline
       }
       catch (Exception e)
       {
-        GD.Print($"Not valid RID : {rid} - {e}");
+        //GD.Print($"Not valid RID : {rid} - {e}");
       }
     }
   }
