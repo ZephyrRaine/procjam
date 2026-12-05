@@ -68,7 +68,7 @@ public partial class Simulation : Node
       Spawn_y = 256,
       Width = 512,
       Height = 512,
-      Life = 100,
+      Life = 10,
       Delta = 0
     };
   }
@@ -204,7 +204,7 @@ public partial class Simulation : Node
 
     if (_computeManager.JustSynced)
     {
-      _computeManager.UpdateBuffer((int)Buffers.TrailRead, _trailsReadData);
+      _computeManager.UpdateBuffer((int)Buffers.TrailWrite, _trailsReadData);
     }
 
     _simulationParams = _simulationParams with
@@ -232,10 +232,15 @@ public partial class Simulation : Node
 
     if (_computeManager.JustSynced)
     {
-      _trailsReadData = _computeManager.GetDataFromBuffer((int)Buffers.TrailWrite);
+      _trailsReadData = _computeManager.GetDataFromBuffer((int)Buffers.TrailRead);
       _trailsDisplayTexture.Update(
-        Image.CreateFromData((int)_simulationParams.Width, (int)_simulationParams.Height, false, Image.Format.Rgba8, _trailsReadData)
-              );
+        Image.CreateFromData(
+          _simulationParams.Width,
+          _simulationParams.Height,
+          false,
+          Image.Format.Rgba8,
+          _trailsReadData)
+      );
 
       //This is what we need to update the environment if we want it to "move"
       var environmentImage = _viewportTexture.GetImage();

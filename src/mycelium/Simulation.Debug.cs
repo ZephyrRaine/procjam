@@ -36,7 +36,7 @@ public partial class Simulation : Node
   private System.Reflection.FieldInfo[] _debugSimulationParamsFields;
   private System.Reflection.FieldInfo[] _debugDiffusionParamsFields;
 
-  public void PrintReflectiveDebugTools(FieldInfo[] fieldInfos)
+  public void PrintReflectiveDebugTools(FieldInfo[] fieldInfos, object targetStruct, TypedReference typedRef)
   {
     try
     {
@@ -44,7 +44,7 @@ public partial class Simulation : Node
       {
         if (p.FieldType == typeof(int))
         {
-          var v = (int)p.GetValue(_simulationParams)!;
+          var v = (int)p.GetValue(targetStruct)!;
           var allAttribs = p.GetCustomAttributes<RangeAttribute<int>>().ToArray();
           var displayOnly = p.GetCustomAttributes<DisplayOnly>().ToArray().Length != 0;
 
@@ -61,12 +61,12 @@ public partial class Simulation : Node
           }
           else if (ImGui.InputInt(p.Name, ref v, step, step * 10))
           {
-            p.SetValueDirect(__makeref(_simulationParams), Math.Clamp(v, attrib?.Min ?? int.MinValue, attrib?.Max ?? int.MaxValue));
+            p.SetValueDirect(typedRef, Math.Clamp(v, attrib?.Min ?? int.MinValue, attrib?.Max ?? int.MaxValue));
           }
         }
         else if (p.FieldType == typeof(float))
         {
-          var v = (float)p.GetValue(_simulationParams)!;
+          var v = (float)p.GetValue(targetStruct)!;
           var allAttribs = p.GetCustomAttributes<RangeAttribute<float>>().ToArray();
           var displayOnly = p.GetCustomAttributes<DisplayOnly>().ToArray().Length != 0;
 
@@ -83,7 +83,7 @@ public partial class Simulation : Node
           }
           else if (ImGui.InputFloat(p.Name, ref v, step, step * 10))
           {
-            p.SetValueDirect(__makeref(_simulationParams), Math.Clamp(v, attrib?.Min ?? float.MinValue, attrib?.Max ?? float.MaxValue));
+            p.SetValueDirect(typedRef, Math.Clamp(v, attrib?.Min ?? float.MinValue, attrib?.Max ?? float.MaxValue));
           }
         }
       }
@@ -106,11 +106,11 @@ public partial class Simulation : Node
 
     if (ImGui.CollapsingHeader("Simulation Params"))
     {
-      PrintReflectiveDebugTools(_debugSimulationParamsFields);
+      PrintReflectiveDebugTools(_debugSimulationParamsFields, _simulationParams, __makeref(_simulationParams));
     }
     if (ImGui.CollapsingHeader("Diffusion Params"))
     {
-      //    PrintReflectiveDebugTools(_debugDiffusionParamsFields);
+      PrintReflectiveDebugTools(_debugDiffusionParamsFields, _diffusionParams, __makeref(_diffusionParams));
     }
 
     if (ImGui.Button("Set Default Params"))

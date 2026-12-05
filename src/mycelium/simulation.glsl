@@ -211,7 +211,7 @@ void main() {
 		
 		vec4 color = vec4(1.0, 0.0, 1.0, 1.0); // Calculated by Compute Shader
 		vec4 current = sampleTrailMap(newPos);
-		trailMapWrite_buffer.data[cell] = combineColorComponents( mix(current, color, 0.5*delta));
+		trailMapWrite_buffer.data[cell] = combineColorComponents(color);
 		//trailMapWrite_buffer.data[cell] = combineColorComponents(color);
 
 		//This is just to debug the environment is taken into account
