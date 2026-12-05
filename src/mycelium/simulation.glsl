@@ -10,6 +10,7 @@ struct Params {
     int width;
     int height;
     float life;
+    float trail_weight;
     float delta;
     float time;
 };
@@ -138,6 +139,7 @@ void main() {
     float life = params_buffer.params.life;
     float delta = params_buffer.params.delta;
     float time = params_buffer.params.time;
+    float trail_weight = params_buffer.params.trail_weight;
   
     uint id = gl_GlobalInvocationID.x;
 
@@ -158,7 +160,7 @@ void main() {
     //If an agent has died in the previous frame we "reset" it
     if(agent.life <= 0.0)
     {
-      newLife = randRange(random, life, life + 10);
+      newLife = life;
       pos = vec2(spawn_x, spawn_y);
       newAngle = scaleToRange01(random) * TAU;
     }
@@ -170,20 +172,20 @@ void main() {
     float winner = max(samples.z, max(samples.x, samples.y));
 
 
-    //i removed everything to "smooth" movement but it was something like : 
-    // newAngle += (random - 0.5) * 2.0 + torqueSpeed * deltaTime etc
-    if(winner == samples.y)
-    {
-      newAngle = newAngle;
-    }
-    else if(winner == samples.x)
-    {
-      newAngle -= increment;
-    }
-    else if(winner == samples.z)
-    {
-      newAngle += increment;
-    }
+    // //i removed everything to "smooth" movement but it was something like : 
+    // // newAngle += (random - 0.5) * 2.0 + torqueSpeed * deltaTime etc
+    // if(winner == samples.y)
+    // {
+    //   newAngle = newAngle;
+    // }
+    // else if(winner == samples.x)
+    // {
+    //   newAngle -= increment;
+    // }
+    // else if(winner == samples.z)
+    // {
+    //   newAngle += increment;
+    // }
     
     vec2 direction = vec2(cos(agent.angle), sin(agent.angle));
     vec2 newPos = pos + direction * delta * 10;
@@ -209,9 +211,10 @@ void main() {
 
 		uint cell = getCellIdx(newPos);
 		
-		vec4 color = vec4(1.0, 0.0, 1.0, 1.0); // Calculated by Compute Shader
+		vec4 white = vec4(1.0, 1.0, 1.0, 1.0); // Calculated by Compute Shader
 		vec4 current = sampleTrailMap(newPos);
-		trailMapWrite_buffer.data[cell] = combineColorComponents(color);
+    vec4 new_color = min(current + white * delta * trail_weight,1);
+		trailMapWrite_buffer.data[cell] = combineColorComponents(new_color);
 		//trailMapWrite_buffer.data[cell] = combineColorComponents(color);
 
 		//This is just to debug the environment is taken into account
