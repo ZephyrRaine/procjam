@@ -18,13 +18,22 @@ public partial class Simulation : Node
 
   private struct SimulationParams
   {
-    public uint NumAgents;
-    public uint Spawn_x;
-    public uint Spawn_y;
-    public uint Width;
-    public uint Height;
+    [Range<int>(0, 250000, 1000)]
+    public int NumAgents;
+    [Range<int>(0, 512, 1)]
+    public int Spawn_x;
+    [Range<int>(0, 512, 1)]
+    public int Spawn_y;
+    [Range<int>(128, 2048, 128)]
+    public int Width;
+    [Range<int>(128, 2048, 128)]
+    public int Height;
+
     public float Life;
+
+    [DisplayOnly()]
     public float Delta;
+    [DisplayOnly()]
     public float Time;
   };
 
@@ -68,6 +77,7 @@ public partial class Simulation : Node
 
   public override void _Ready()
   {
+    _simulationParams = GetDefaultParams();
     InitCompute();
     InitDisplay();
   }
@@ -76,7 +86,6 @@ public partial class Simulation : Node
   {
     //Managers init
     _computeManager = new ComputeManager();
-    _simulationParams = GetDefaultParams();
 
     // Shader compute does the init now
     var agents = new AgentData[_simulationParams.NumAgents];
@@ -95,15 +104,15 @@ public partial class Simulation : Node
 
     // Agents trail map 
     var trailsImage = Image.CreateEmpty(
-      (int)_simulationParams.Width,
-      (int)_simulationParams.Height,
+      _simulationParams.Width,
+      _simulationParams.Height,
       false,
       Image.Format.Rgba8);
     _trailsDisplayTexture = ImageTexture.CreateFromImage(trailsImage);
     _trailsReadData = trailsImage.GetData();
 
     _computeManager
-      .AddPipeline("res://src/mycelium/simulation.glsl", _simulationParams.NumAgents, 1, 1)
+      .AddPipeline("res://src/mycelium/simulation.glsl", (uint)_simulationParams.NumAgents, 1, 1)
       .StoreAndAddStep((int)Buffers.Agent, agents)
       .StoreAndAddStep((int)Buffers.Params, _simulationParams)
       .StoreAndAddStep((int)Buffers.Environment, _environmentReadData)
@@ -126,7 +135,7 @@ public partial class Simulation : Node
       // We are using a different texture in case we want to upscale, etc.
       // This could change, without impacting the way the world is represented
       Texture = ImageTexture.CreateFromImage(
-            Image.CreateEmpty((int)_simulationParams.Width, (int)_simulationParams.Height, false, Image.Format.Rgba8)
+            Image.CreateEmpty(_simulationParams.Width, _simulationParams.Height, false, Image.Format.Rgba8)
         ),
       Material = displayShaderMaterial
     };
@@ -150,13 +159,15 @@ public partial class Simulation : Node
 
     _time += delta;
 
+    _simulationParams = _simulationParams with
+    {
+      Delta = (float)delta,
+      Time = (float)_time,
+    };
+
     _computeManager.UpdateBuffer(
       (int)Buffers.Params,
-      _simulationParams with
-      {
-        Delta = (float)delta,
-        Time = (float)_time,
-      }
+      _simulationParams
       );
 
     _computeManager.Execute();

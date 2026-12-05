@@ -4,11 +4,11 @@ const float TAU = 6.28318530718;
 const float PI = 3.14159265359;
 
 struct Params {
-    uint numAgents;
-    uint spawn_x;
-    uint spawn_y;
-    uint width;
-    uint height;
+    int numAgents;
+    int spawn_x;
+    int spawn_y;
+    int width;
+    int height;
     float life;
     float delta;
     float time;
