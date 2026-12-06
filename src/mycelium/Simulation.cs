@@ -316,7 +316,7 @@ public partial class Simulation : Node
       Scale = new Vector2(_min_scale, _min_scale)
     };
 
-    _displaySprite.Visible = false;
+    // _displaySprite.Visible = true;
 
     // Add it to the world
     AddChild(_displaySprite);
