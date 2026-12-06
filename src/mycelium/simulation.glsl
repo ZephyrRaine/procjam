@@ -10,11 +10,10 @@ struct Params {
     int width;
     int height;
     float life;
-    float lifeRandRatio;
     float moveSpeed;
     int sensorSize;
     float sensorOffsetDst;
-    int sensorAngleDegrees;
+    float sensorAngleDegrees;
     float turnSpeed;
     float trail_weight;
     float delta;
@@ -116,25 +115,6 @@ vec4 sampleTrailMap(vec2 pos)
   return parseCombinedColor(trailMapRead_buffer.data[cell]);
 }
 
-//check env in general direction :
-// |     x       |   y   |    z      |
-// |forward - increment|forward|forward+increment| (in radians ofc)
-// tofix : we check direction * 1 but we could check further ahead or not by changing it (delta?)
-vec3 checkEnv(vec2 pos, float angle, float increment)
-{
-  vec3 checked = vec3(0.0, 0.0, 0.0);
-  vec2 direction = vec2(cos(angle - increment), sin(angle - increment));
-  vec2 newPos = pos + direction * 1;
-  checked.x = sampleEnvMap(newPos).x;
-  direction = vec2(cos(angle), sin(angle));
-  newPos = pos + direction * 1;
-  checked.y = sampleEnvMap(newPos).x;
-  direction = vec2(cos(angle + increment), sin(angle + increment));
-  newPos = pos + direction * 1;
-  checked.z = sampleEnvMap(newPos).x;
-  return checked;
-}
-
 float sense(Agent agent, float sensorAngleOffset) {
     uint id = gl_GlobalInvocationID.x;
 
@@ -155,11 +135,15 @@ float sense(Agent agent, float sensorAngleOffset) {
     //    ivec4 senseWeight = agent.speciesMask * 2 - 1;
 
     for (int offsetY = -sensorSize; offsetY <= sensorSize; offsetY++) {
-        int sampleY = int(mod(sensorCenterY + offsetY, height));
+        // int sampleY = int(mod(sensorCenterY + offsetY, height));
+        int sampleY = min(height - 1, max(0, sensorCenterY + offsetY));
+
         uint row = sampleY * width;
 
         for (int offsetX = -sensorSize; offsetX <= sensorSize; offsetX++) {
-            int sampleX = int(mod(sensorCenterX + offsetX, width));
+            // int sampleX = int(mod(sensorCenterX + offsetX, width));
+            int sampleX = min(width - 1, max(0, sensorCenterX + offsetX));
+
             uint cell = row + sampleX;
 
             vec4 color = parseCombinedColor(trailMapRead_buffer.data[cell]);
@@ -185,7 +169,6 @@ void main() {
     float trail_weight = params_buffer.params.trail_weight;
     float sensorAngleDegrees = params_buffer.params.sensorAngleDegrees;
     float turnSpeed = params_buffer.params.turnSpeed;
-    float lifeRandRatio  = params_buffer.params.lifeRandRatio;
 
     uint id = gl_GlobalInvocationID.x;
 
@@ -202,21 +185,15 @@ void main() {
     float newAngle = agent.angle;
     //only one random used on each iteration, might be bad or not idk
     uint random = hash(uint(pos.y * width + pos.x * height) + hash(id + uint(time * 100000.0)));
-  
+
 
     //If an agent has died in the previous frame we "reset" it
     if(agent.life <= 0.0)
     {
-      newLife = life * scaleToRange01(random) * lifeRandRatio;
+      newLife = life * scaleToRange01(random);
       pos = vec2(spawn_x, spawn_y);
       newAngle = scaleToRange01(random) * TAU;
     }
-
-    float increment = PI/4.0;
-    vec3 samples = checkEnv(pos, newAngle, increment);
-
-    //seeks "whiter" environment
-    float winner = max(samples.z, max(samples.x, samples.y));
 
     float sensorAngleRad = sensorAngleDegrees * (3.1415 * 0.00555555555);
     float weightForward = sense(agent, 0.0);
@@ -262,10 +239,12 @@ void main() {
       newPos.x = min(width-1,max(0, newPos.x));
       newPos.y = min(height-1,max(0, newPos.y));
       agent_buffer.data[id].angle = randomAngle;
+      agent_buffer.data[id].x = newPos.x;
+		  agent_buffer.data[id].y = newPos.y;
     }
     else
     {
-      vec4 white = vec4(1.0, 1.0, 1.0, 1.0); // Calculated by Compute Shader
+      vec4 white = vec4(1.0, 0, 0, 1.0); // Calculated by Compute Shader
       vec4 current = sampleTrailMap(newPos);
       vec4 new_color = min(current + white * delta * trail_weight,1);
       // COmpute-shader Repo code alternative: 
