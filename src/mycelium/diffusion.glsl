@@ -8,6 +8,7 @@ struct Params {
     float evaporateSpeed;
     float diffuseSpeed;
     int numFoods;
+    int foodRadius;
 };
 
 struct Food {
@@ -103,7 +104,7 @@ void main() {
     for(int i = 0; i < params_buffer.params.numFoods; i++)
     {
       Food f = food_buffer.data[i];
-      if(length(vec2(x,y) - vec2(f.x, f.y)) < 10)
+      if(length(vec2(x,y) - vec2(f.x, f.y)) < params_buffer.params.foodRadius)
       {
         newVal.g = 1.0;
         newVal.a = 1.0;

@@ -72,6 +72,7 @@ public partial class Simulation : Node
     public float EvaporateSpeed;
     public float DiffuseSpeed;
     public int NumFoods;
+    public int FoodRadius;
   };
 
 
@@ -156,6 +157,7 @@ public partial class Simulation : Node
       EvaporateSpeed = 0.4f,
       DiffuseSpeed = 6,
       NumFoods = 10,
+      FoodRadius = 10,
     };
     // Compute Shader Repo Params: : 
     // return new DiffusionParams()

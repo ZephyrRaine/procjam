@@ -32,8 +32,8 @@ uniform sampler2D environmentMap;
 uniform float smoothing_factor : hint_range(0.1, 1.0) = 1.0;
 
 uniform float trail_map_weight : hint_range(0.0, 1.0) = 1.0;
-uniform float environment_map_weight : hint_range(0.0, 1.0)  = 1.0;
-uniform float raw_colors : hint_range(0.0, 1.0) = 0.0;
+uniform float environment_map_weight : hint_range(0.0, 1.0)  = 0.0;
+uniform float raw_colors : hint_range(0.0, 1.0) = 1.0;
 
 
 void fragment() {

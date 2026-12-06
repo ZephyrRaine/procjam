@@ -35,7 +35,7 @@ public partial class Simulation : Node
   private bool _initDebug = false;
   private System.Reflection.FieldInfo[] _debugSimulationParamsFields;
   private System.Reflection.FieldInfo[] _debugDiffusionParamsFields;
-  private bool _debugPostProcess = true;
+  private bool _debugPostProcess = false;
 
   [Export]
   public ColorRect PostProcessShader;

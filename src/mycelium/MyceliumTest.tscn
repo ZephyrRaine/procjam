@@ -19,7 +19,6 @@ shader_parameter/color_mid = Color(0.5, 0.5, 0.5, 1)
 shader_parameter/color_high = Color(1, 1, 1, 1)
 
 [sub_resource type="Environment" id="Environment_ekw50"]
-background_mode = 3
 background_canvas_max_layer = 1
 ssao_radius = 6.39
 glow_enabled = true
@@ -88,6 +87,7 @@ stream = SubResource("FmodEventAudioStream_vh3d1")
 [node name="CanvasLayer" type="CanvasLayer" parent="." unique_id=1625241520]
 
 [node name="ColorRect" type="ColorRect" parent="CanvasLayer" unique_id=1807199751]
+visible = false
 material = SubResource("ShaderMaterial_ekw50")
 anchors_preset = 15
 anchor_right = 1.0
