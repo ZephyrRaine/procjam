@@ -117,7 +117,7 @@ public partial class Simulation : Node
       Spawn_y = 512,
       Width = 1920,
       Height = 1080,
-      Life = 5,
+      Life = 10,
       MoveSpeed = 40f,
       SensorSize = 1,
       SensorOffsetDst = 25.0f,
@@ -227,12 +227,14 @@ public partial class Simulation : Node
     for (var i = 0; i < agents.Length; i++)
     {
       agents[i] = new AgentData()
-      // {
-      //   X = (GD.Randf() * (_simulationParams.Width / 4)) + (_simulationParams.Width / 2),
-      //   Y = (GD.Randf() * (_simulationParams.Height / 4)) + (_simulationParams.Height / 2),
-      //   RemainingLife = 100, //_simulationParams.Life,
-      //   Angle = GD.Randf() * (float)Math.Tau
-      // }
+      {
+        // X = ((float)GD.RandRange(-1f, 1f) * _simulationParams.Width / 4) + (_simulationParams.Spawn_x),
+        // Y = ((float)GD.RandRange(-1f, 1f) * _simulationParams.Height / 4) + (_simulationParams.Spawn_y),
+        X = ((float)GD.RandRange(-1f, 1f) * 50) + _simulationParams.Spawn_x,
+        Y = ((float)GD.RandRange(-1f, 1f) * 50) + _simulationParams.Spawn_y,
+        RemainingLife = GD.Randf() * _simulationParams.Life,
+        Angle = GD.Randf() * (float)Math.Tau
+      }
       ;
     }
 
