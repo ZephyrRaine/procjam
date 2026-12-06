@@ -113,10 +113,10 @@ public partial class Simulation : Node
     return new SimulationParams()
     {
       NumAgents = 300_000,
-      Spawn_x = 1024,
+      Spawn_x = 512,
       Spawn_y = 512,
-      Width = 1920,
-      Height = 1080,
+      Width = 1024,
+      Height = 1024,
       Life = 5,
       MoveSpeed = 40f,
       SensorSize = 1,
@@ -192,6 +192,7 @@ public partial class Simulation : Node
   [Export] public TextureRect TextureRect { get; set; }
   [Export] public Viewport Viewport;
   [Export] public Camera2D Camera;
+  [Export] public MeshInstance3D MeshInstance;
   private ComputeManager? _computeManager;
   private SimulationParams _simulationParams;
   private DiffusionParams _diffusionParams;
@@ -316,8 +317,15 @@ public partial class Simulation : Node
       Scale = new Vector2(_min_scale, _min_scale)
     };
 
+    _displaySprite.Visible = false;
+
     // Add it to the world
     AddChild(_displaySprite);
+
+    var meshMaterial = new ShaderMaterial { Shader = GD.Load<Shader>("res://src/display/height_map.gdshader") };
+    meshMaterial.SetShaderParameter("trailMap", _trailsDisplayTexture);
+    meshMaterial.SetShaderParameter("environmentMap", Viewport.GetTexture());
+    MeshInstance.Mesh.SurfaceSetMaterial(0, meshMaterial);
   }
 
   public override void _Process(double delta)

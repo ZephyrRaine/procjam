@@ -19,9 +19,9 @@ shader_parameter/color_mid = Color(0.5, 0.5, 0.5, 1)
 shader_parameter/color_high = Color(1, 1, 1, 1)
 
 [sub_resource type="Environment" id="Environment_ekw50"]
+background_mode = 2
 background_canvas_max_layer = 1
 ssao_radius = 6.39
-glow_enabled = true
 glow_strength = 1.42
 glow_bloom = 0.11
 glow_hdr_threshold = 0.94
@@ -51,10 +51,16 @@ shader_parameter/outline_strength = 1.0
 shader_parameter/outline_threshold = 0.56300002604398
 shader_parameter/outline_width = 0.5
 
-[node name="MyceliumTest" type="Node2D" unique_id=1985763870 node_paths=PackedStringArray("Viewport", "Camera", "PostProcessShader", "PostProcessEnvironment")]
+[sub_resource type="PlaneMesh" id="PlaneMesh_ekw50"]
+size = Vector2(100, 100)
+subdivide_width = 1024
+subdivide_depth = 1024
+
+[node name="MyceliumTest" type="Node2D" unique_id=1985763870 node_paths=PackedStringArray("Viewport", "Camera", "MeshInstance", "PostProcessShader", "PostProcessEnvironment")]
 script = ExtResource("1_ev6fp")
 Viewport = NodePath("SubViewport")
 Camera = NodePath("Camera2D")
+MeshInstance = NodePath("MeshInstance3D")
 PostProcessShader = NodePath("CanvasLayer/ColorRect")
 PostProcessEnvironment = NodePath("Camera2D/WorldEnvironment")
 
@@ -71,6 +77,8 @@ grow_horizontal = 2
 grow_vertical = 2
 
 [node name="Camera2D" type="Camera2D" parent="." unique_id=1341274911]
+visible = false
+enabled = false
 script = ExtResource("3_8sytk")
 
 [node name="WorldEnvironment" type="WorldEnvironment" parent="Camera2D" unique_id=1093266]
@@ -96,3 +104,15 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="." unique_id=232855278]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.96191406, 2.9519043, 1.09021)
+layers = 2
+mesh = SubResource("PlaneMesh_ekw50")
+
+[node name="Camera3D" type="Camera3D" parent="." unique_id=399002945]
+transform = Transform3D(1, 0, 0, 0, 0.8521004, 0.52337825, 0, -0.52337825, 0.8521004, -0.63217163, 48.078476, 48.585995)
+cull_mask = 1048574
+projection = 1
+current = true
+size = 81.78
