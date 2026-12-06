@@ -51,9 +51,10 @@ shader_parameter/outline_strength = 1.0
 shader_parameter/outline_threshold = 0.56300002604398
 shader_parameter/outline_width = 0.5
 
-[node name="MyceliumTest" type="Node2D" unique_id=1985763870 node_paths=PackedStringArray("Viewport", "PostProcessShader", "PostProcessEnvironment")]
+[node name="MyceliumTest" type="Node2D" unique_id=1985763870 node_paths=PackedStringArray("Viewport", "Camera", "PostProcessShader", "PostProcessEnvironment")]
 script = ExtResource("1_ev6fp")
 Viewport = NodePath("SubViewport")
+Camera = NodePath("Camera2D")
 PostProcessShader = NodePath("CanvasLayer/ColorRect")
 PostProcessEnvironment = NodePath("Camera2D/WorldEnvironment")
 
