@@ -3,12 +3,13 @@
 [ext_resource type="Script" uid="uid://bggcxd16x808e" path="res://src/mycelium/Simulation.cs" id="1_ev6fp"]
 [ext_resource type="Shader" uid="uid://r56wcgq118bw" path="res://src/environment/fractal.gdshader" id="2_vh3d1"]
 [ext_resource type="Script" uid="uid://b2svpj680k2e3" path="res://src/display/camera_2d.gd" id="3_8sytk"]
+[ext_resource type="Shader" uid="uid://brmrad6btfar4" path="res://src/display/post_process.gdshader" id="4_ekw50"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_8sytk"]
 shader = ExtResource("2_vh3d1")
-shader_parameter/speed = 0.001
+shader_parameter/speed = 0.01
 shader_parameter/pixelation = 3.549
-shader_parameter/zoom = 0.447
+shader_parameter/zoom = 2.0
 shader_parameter/gradient_pixelation = 0.234000011115
 shader_parameter/background_threshold = 0.0
 shader_parameter/color_low_threshold = 0.0
@@ -17,18 +18,49 @@ shader_parameter/color_low = Color(0, 0, 0, 1)
 shader_parameter/color_mid = Color(0.5, 0.5, 0.5, 1)
 shader_parameter/color_high = Color(1, 1, 1, 1)
 
+[sub_resource type="Environment" id="Environment_ekw50"]
+background_mode = 3
+background_canvas_max_layer = 1
+ssao_radius = 6.39
+glow_enabled = true
+glow_strength = 1.42
+glow_bloom = 0.11
+glow_hdr_threshold = 0.94
+glow_hdr_scale = 2.28
+adjustment_brightness = 1.12
+adjustment_contrast = 1.25
+
 [sub_resource type="ViewportTexture" id="ViewportTexture_vh3d1"]
 viewport_path = NodePath("SubViewport")
 
 [sub_resource type="FmodEventAudioStream" id="FmodEventAudioStream_vh3d1"]
 event_guid = Vector4i(-1881359913, 1313689930, 1083476385, 271880534)
 
-[node name="MyceliumTest" type="Node2D" unique_id=1985763870 node_paths=PackedStringArray("Viewport")]
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_ekw50"]
+shader = ExtResource("4_ekw50")
+shader_parameter/keep_color = 1.0
+shader_parameter/paper_color = Color(0.8666667, 0.8117647, 0.6, 1)
+shader_parameter/ink_color = Color(0.46666667, 0.25882354, 0.31764707, 1)
+shader_parameter/tone_steps = 2
+shader_parameter/brightness = 1.0
+shader_parameter/pattern = 3
+shader_parameter/pattern_size = 3.0
+shader_parameter/pattern_angle = 45.0
+shader_parameter/pattern_reach = 0.12500000430756
+shader_parameter/pattern_strength = 0.9
+shader_parameter/outline_strength = 1.0
+shader_parameter/outline_threshold = 0.56300002604398
+shader_parameter/outline_width = 0.5
+
+[node name="MyceliumTest" type="Node2D" unique_id=1985763870 node_paths=PackedStringArray("Viewport", "PostProcessShader", "PostProcessEnvironment")]
 script = ExtResource("1_ev6fp")
 Viewport = NodePath("SubViewport")
+PostProcessShader = NodePath("CanvasLayer/ColorRect")
+PostProcessEnvironment = NodePath("Camera2D/WorldEnvironment")
 
 [node name="SubViewport" type="SubViewport" parent="." unique_id=670876452]
 disable_3d = true
+size = Vector2i(1024, 1024)
 
 [node name="ColorRect" type="ColorRect" parent="SubViewport" unique_id=1562400834]
 material = SubResource("ShaderMaterial_8sytk")
@@ -41,6 +73,9 @@ grow_vertical = 2
 [node name="Camera2D" type="Camera2D" parent="." unique_id=1341274911]
 script = ExtResource("3_8sytk")
 
+[node name="WorldEnvironment" type="WorldEnvironment" parent="Camera2D" unique_id=1093266]
+environment = SubResource("Environment_ekw50")
+
 [node name="TextureRect" type="TextureRect" parent="." unique_id=1692721534]
 visible = false
 offset_right = 40.0
@@ -49,3 +84,14 @@ texture = SubResource("ViewportTexture_vh3d1")
 
 [node name="AudioStreamPlayer" type="AudioStreamPlayer" parent="." unique_id=1676678987]
 stream = SubResource("FmodEventAudioStream_vh3d1")
+
+[node name="CanvasLayer" type="CanvasLayer" parent="." unique_id=1625241520]
+
+[node name="ColorRect" type="ColorRect" parent="CanvasLayer" unique_id=1807199751]
+material = SubResource("ShaderMaterial_ekw50")
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2

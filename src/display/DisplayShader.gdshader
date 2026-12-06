@@ -31,6 +31,11 @@ uniform sampler2D environmentMap;
 // Lower values cause a stronger smoothing.
 uniform float smoothing_factor : hint_range(0.1, 1.0) = 1.0;
 
+uniform float trail_map_weight : hint_range(0.0, 1.0) = 1.0;
+uniform float environment_map_weight : hint_range(0.0, 1.0)  = 1.0;
+uniform float raw_colors : hint_range(0.0, 1.0) = 0.0;
+
+
 void fragment() {
 	// compute the new uv
 	vec2 uv = UV;
@@ -46,7 +51,8 @@ void fragment() {
 	vec2 uv_factor = clamp(uv_pixel - edge + 0.5, 0.0, 1.0);
 
 	uv = (mix(uv_pixel_src - 1.0, uv_pixel_src, uv_factor) + 0.5) * TEXTURE_PIXEL_SIZE;
-
+	vec4 trailMapColor = max(vec4(0.659, 0.541, 0.369, 1.0), raw_colors) * texture(trailMap, uv).r * trail_map_weight;
+	vec4 environmentMapColor = max(vec4(0.467, 0.259, 0.318, 1.0), raw_colors) * texture(environmentMap, uv).r * environment_map_weight;
 	// now we can use the uv as always...
-	COLOR = texture(trailMap, uv).rgba + texture(environmentMap, uv).rgba * 0.5;
+	COLOR = 1.0 - ((1.0 - trailMapColor) * (1.0 - environmentMapColor));
 }

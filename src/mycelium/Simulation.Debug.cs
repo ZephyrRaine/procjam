@@ -35,6 +35,14 @@ public partial class Simulation : Node
   private bool _initDebug = false;
   private System.Reflection.FieldInfo[] _debugSimulationParamsFields;
   private System.Reflection.FieldInfo[] _debugDiffusionParamsFields;
+  private bool _debugPostProcess = true;
+
+  [Export]
+  public ColorRect PostProcessShader;
+
+  [Export]
+  public WorldEnvironment PostProcessEnvironment;
+
 
   public void PrintReflectiveDebugTools(FieldInfo[] fieldInfos, object targetStruct, TypedReference typedRef)
   {
@@ -111,6 +119,40 @@ public partial class Simulation : Node
     if (ImGui.CollapsingHeader("Diffusion Params"))
     {
       PrintReflectiveDebugTools(_debugDiffusionParamsFields, _diffusionParams, __makeref(_diffusionParams));
+    }
+    if (ImGui.CollapsingHeader("Display Params"))
+    {
+      try
+      {
+        if (ImGui.Checkbox("Post-Process", ref _debugPostProcess))
+        {
+          PostProcessShader.Visible = _debugPostProcess;
+          PostProcessEnvironment.Environment.BackgroundMode = _debugPostProcess ? Environment.BGMode.Canvas : Environment.BGMode.ClearColor;
+        }
+        foreach (var propertyDict in _displayShaderMaterial.GetPropertyList())
+        {
+          var name = (string)propertyDict["name"];
+          var type = (Variant.Type)(int)propertyDict["type"];
+          var hint = ((string)propertyDict["hint_string"]).Split(',');
+
+
+          if (type == Variant.Type.Float && hint.Length > 0)
+          {
+            name = name.Split('/')[1];
+
+            var value = (float)_displayShaderMaterial.GetShaderParameter(name);
+            if (ImGui.DragFloat(name, ref value, 0.01f, float.Parse(hint[0]), float.Parse(hint[1])))
+            {
+              _displayShaderMaterial.SetShaderParameter(name, value);
+            }
+          }
+        }
+      }
+      catch (Exception e)
+      {
+        GD.PrintErr(e);
+      }
+
     }
 
     if (ImGui.Button("Set Default Params"))
