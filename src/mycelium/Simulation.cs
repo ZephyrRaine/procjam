@@ -34,8 +34,6 @@ public partial class Simulation : Node
     [Range<float>(0, 120, 1)]
     public float Life;
 
-    [Range<float>(1, 10, 5)]
-    public float LifeRandRatio;
 
     [Range<float>(0, 120, 1)]
     public float MoveSpeed;
@@ -93,12 +91,11 @@ public partial class Simulation : Node
       Spawn_y = 512,
       Width = 1024,
       Height = 1024,
-      Life = 1,
-      LifeRandRatio = 5f,
-      MoveSpeed = 50f,
+      Life = 10,
+      MoveSpeed = 20f,
       SensorSize = 1,
-      SensorOffsetDst = 25.0f,
-      SensorAngleDegrees = 30.0f,
+      SensorOffsetDst = 30.0f,
+      SensorAngleDegrees = 45.0f,
       TurnSpeed = 10f,
       TrailWeight = 2f,
       Delta = 0,
@@ -148,8 +145,8 @@ public partial class Simulation : Node
       Width = width,
       Height = height,
       Delta = 0f,
-      EvaporateSpeed = 1f,
-      DiffuseSpeed = 0,
+      EvaporateSpeed = 0.2f,
+      DiffuseSpeed = 12,
     };
     // Compute Shader Repo Params: : 
     // return new DiffusionParams()
@@ -201,7 +198,7 @@ public partial class Simulation : Node
       // {
       //   X = (GD.Randf() * (_simulationParams.Width / 4)) + (_simulationParams.Width / 2),
       //   Y = (GD.Randf() * (_simulationParams.Height / 4)) + (_simulationParams.Height / 2),
-      //   RemainingLife = 100,
+      //   RemainingLife = 100, //_simulationParams.Life,
       //   Angle = GD.Randf() * (float)Math.Tau
       // }
       ;
@@ -274,7 +271,6 @@ public partial class Simulation : Node
     };
 
     // Add it to the world
-    GD.Print("min_scale", min_scale);
     AddChild(_displaySprite);
   }
 
