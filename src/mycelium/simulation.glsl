@@ -148,7 +148,7 @@ float sense(Agent agent, float sensorAngleOffset) {
 
             vec4 color = parseCombinedColor(trailMapRead_buffer.data[cell]);
             // sum += dot(agent.type == 1 ? vec4(1, -0.5, -1, 0) : vec4(-4, 0.75, -1, 0), color);
-            sum += dot(vec4(1, 1, 1, 1), color);
+            sum += dot(vec4(1, 0, 0, 0), color);
         }
     }
 
@@ -256,11 +256,11 @@ void main() {
     }
     else
     {
-      vec4 white = vec4(1.0, 0, 0, 1.0); // Calculated by Compute Shader
+      vec4 red = vec4(1.0, 0, 0, 1.0); // Calculated by Compute Shader
       vec4 current = sampleTrailMap(newPos);
-      vec4 new_color = min(current + white * delta * trail_weight,1);
+      vec4 new_color = min(current + red * delta * trail_weight,1);
       // COmpute-shader Repo code alternative: 
-      // vec4 new_color = mix(current, white, trail_weight * delta);
+      // vec4 new_color = mix(current, red, trail_weight * delta);
       trailMapWrite_buffer.data[cell] = combineColorComponents(new_color);
     }
 	

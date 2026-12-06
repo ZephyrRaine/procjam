@@ -7,6 +7,12 @@ struct Params {
     float delta;
     float evaporateSpeed;
     float diffuseSpeed;
+    int numFoods;
+};
+
+struct Food {
+  float x;
+  float y;
 };
 
 // Invocations in the (x, y, z) dimension
@@ -29,6 +35,12 @@ layout(set = 0, binding = 2, std430) buffer trailMap_out
     uint data[];
 }
 trailMap_out_buffer;
+
+layout(set = 0, binding = 3, std430) buffer FoodBuffer
+{
+  Food data[];
+}
+food_buffer;
 
 vec4 parseCombinedColor(uint combinedColor) {
     uint bitMask = 255u;
@@ -87,6 +99,16 @@ void main() {
     
     vec4 newVal = vec4(max(0, blurredCol.r), max(0, blurredCol.g), max(0, blurredCol.b), max(0, blurredCol.a));
     newVal = vec4(min(1, newVal.r), min(1, newVal.g), min(1, newVal.b), min(1, newVal.a));
-
+    
+    for(int i = 0; i < params_buffer.params.numFoods; i++)
+    {
+      Food f = food_buffer.data[i];
+      if(length(vec2(x,y) - vec2(f.x, f.y)) < 10)
+      {
+        newVal.g = 1.0;
+        newVal.a = 1.0;
+      }
+    }
+    
     trailMap_out_buffer.data[id] = combineColorComponents(newVal);
 }
