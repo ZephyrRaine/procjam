@@ -10,7 +10,6 @@ struct Params {
     int width;
     int height;
     float maxlife;
-    float max_food_timer;
     float moveSpeed;
     int sensorSize;
     float sensorOffsetDst;
@@ -27,7 +26,7 @@ struct Agent {
   float angle;
   float life;
   uint specie;
-  float food_timer;
+  float trail_id;
 };
 layout(local_size_x = 256, local_size_y = 1, local_size_z = 1) in;
 
@@ -173,7 +172,6 @@ void main() {
     float trail_weight = params_buffer.params.trail_weight;
     float sensorAngleDegrees = params_buffer.params.sensorAngleDegrees;
     float turnSpeed = params_buffer.params.turnSpeed;
-    float max_food_timer = params_buffer.params.max_food_timer;
 
     uint id = gl_GlobalInvocationID.x;
 
@@ -185,10 +183,12 @@ void main() {
     Agent agent = agent_buffer.data[id];
     
     vec2 pos = vec2(agent.x, agent.y);
+    float float_trail_0 = agent.trail_id == 0 ? 1.0f : 0.0f;
+    float float_trail_1 = agent.trail_id == 1 ? 1.0f : 0.0f;
 
     float newLife = agent.life - delta;
-    float newFoodTimer = max(0,agent.food_timer - delta);
     float newAngle = agent.angle;
+    float new_trail_id = agent.trail_id;
     //only one random used on each iteration, might be bad or not idk
     uint random = hash(uint(pos.y * width + pos.x * height) + hash(id + uint(time * 100000.0)));
     uint random2 = hash(uint(pos.y * width) + hash(id + uint(time * 100000.0)));
@@ -204,7 +204,7 @@ void main() {
       newLife = maxlife * rand *0.5 + maxlife*0.5;
       pos = vec2(spawn_x + (rand2-0.5)*2* 50 , spawn_y+ (rand3-0.5)*2* 50);
       newAngle = scaleToRange01(random) * TAU;
-      agent_buffer.data[id].food_timer = 0;
+      new_trail_id = 0;
     }
 
     float sensorAngleRad = sensorAngleDegrees * (3.1415 * 0.00555555555);
@@ -212,7 +212,7 @@ void main() {
     vec4 colorWeightLeft = sense(agent, sensorAngleRad);
     vec4 colorWeightRight = sense(agent, -sensorAngleRad);
 
-    vec4 trail_pref  = vec4(agent.food_timer, max_food_timer, max_food_timer - agent.food_timer, 0);
+    vec4 trail_pref  = vec4(float_trail_1, 10, float_trail_0, 0);
     
     
     float weightForward = dot(colorWeightForward,trail_pref);
@@ -238,30 +238,18 @@ void main() {
         newAngle += randomSteerStrength * turnSpeed * delta;
     }
 
-    if (agent.food_timer > 0 && newFoodTimer <= 0)
-    {
-        newAngle += (scaleToRange01(random)-0.5) * PI;
-    }
     
     vec2 direction = vec2(cos(newAngle), sin(newAngle));
     vec2 newPos = pos + direction * delta * moveSpeed;
 
 
     if (sampleTrailMap(newPos).y >0){
-        if (agent_buffer.data[id].food_timer < (max_food_timer / 2))
+        if (agent_buffer.data[id].life < (maxlife -1))
         {
-            // newAngle = agent.angle + PI;
-            if (scaleToRange01(random)<0.1){
-                newAngle = agent.angle + PI;
-            }
-            else{
-                newAngle = scaleToRange01(random)* TAU;
-            }
-            
             newLife = maxlife;
+            newAngle = scaleToRange01(random)* TAU;
+            new_trail_id = agent.trail_id == 0 ? 1 : 0;
         }
-        newFoodTimer = max_food_timer;
-        
     }
     
     
@@ -270,7 +258,7 @@ void main() {
     agent_buffer.data[id].y = newPos.y;
     agent_buffer.data[id].life = newLife;
     agent_buffer.data[id].angle = newAngle;
-    agent_buffer.data[id].food_timer = newFoodTimer;
+    agent_buffer.data[id].trail_id = new_trail_id;
     
 
 
@@ -288,14 +276,12 @@ void main() {
     }
     else
     {
-    float food_scale_0_1 = agent.food_timer/max_food_timer;
-      vec4 color = vec4(1-food_scale_0_1, 0,food_scale_0_1  , 1.0);
-      vec4 current = sampleTrailMap(newPos);
-      vec4 new_color = min(current + color * delta * trail_weight,1);
-      // COmpute-shader Repo code alternative: 
-      // vec4 new_color = mix(current, red, trail_weight * delta);
-      
-      trailMapWrite_buffer.data[cell] = combineColorComponents(new_color);
+        vec4 color = vec4(float_trail_0, 0,float_trail_1  , 1.0);
+        vec4 current = sampleTrailMap(newPos);
+        vec4 new_color = min(current + color * delta * trail_weight,1);
+        // COmpute-shader Repo code alternative: 
+        // vec4 new_color = mix(current, red, trail_weight * delta);
+        trailMapWrite_buffer.data[cell] = combineColorComponents(new_color);
     }
 	
 

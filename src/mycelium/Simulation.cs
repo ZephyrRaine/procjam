@@ -35,8 +35,6 @@ public partial class Simulation : Node
     [Range<float>(0, 120, 1)]
     public float Life;
 
-    [Range<float>(0, 120, 1)]
-    public float FoundFoodTimer;
 
     [Range<float>(0, 120, 1)]
     public float MoveSpeed;
@@ -82,7 +80,7 @@ public partial class Simulation : Node
     public float Angle;
     public float RemainingLife;
     public uint SpeciesIndex;
-    public float FoodTimer;
+    public float TrailId;
   }
 
   private struct FoodData
@@ -117,7 +115,6 @@ public partial class Simulation : Node
       Width = 1920,
       Height = 1080,
       Life = 10,
-      FoundFoodTimer = 5,
       MoveSpeed = 40f,
       SensorSize = 1,
       SensorOffsetDst = 25.0f,
