@@ -185,13 +185,18 @@ void main() {
     float newAngle = agent.angle;
     //only one random used on each iteration, might be bad or not idk
     uint random = hash(uint(pos.y * width + pos.x * height) + hash(id + uint(time * 100000.0)));
+    uint random2 = hash(uint(pos.y * width) + hash(id + uint(time * 30000.0)));
+    uint random3 = hash(uint(pos.x * height) + hash(id + uint(time * 10000.0)));
 
 
     //If an agent has died in the previous frame we "reset" it
     if(agent.life <= 0.0)
     {
-      newLife = life * scaleToRange01(random);
-      pos = vec2(spawn_x, spawn_y);
+      float rand = scaleToRange01(random);
+      float rand2 = scaleToRange01(random2);
+      float rand3 = scaleToRange01(random3);
+      newLife = life * rand;
+      pos = vec2(spawn_x + (rand2-0.5)*2* 10 , spawn_y+ (rand3-0.5)*2* 10);
       newAngle = scaleToRange01(random) * TAU;
     }
 
@@ -217,6 +222,13 @@ void main() {
     else if (weightLeft > weightRight) {
         newAngle += randomSteerStrength * turnSpeed * delta;
     }
+
+     if (weightForward + weightLeft + weightRight > 0) {
+        newLife = life;
+    } 
+    // else {
+    //     agents_buffer.agents[id].lifetime -= 1;
+    // }
 
     
     vec2 direction = vec2(cos(newAngle), sin(newAngle));

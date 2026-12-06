@@ -86,18 +86,18 @@ public partial class Simulation : Node
   {
     return new SimulationParams()
     {
-      NumAgents = 100_000,
+      NumAgents = 1_000_000,
       Spawn_x = 512,
       Spawn_y = 512,
       Width = 1024,
       Height = 1024,
-      Life = 10,
+      Life = 2f,
       MoveSpeed = 20f,
       SensorSize = 1,
       SensorOffsetDst = 30.0f,
-      SensorAngleDegrees = 45.0f,
-      TurnSpeed = 10f,
-      TrailWeight = 2f,
+      SensorAngleDegrees = 35.0f,
+      TurnSpeed = 24f,
+      TrailWeight = 1f,
       Delta = 0,
     };
     // Compute Shader Repo Params: 
@@ -145,8 +145,8 @@ public partial class Simulation : Node
       Width = width,
       Height = height,
       Delta = 0f,
-      EvaporateSpeed = 0.2f,
-      DiffuseSpeed = 12,
+      EvaporateSpeed = 0.4f,
+      DiffuseSpeed = 6,
     };
     // Compute Shader Repo Params: : 
     // return new DiffusionParams()
