@@ -1,0 +1,13 @@
+[gd_scene format=3 uid="uid://dj8sptqjw8vhw"]
+
+[ext_resource type="Script" uid="uid://d28a4kvdqfe0" path="res://src/display/CameraController.cs" id="1_2v8v2"]
+
+[node name="CameraNode" type="Node3D" unique_id=1848831893]
+
+[node name="Camera3D" type="Camera3D" parent="." unique_id=1775155309]
+transform = Transform3D(-0.7071068, 0.35355338, -0.61237246, 0, 0.8660254, 0.50000006, 0.7071068, 0.35355338, -0.61237246, -50, 50, -50)
+cull_mask = 1048574
+projection = 1
+current = true
+size = 81.78
+script = ExtResource("1_2v8v2")

@@ -37,12 +37,6 @@ public partial class Simulation : Node
   private System.Reflection.FieldInfo[] _debugDiffusionParamsFields;
   private bool _debugPostProcess = false;
 
-  [Export]
-  public ColorRect PostProcessShader;
-
-  [Export]
-  public WorldEnvironment PostProcessEnvironment;
-
 
   public void PrintReflectiveDebugTools(FieldInfo[] fieldInfos, object targetStruct, TypedReference typedRef)
   {
@@ -126,8 +120,7 @@ public partial class Simulation : Node
       {
         if (ImGui.Checkbox("Post-Process", ref _debugPostProcess))
         {
-          PostProcessShader.Visible = _debugPostProcess;
-          PostProcessEnvironment.Environment.BackgroundMode = _debugPostProcess ? Environment.BGMode.Canvas : Environment.BGMode.ClearColor;
+
         }
         foreach (var propertyDict in _displayShaderMaterial.GetPropertyList())
         {
