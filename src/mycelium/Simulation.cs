@@ -2,7 +2,6 @@ namespace PROCJAM;
 
 using ComputeShader.Compute;
 using Godot;
-using System.Runtime.InteropServices;
 using static Godot.CanvasItem;
 
 public partial class Simulation : Node
@@ -54,11 +53,11 @@ public partial class Simulation : Node
 
     [Range<float>(0.1f, 200, 0.5f)]
     public float TrailWeight;
-
     [DisplayOnly()]
     public float Delta;
     [DisplayOnly()]
     public float Time;
+    public bool SpawnOnFoundFood;
   };
 
   public struct DiffusionParams
@@ -81,6 +80,8 @@ public partial class Simulation : Node
     public float RemainingLife;
     public uint SpeciesIndex;
     public float TrailId;
+    public float NextSpawnX;
+    public float NextSpawnY;
   }
 
   private struct FoodData
@@ -121,6 +122,7 @@ public partial class Simulation : Node
       SensorAngleDegrees = 30.0f,
       TurnSpeed = 6f,
       TrailWeight = 10f,
+      SpawnOnFoundFood = true,
       Delta = 0,
     };
     // Compute Shader Repo Params: 
@@ -231,9 +233,10 @@ public partial class Simulation : Node
         X = ((float)GD.RandRange(-1f, 1f) * 50) + _simulationParams.Spawn_x,
         Y = ((float)GD.RandRange(-1f, 1f) * 50) + _simulationParams.Spawn_y,
         RemainingLife = GD.Randf() * _simulationParams.Life,
-        Angle = GD.Randf() * (float)Math.Tau
-      }
-      ;
+        Angle = GD.Randf() * (float)Math.Tau,
+        NextSpawnX = _simulationParams.Spawn_x,
+        NextSpawnY = _simulationParams.Spawn_y
+      };
     }
 
     var _foodsBuffer = new FoodData[100];
@@ -343,21 +346,22 @@ public partial class Simulation : Node
 
     _time += delta;
 
-    if (_lastFoodCount != _foods.Count)
-    {
-      var foodBuffer = new FoodData[100];
-      for (var i = 0; i < _foods.Count; i++)
-      {
-        foodBuffer[i] = _foods[i];
-      }
-      _computeManager.UpdateBuffer((int)Buffers.Food, foodBuffer);
-      _diffusionParams.NumFoods = _foods.Count;
-      _lastFoodCount = _foods.Count;
-    }
-
     if (_computeManager.JustSynced)
     {
+      if (_lastFoodCount != _foods.Count)
+      {
+        var foodBuffer = new FoodData[100];
+        for (var i = 0; i < _foods.Count; i++)
+        {
+          foodBuffer[i] = _foods[i];
+        }
+        _computeManager.UpdateBuffer((int)Buffers.Food, foodBuffer);
+        _diffusionParams.NumFoods = _foods.Count;
+        _lastFoodCount = _foods.Count;
+      }
       _computeManager.UpdateBuffer((int)Buffers.TrailWrite, _trailsReadData);
+      _computeManager.UpdateBuffer((int)Buffers.Params, _simulationParams);
+      _computeManager.UpdateBuffer((int)Buffers.DiffusionParams, _diffusionParams);
     }
 
     _simulationParams = _simulationParams with
@@ -370,16 +374,6 @@ public partial class Simulation : Node
     {
       Delta = (float)delta
     };
-
-    _computeManager.UpdateBuffer(
-      (int)Buffers.Params,
-      _simulationParams
-      );
-
-    _computeManager.UpdateBuffer(
-      (int)Buffers.DiffusionParams,
-      _diffusionParams
-    );
 
     _computeManager.Execute();
 

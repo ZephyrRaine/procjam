@@ -18,6 +18,7 @@ struct Params {
     float trail_weight;
     float delta;
     float time;
+    bool spawnOnFoundFood;
 };
 
 struct Agent {
@@ -27,6 +28,8 @@ struct Agent {
   float life;
   uint specie;
   float trail_id;
+  float nextSpawnX;
+  float nextSpawnY;
 };
 layout(local_size_x = 256, local_size_y = 1, local_size_z = 1) in;
 
@@ -202,7 +205,15 @@ void main() {
       float rand2 = scaleToRange01(random2);
       float rand3 = scaleToRange01(random3);
       newLife = maxlife * rand *0.5 + maxlife*0.5;
-      pos = vec2(spawn_x + (rand2-0.5)*2* 50 , spawn_y+ (rand3-0.5)*2* 50);
+      if (sampleTrailMap(vec2(agent.nextSpawnX, agent.nextSpawnY)).y > 0)
+      {
+        pos = vec2(agent.nextSpawnX + (rand2-0.5)*2* 50 , agent.nextSpawnY+ (rand3-0.5)*2* 50);
+      }
+      else 
+      {
+        pos = vec2(spawn_x + (rand2-0.5)*2* 50 , spawn_y + (rand3-0.5)*2* 50);
+        // TODO: find another active spawner ?
+      }
       newAngle = scaleToRange01(random) * TAU;
       new_trail_id = 0;
     }
@@ -243,12 +254,18 @@ void main() {
     vec2 newPos = pos + direction * delta * moveSpeed;
 
 
-    if (sampleTrailMap(newPos).y >0){
-        if (agent_buffer.data[id].life < (maxlife -1))
+    if (sampleTrailMap(newPos).y >0) 
+    {
+        if (agent_buffer.data[id].life < (maxlife -1)) 
         {
             newLife = maxlife;
             newAngle = scaleToRange01(random)* TAU;
             new_trail_id = agent.trail_id == 0 ? 1 : 0;
+            if (params_buffer.params.spawnOnFoundFood) 
+            {
+                agent_buffer.data[id].nextSpawnX = newPos.x;
+                agent_buffer.data[id].nextSpawnY = newPos.y;
+            }
         }
     }
     
@@ -272,7 +289,7 @@ void main() {
       newPos.y = min(height-1,max(0, newPos.y));
       agent_buffer.data[id].angle = randomAngle;
       agent_buffer.data[id].x = newPos.x;
-		  agent_buffer.data[id].y = newPos.y;
+      agent_buffer.data[id].y = newPos.y;
     }
     else
     {

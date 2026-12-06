@@ -88,6 +88,20 @@ public partial class Simulation : Node
             p.SetValueDirect(typedRef, Math.Clamp(v, attrib?.Min ?? float.MinValue, attrib?.Max ?? float.MaxValue));
           }
         }
+        else if (p.FieldType == typeof(bool))
+        {
+          var v = (bool)p.GetValue(targetStruct)!;
+          var displayOnly = p.GetCustomAttributes<DisplayOnly>().ToArray().Length != 0;
+          if (displayOnly)
+          {
+            ImGui.LabelText(p.Name, v.ToString());
+          }
+          else if (ImGui.Checkbox(p.Name, ref v))
+          {
+            p.SetValueDirect(typedRef, v);
+          }
+
+        }
       }
     }
     catch (Exception e)
