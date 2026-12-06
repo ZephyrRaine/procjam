@@ -83,6 +83,7 @@ public partial class Simulation : Node
     public float Angle;
     public float RemainingLife;
     public uint SpeciesIndex;
+    public bool FoundFood;
   }
 
   private struct FoodData
@@ -93,20 +94,36 @@ public partial class Simulation : Node
 
   private SimulationParams GetDefaultParams()
   {
+    // return new SimulationParams()
+    // {
+    //   NumAgents = 1_000_000,
+    //   Spawn_x = 512,
+    //   Spawn_y = 512,
+    //   Width = 1024,
+    //   Height = 1024,
+    //   Life = 2f,
+    //   MoveSpeed = 20f,
+    //   SensorSize = 1,
+    //   SensorOffsetDst = 30.0f,
+    //   SensorAngleDegrees = 35.0f,
+    //   TurnSpeed = 24f,
+    //   TrailWeight = 1f,
+    //   Delta = 0,
+    // };
     return new SimulationParams()
     {
-      NumAgents = 1_000_000,
-      Spawn_x = 512,
+      NumAgents = 300_000,
+      Spawn_x = 1024,
       Spawn_y = 512,
-      Width = 1024,
-      Height = 1024,
-      Life = 2f,
-      MoveSpeed = 20f,
+      Width = 1920,
+      Height = 1080,
+      Life = 5,
+      MoveSpeed = 40f,
       SensorSize = 1,
-      SensorOffsetDst = 30.0f,
-      SensorAngleDegrees = 35.0f,
-      TurnSpeed = 24f,
-      TrailWeight = 1f,
+      SensorOffsetDst = 25.0f,
+      SensorAngleDegrees = 30.0f,
+      TurnSpeed = 6f,
+      TrailWeight = 10f,
       Delta = 0,
     };
     // Compute Shader Repo Params: 

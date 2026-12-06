@@ -26,6 +26,7 @@ struct Agent {
   float angle;
   float life;
   uint specie;
+  bool found_food;
 };
 layout(local_size_x = 256, local_size_y = 1, local_size_z = 1) in;
 
@@ -72,6 +73,10 @@ vec4 parseCombinedColor(uint combinedColor) {
     return vec4(red, green, blue, alpha);
 }
 
+float sum_all(vec4 v){
+    return dot(vec4(1,1,1,1),v);
+}
+
 uint hash(uint state) {
     state ^= 2747636419u;
     state *= 2654435769u;
@@ -115,7 +120,7 @@ vec4 sampleTrailMap(vec2 pos)
   return parseCombinedColor(trailMapRead_buffer.data[cell]);
 }
 
-float sense(Agent agent, float sensorAngleOffset) {
+vec4 sense(Agent agent, float sensorAngleOffset) {
     uint id = gl_GlobalInvocationID.x;
 
     int width = params_buffer.params.width;
@@ -130,7 +135,8 @@ float sense(Agent agent, float sensorAngleOffset) {
     int sensorCenterX = int(sensorPos.x);
     int sensorCenterY = int(sensorPos.y);
 
-    float sum = 0.0;
+    // float sum = 0.0;
+    vec4 sum = vec4(0,0,0,0);
 
     //    ivec4 senseWeight = agent.speciesMask * 2 - 1;
 
@@ -148,7 +154,9 @@ float sense(Agent agent, float sensorAngleOffset) {
 
             vec4 color = parseCombinedColor(trailMapRead_buffer.data[cell]);
             // sum += dot(agent.type == 1 ? vec4(1, -0.5, -1, 0) : vec4(-4, 0.75, -1, 0), color);
-            sum += dot(vec4(1, 0, 0, 0), color);
+            // sum += dot(vec4(1, 5, 0, 0), color);
+            // sum += dot(vec4(1, 10, 0, 0), color);
+            sum += vec4(1, 10, 0, 0) * color;
         }
     }
 
@@ -198,12 +206,33 @@ void main() {
       newLife = life * rand;
       pos = vec2(spawn_x + (rand2-0.5)*2* 10 , spawn_y+ (rand3-0.5)*2* 10);
       newAngle = scaleToRange01(random) * TAU;
+      agent_buffer.data[id].found_food = false;
     }
 
     float sensorAngleRad = sensorAngleDegrees * (3.1415 * 0.00555555555);
-    float weightForward = sense(agent, 0.0);
-    float weightLeft = sense(agent, sensorAngleRad);
-    float weightRight = sense(agent, -sensorAngleRad);
+    vec4 colorWeightForward = sense(agent, 0.0);
+    vec4 colorWeightLeft = sense(agent, sensorAngleRad);
+    vec4 colorWeightRight = sense(agent, -sensorAngleRad);
+
+    // float weightForward;
+    // float weightLeft;
+    // float weightRight;
+
+    // if (agent.found_food){
+    //     weightForward = colorWeightForward.x;
+    //     weightLeft = colorWeightForward.x;
+    //     weightRight = colorWeightForward.x;
+    // }
+    // else{
+    //     weightForward = colorWeightForward.z;
+    //     weightLeft = colorWeightForward.z;
+    //     weightRight = colorWeightForward.z;
+    // }
+    
+    float weightForward = sum_all(colorWeightForward);
+    float weightLeft = sum_all(colorWeightLeft);
+    float weightRight = sum_all(colorWeightRight);
+
     float randomSteerStrength = scaleToRange01(random);
 
     // Continue in same direction
@@ -223,7 +252,7 @@ void main() {
         newAngle += randomSteerStrength * turnSpeed * delta;
     }
 
-     if (weightForward + weightLeft + weightRight > 0) {
+    if (colorWeightForward.y + colorWeightLeft.y + colorWeightRight.y > 0) {
         newLife = life;
     } 
     // else {
@@ -234,15 +263,25 @@ void main() {
     vec2 direction = vec2(cos(newAngle), sin(newAngle));
     vec2 newPos = pos + direction * delta * moveSpeed;
 
+
+    if (sampleTrailMap(newPos).y >0){
+        if (agent_buffer.data[id].found_food == false)
+        {
+            newAngle = agent.angle + PI;
+        }
+        agent_buffer.data[id].found_food = true;
+    }
+    
     
     //Save agent data to buffer
-		agent_buffer.data[id].x = newPos.x;
-		agent_buffer.data[id].y = newPos.y;
-		agent_buffer.data[id].life = newLife;
-		agent_buffer.data[id].angle = newAngle;
+    agent_buffer.data[id].x = newPos.x;
+    agent_buffer.data[id].y = newPos.y;
+    agent_buffer.data[id].life = newLife;
+    agent_buffer.data[id].angle = newAngle;
+    
 
 
-		uint cell = getCellIdx(newPos);
+    uint cell = getCellIdx(newPos);
 
     // When hitting a wall => random direction. (Sebastien Lague version) 
     if (newPos.x < 0 || newPos.x >= width || newPos.y < 0 || newPos.y >= height) 
@@ -256,11 +295,19 @@ void main() {
     }
     else
     {
-      vec4 red = vec4(1.0, 0, 0, 1.0); // Calculated by Compute Shader
+      vec4 color;
+      color = vec4(1, 0, 0, 1.0);
+    //   if (agent.found_food){
+    //     color = vec4(1, 0, 0, 1.0);
+    //   }
+    //   else{
+    //     color = vec4(0, 0, 1, 1.0);
+    //   }
       vec4 current = sampleTrailMap(newPos);
-      vec4 new_color = min(current + red * delta * trail_weight,1);
+      vec4 new_color = min(current + color * delta * trail_weight,1);
       // COmpute-shader Repo code alternative: 
       // vec4 new_color = mix(current, red, trail_weight * delta);
+      
       trailMapWrite_buffer.data[cell] = combineColorComponents(new_color);
     }
 	
