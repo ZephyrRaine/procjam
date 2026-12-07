@@ -40,6 +40,8 @@ public partial class Simulation : Node
         {
           X = mousePos.X,
           Y = mousePos.Y,
+          Stock = FoodStock,
+          Id = _foodId++,
         });
       }
     }
