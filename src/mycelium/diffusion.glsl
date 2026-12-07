@@ -14,6 +14,8 @@ struct Params {
 struct Food {
   float x;
   float y;
+  int stock;
+  int id;
 };
 
 // Invocations in the (x, y, z) dimension

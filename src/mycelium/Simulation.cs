@@ -21,7 +21,9 @@ public partial class Simulation : Node
   private struct SimulationParams
   {
     [Range<int>(0, 250000, 1000)]
-    public int NumAgents;
+    public int MaxAgent;
+    [Range<int>(0, 250000, 1000)]
+    public int NumAgent;
     [Range<int>(0, 512, 1)]
     public int Spawn_x;
     [Range<int>(0, 512, 1)]
@@ -83,35 +85,23 @@ public partial class Simulation : Node
     public uint SpeciesIndex;
     public float NextSpawnX;
     public float NextSpawnY;
+    public int FoodId;
   }
 
   private struct FoodData
   {
     public float X;
     public float Y;
+    public int Stock;
+    public int Id;
   }
 
   private SimulationParams GetDefaultParams()
   {
-    // return new SimulationParams()
-    // {
-    //   NumAgents = 1_000_000,
-    //   Spawn_x = 512,
-    //   Spawn_y = 512,
-    //   Width = 1024,
-    //   Height = 1024,
-    //   Life = 2f,
-    //   MoveSpeed = 20f,
-    //   SensorSize = 1,
-    //   SensorOffsetDst = 30.0f,
-    //   SensorAngleDegrees = 35.0f,
-    //   TurnSpeed = 24f,
-    //   TrailWeight = 1f,
-    //   Delta = 0,
-    // };
     return new SimulationParams()
     {
-      NumAgents = 300_000,
+      MaxAgent = 5_000_000,
+      NumAgent = FoodStock,
       Spawn_x = 512,
       Spawn_y = 512,
       Width = 1024,
@@ -129,7 +119,7 @@ public partial class Simulation : Node
     // Compute Shader Repo Params: 
     // return new SimulationParams()
     // {
-    //   NumAgents = 300000,
+    //   NumAgent = 300000,
     //   Spawn_x = 512,
     //   Spawn_y = 512,
     //   Width = 1920,
@@ -147,7 +137,7 @@ public partial class Simulation : Node
     // Debug Config: 
     //   return new SimulationParams()
     //   {
-    //     NumAgents = 10,
+    //     NumAgent = 10,
     //     Spawn_x = 64,
     //     Spawn_y = 64,
     //     Width = 128,
@@ -188,6 +178,7 @@ public partial class Simulation : Node
   }
 
   [Export] public int StepPerFrame { get; set; } = 1;
+  [Export] public int FoodStock { get; set; } = 50_000;
 
   [Export] public TextureRect TextureRect { get; set; }
   [Export] public Viewport Viewport;
@@ -208,6 +199,7 @@ public partial class Simulation : Node
   private readonly List<FoodData> _foods = [];
   private int _lastFoodCount;
   private float _min_scale;
+  private int _foodId;
 
   public override void _Ready()
   {
@@ -223,7 +215,7 @@ public partial class Simulation : Node
     _computeManager = new ComputeManager();
 
     // Shader compute does the init now
-    var agents = new AgentData[_simulationParams.NumAgents];
+    var agents = new AgentData[_simulationParams.MaxAgent];
 
     for (var i = 0; i < agents.Length; i++)
     {
@@ -231,13 +223,22 @@ public partial class Simulation : Node
     }
 
     var _foodsBuffer = new FoodData[100];
-
-    for (var i = 0; i < _diffusionParams.NumFoods; i++)
+    _foodsBuffer[0] = new FoodData()
+    {
+      X = 0.5f * _simulationParams.Width,
+      Y = 0.5f * _simulationParams.Height,
+      Stock = FoodStock,
+      Id = _foodId++,
+    };
+    _foods.Add(_foodsBuffer[0]);
+    for (var i = 1; i < _diffusionParams.NumFoods; i++)
     {
       _foodsBuffer[i] = new FoodData()
       {
         X = GD.Randf() * _simulationParams.Width,
         Y = GD.Randf() * _simulationParams.Height,
+        Stock = FoodStock,
+        Id = _foodId++,
       };
       _foods.Add(_foodsBuffer[i]);
     }
@@ -261,12 +262,13 @@ public partial class Simulation : Node
     _trailsReadData = trailsImage.GetData();
 
     _computeManager
-      .AddPipeline("res://src/mycelium/simulation.glsl", (uint)_simulationParams.NumAgents, 1, 1)
+      .AddPipeline("res://src/mycelium/simulation.glsl", (uint)_simulationParams.NumAgent, 1, 1)
       .StoreAndAddStep((int)Buffers.Agent, agents)
       .StoreAndAddStep((int)Buffers.Params, _simulationParams)
       .StoreAndAddStep((int)Buffers.Environment, _environmentReadData)
       .StoreAndAddStep((int)Buffers.TrailRead, _trailsReadData)
       .StoreAndAddStep((int)Buffers.TrailWrite, _trailsReadData)
+      .StoreAndAddStep((int)Buffers.Food, _foodsBuffer)
       .Build();
 
 
@@ -279,7 +281,7 @@ public partial class Simulation : Node
         // This allows us to not allocate memory for new ones.
         .AddStep((int)Buffers.TrailWrite)
         .AddStep((int)Buffers.TrailRead)
-        .StoreAndAddStep((int)Buffers.Food, _foodsBuffer)
+        .AddStep((int)Buffers.Food)
         .Build();
 
   }
@@ -370,6 +372,10 @@ public partial class Simulation : Node
 
     if (_computeManager.JustSynced)
     {
+      var simParamGpu = _computeManager.GetDataFromBuffer<SimulationParams>((int)Buffers.Params);
+      _simulationParams = _simulationParams with { NumAgent = simParamGpu.NumAgent };
+
+
       _trailsReadData = _computeManager.GetDataFromBuffer((int)Buffers.TrailRead);
       _trailsDisplayTexture.Update(
         Image.CreateFromData(

@@ -4,17 +4,18 @@ const float TAU = 6.28318530718;
 const float PI = 3.14159265359;
 
 struct Params {
-    int numAgents;
+    int max_agent;
+    int num_agent;
     int spawn_x;
     int spawn_y;
     int width;
     int height;
     float maxlife;
-    float moveSpeed;
+    float move_speed;
     int sensorSize;
     float sensorOffsetDst;
-    float sensorAngleDegrees;
-    float turnSpeed;
+    float sensor_angle_degree;
+    float turn_speed;
     float trail_weight;
     float delta;
     float time;
@@ -29,7 +30,17 @@ struct Agent {
   uint specie;
   float nextSpawnX;
   float nextSpawnY;
+  int food_id;
 };
+
+struct Food {
+  float x;
+  float y;
+  int stock;
+  int id;
+};
+
+
 layout(local_size_x = 256, local_size_y = 1, local_size_z = 1) in;
 
 // A binding to the buffer we create in our script
@@ -38,22 +49,32 @@ layout(set = 0, binding = 0, std430) restrict buffer AngleBuffer {
 }
 agent_buffer;
 
-layout(set = 0, binding = 1, std430) readonly buffer ParamsBuffer {
+
+layout(set = 0, binding = 1, std430) buffer ParamsBuffer {
     Params params;
 }
 params_buffer;
 
-layout(set = 0, binding = 2, std430) buffer environment {
+layout(set = 0, binding = 2, std430) readonly buffer environment {
     uint data[];
 } environment_buffer;
 
-layout(set = 0, binding = 3, std430) buffer trailMapRead {
+layout(set = 0, binding = 3, std430) readonly buffer trailMapRead {
     uint data[];
 } trailMapRead_buffer;
 
 layout(set = 0, binding = 4, std430) buffer trailMapWrite {
     uint data[];
 } trailMapWrite_buffer;
+
+layout(set = 0, binding = 5, std430) readonly buffer food {
+    Food data[];
+} food_buffer;
+
+// layout(std430, binding = 6) coherent restrict buffer SSBO_1 {
+//   int count;
+//   int indices[];
+// }freelist;
 
 //convert vec4 color to uint for byte buffer
 uint combineColorComponents(vec4 color) {
@@ -188,9 +209,39 @@ vec4 sense(Agent agent, float sensorAngleOffset) {
     return sum;
 }
 
+int closest_food_point(vec2 pos)
+{
+    int closest_id = -1;
+    float closest_dist = 1.0 / 0.0; // haha it seesm infinity is 1/0 and does nto throw error (i love it)
+    for (int i = 0; i < food_buffer.data.length(); i++)
+    {
+       vec2 food_pos = vec2(food_buffer.data[i].x,food_buffer.data[i].y);
+       vec2 from_pos_to_food = food_pos - pos;
+       float dist = dot(from_pos_to_food,from_pos_to_food);
+       if (dist < closest_dist)
+       {
+            closest_dist = dist;
+            closest_id = food_buffer.data[i].id;
+       }
+    }
+    return closest_id;
+}
+
+int food_index_from_id(int id)
+{
+    for (int i = 0; i < food_buffer.data.length(); i++)
+    {
+        if (food_buffer.data[i].id == id)
+        {
+            return i;
+        }
+    }
+    return -1;
+}
+
 // The code we want to execute in each invocation
 void main() {
-    uint numAgents = params_buffer.params.numAgents;
+    uint max_agent = params_buffer.params.max_agent;
     uint spawn_x = params_buffer.params.spawn_x;
     uint spawn_y = params_buffer.params.spawn_y;
     uint width = params_buffer.params.width;
@@ -198,15 +249,14 @@ void main() {
     float maxlife = params_buffer.params.maxlife;
     float delta = params_buffer.params.delta;
     float time = params_buffer.params.time;
-    float moveSpeed = params_buffer.params.moveSpeed;
+    float move_speed = params_buffer.params.move_speed;
     float trail_weight = params_buffer.params.trail_weight;
-    float sensorAngleDegrees = params_buffer.params.sensorAngleDegrees;
-    float turnSpeed = params_buffer.params.turnSpeed;
+    float sensor_angle_degree = params_buffer.params.sensor_angle_degree;
+    float turn_speed = params_buffer.params.turn_speed;
 
     uint id = gl_GlobalInvocationID.x;
 
-    //this is where we can manage the pool, numAgents and maxAgents could both exist
-    if(id >= numAgents) {
+    if(id >= params_buffer.params.num_agent) {
       return;
     }
     
@@ -224,27 +274,26 @@ void main() {
 
     //If an agent has died in the previous frame we "reset" it
     if(agent.life <= 0.0)
-    {  
-      // agent life is between [maxlife/ 2, maxlife]
-      // could be simplified.  
-      newLife = maxlife * ((0.5 * 1) +  (0.5 *rand()));
-    //   newLife = maxlife * rand();
-
-      vec2 circle_offset = rand_circle(20);
-
-      if (sampleTrailMap(vec2(agent.nextSpawnX, agent.nextSpawnY)).y > 0)
-      {
-        pos = vec2(agent.nextSpawnX + circle_offset.x , agent.nextSpawnY + circle_offset);
+    {
+      int food_id = food_index_from_id(agent.food_id);
+      bool is_dead = food_id == -1 || food_buffer.data[food_id].stock < 0;
+      if (is_dead){
+        // DATA PARALLELISM (?)
+        // params_buffer.params.num_agent -= 1;
       }
-      else 
+      else
       {
-        pos = vec2(spawn_x + circle_offset.x , spawn_y + circle_offset.y);
-        // TODO: find another active spawner ?
+        newLife = maxlife *rand();
+        vec2 circle_offset = rand_circle(20);
+        vec2 spawn_pos = vec2(food_buffer.data[food_id].x, food_buffer.data[food_id].y);
+        pos = spawn_pos + circle_offset;
+        newAngle = rand() * TAU;
+        // DATA PARALLELISM (?)
+        //food_buffer.data[food_id].stock--;
       }
-      newAngle = rand() * TAU;
     }
 
-    float sensorAngleRad = sensorAngleDegrees * (3.1415 * 0.00555555555);
+    float sensorAngleRad = sensor_angle_degree * (3.1415 * 0.00555555555);
     vec4 colorWeightForward = sense(agent, 0.0);
     vec4 colorWeightLeft = sense(agent, sensorAngleRad);
     vec4 colorWeightRight = sense(agent, -sensorAngleRad);
@@ -263,35 +312,41 @@ void main() {
     }
     // Turn randomly
     else if (weightForward < weightLeft && weightForward < weightRight) {
-        newAngle += (randomSteerStrength - 0.5) * 2.0 * turnSpeed * delta;
+        newAngle += (randomSteerStrength - 0.5) * 2.0 * turn_speed * delta;
     }
     // Turn right
     else if (weightRight > weightLeft) {
-        newAngle -= randomSteerStrength * turnSpeed * delta;
+        newAngle -= randomSteerStrength * turn_speed * delta;
     }
     // Turn left
     else if (weightLeft > weightRight) {
-        newAngle += randomSteerStrength * turnSpeed * delta;
+        newAngle += randomSteerStrength * turn_speed * delta;
     }
 
     
     vec2 direction = vec2(cos(newAngle), sin(newAngle));
-    vec2 newPos = pos + direction * delta * moveSpeed;
+    vec2 newPos = pos + direction * delta * move_speed;
 
 
-    if (sampleTrailMap(newPos).y >0) 
-    {
-        if (agent_buffer.data[id].life < (maxlife -1)) 
+    if (sampleTrailMap(newPos).y > 0)
+    {   
+        int found_food_id = closest_food_point(newPos);
+        if (found_food_id != -1 && found_food_id != agent.food_id )
         {
             // Avec / sans jsp. 
             // newLife = maxlife;
+            
+            // Create a new agent: 
+            // DATA PARALLELISM (?) Unsafe we don't check that num_agent < max_agent
+            int agent_id = atomicAdd(params_buffer.params.num_agent, 1) + 1;
+            agent_buffer.data[agent_id].food_id = found_food_id;
+            
+            // MIssing => Init the food base of the new agent. 
             newAngle = rand() * TAU;
-            if (params_buffer.params.spawnOnFoundFood) 
-            {
-                agent_buffer.data[id].nextSpawnX = newPos.x;
-                agent_buffer.data[id].nextSpawnY = newPos.y;
-            }
+            agent_buffer.data[id].food_id = found_food_id;
         }
+        // this is not a good condition.
+        // its a woraround to avoid it being activate each frame we are in food. 
     }
     
     
@@ -300,6 +355,7 @@ void main() {
     agent_buffer.data[id].y = newPos.y;
     agent_buffer.data[id].life = newLife;
     agent_buffer.data[id].angle = newAngle;
+    
     
 
 
