@@ -17,7 +17,7 @@ public partial class Simulation : Node
       {
         return;
       }
-      var view_port_size = GetViewport().GetVisibleRect().Size;
+      var view_port_size = SubViewPort2d.GetVisibleRect().Size;
 
       var mousePos = ((eventMouseButton.Position - new Vector2(view_port_size.X / 2.0f, view_port_size.Y / 2.0f)) / (Camera.Zoom)) + Camera.Position;
       mousePos += new Vector2(_simulationParams.Width * 0.5f, _simulationParams.Height * 0.5f);

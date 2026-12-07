@@ -134,7 +134,12 @@ public partial class Simulation : Node
       {
         if (ImGui.Checkbox("Post-Process", ref _debugPostProcess))
         {
-
+          View2D.ProcessMode = _debugPostProcess ? ProcessModeEnum.Disabled : ProcessModeEnum.Inherit;
+          View2D.Visible = !_debugPostProcess;
+          View2D.MouseFilter = _debugPostProcess ? Control.MouseFilterEnum.Ignore : Control.MouseFilterEnum.Stop;
+          ((Control)View2D.GetChild(0)).MouseFilter = _debugPostProcess ? Control.MouseFilterEnum.Ignore : Control.MouseFilterEnum.Stop;
+          View3D.Visible = _debugPostProcess;
+          View2D.MouseFilter = _debugPostProcess ? Control.MouseFilterEnum.Stop : Control.MouseFilterEnum.Ignore;
         }
         foreach (var propertyDict in _displayShaderMaterial.GetPropertyList())
         {

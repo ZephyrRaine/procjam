@@ -184,6 +184,9 @@ public partial class Simulation : Node
   [Export] public Viewport Viewport;
   [Export] public Camera2D Camera;
   [Export] public MeshInstance3D MeshInstance;
+  [Export] public SubViewport SubViewPort2d;
+  [Export] public Control View2D;
+  [Export] public Control View3D;
   private ComputeManager? _computeManager;
   private SimulationParams _simulationParams;
   private DiffusionParams _diffusionParams;
@@ -315,7 +318,7 @@ public partial class Simulation : Node
     // _displaySprite.Visible = true;
 
     // Add it to the world
-    AddChild(_displaySprite);
+    SubViewPort2d.AddChild(_displaySprite);
 
     var meshMaterial = new ShaderMaterial { Shader = GD.Load<Shader>("res://src/display/height_map.gdshader") };
     meshMaterial.SetShaderParameter("trailMap", _trailsDisplayTexture);
