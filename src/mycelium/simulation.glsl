@@ -79,23 +79,52 @@ float sum_all(vec4 v){
     return dot(vec4(1,1,1,1),v);
 }
 
-uint hash(uint state) {
-    state ^= 2747636419u;
-    state *= 2654435769u;
-    state ^= state >> 16;
-    state *= 2654435769u;
-    state ^= state >> 16;
-    state *= 2654435769u;
-    return state;
+
+float scaleToRange01(float state) {
+    return min(1, max(0, state / 4294967295.0));
 }
 
-float scaleToRange01(uint state) {
-    return min(1, max(0, float(state) / 4294967295.0));
+// new random generation 
+// blog: https://www.reedbeta.com/blog/hash-functions-for-gpu-rendering/
+// code: https://gist.github.com/JuanDiegoMontoya/f4226d0fa3c627bb78e82fda67057d6e
+// Used as initial seed to the PRNG.
+uint rng_state;
+uint pcg_hash(uint seed)
+{
+  uint state = seed * 747796405u + 2891336453u;
+  uint word = ((state >> ((state >> 28u) + 4u)) ^ state) * 277803737u;
+  return (word >> 22u) ^ word;
 }
 
-float randRange(uint state, float min, float max) {
-  return min + (max-min) * scaleToRange01(state);
+// Used to advance the PCG state.
+uint rand_pcg()
+{
+  uint state = rng_state;
+  rng_state = rng_state * 747796405u + 2891336453u;
+  uint word = ((state >> ((state >> 28u) + 4u)) ^ state) * 277803737u;
+  return (word >> 22u) ^ word;
 }
+
+// Advances the prng state and returns the corresponding random float.
+float rand()
+{
+  uint x = rand_pcg();
+  rng_state = x;
+  return float(x)*uintBitsToFloat(0x2f800000u);
+}
+
+float rand_range(float min, float max) 
+{
+  return min + (max-min) * scaleToRange01(rand());
+}
+
+vec2 rand_circle(float max_radius)
+{
+    float r =  max_radius * sqrt(rand());
+    float angle = rand() * TAU;
+    return vec2( r * cos(angle),  r * sin(angle));
+}
+
 
 //from vec2 to which array index in the buffer "maps"
 uint getCellIdx(vec2 pos)
@@ -187,29 +216,32 @@ void main() {
 
     float newLife = agent.life - delta;
     float newAngle = agent.angle;
-    //only one random used on each iteration, might be bad or not idk
-    uint random = hash(uint(pos.y * width + pos.x * height) + hash(id + uint(time * 100000.0)));
-    uint random2 = hash(uint(pos.y * width) + hash(id + uint(time * 100000.0)));
-    uint random3 = hash(uint(pos.x * height) + hash(id + uint(time * 100000.0)));
+
+    //Random state to init the state of our random generator
+    uint seed = uint(id + time * 100000);
+    rng_state = pcg_hash(seed);
 
 
     //If an agent has died in the previous frame we "reset" it
     if(agent.life <= 0.0)
-    {
-      float rand = scaleToRange01(random);
-      float rand2 = scaleToRange01(random2);
-      float rand3 = scaleToRange01(random3);
-      newLife = maxlife * rand *0.5 + maxlife*0.5;
+    {  
+      // agent life is between [maxlife/ 2, maxlife]
+      // could be simplified.  
+      newLife = maxlife * ((0.5 * 1) +  (0.5 *rand()));
+    //   newLife = maxlife * rand();
+
+      vec2 circle_offset = rand_circle(20);
+
       if (sampleTrailMap(vec2(agent.nextSpawnX, agent.nextSpawnY)).y > 0)
       {
-        pos = vec2(agent.nextSpawnX + (rand2-0.5)*2* 50 , agent.nextSpawnY+ (rand3-0.5)*2* 50);
+        pos = vec2(agent.nextSpawnX + circle_offset.x , agent.nextSpawnY + circle_offset);
       }
       else 
       {
-        pos = vec2(spawn_x + (rand2-0.5)*2* 50 , spawn_y + (rand3-0.5)*2* 50);
+        pos = vec2(spawn_x + circle_offset.x , spawn_y + circle_offset.y);
         // TODO: find another active spawner ?
       }
-      newAngle = scaleToRange01(random) * TAU;
+      newAngle = rand() * TAU;
     }
 
     float sensorAngleRad = sensorAngleDegrees * (3.1415 * 0.00555555555);
@@ -223,7 +255,7 @@ void main() {
     float weightLeft = dot(colorWeightLeft,trail_pref);
     float weightRight = dot(colorWeightRight,trail_pref);
 
-    float randomSteerStrength = scaleToRange01(random);
+    float randomSteerStrength = rand();
 
     // Continue in same direction
     if (weightForward > weightLeft && weightForward > weightRight) {
@@ -253,7 +285,7 @@ void main() {
         {
             // Avec / sans jsp. 
             // newLife = maxlife;
-            newAngle = scaleToRange01(random)* TAU;
+            newAngle = rand() * TAU;
             if (params_buffer.params.spawnOnFoundFood) 
             {
                 agent_buffer.data[id].nextSpawnX = newPos.x;
@@ -276,7 +308,7 @@ void main() {
     // When hitting a wall => random direction. (Sebastien Lague version) 
     if (newPos.x < 0 || newPos.x >= width || newPos.y < 0 || newPos.y >= height) 
     {
-      float randomAngle = scaleToRange01(random) * TAU;
+      float randomAngle = rand() * TAU;
       newPos.x = min(width-1,max(0, newPos.x));
       newPos.y = min(height-1,max(0, newPos.y));
       agent_buffer.data[id].angle = randomAngle;

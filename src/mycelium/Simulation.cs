@@ -227,17 +227,7 @@ public partial class Simulation : Node
 
     for (var i = 0; i < agents.Length; i++)
     {
-      agents[i] = new AgentData()
-      {
-        // X = ((float)GD.RandRange(-1f, 1f) * _simulationParams.Width / 4) + (_simulationParams.Spawn_x),
-        // Y = ((float)GD.RandRange(-1f, 1f) * _simulationParams.Height / 4) + (_simulationParams.Spawn_y),
-        X = ((float)GD.RandRange(-1f, 1f) * 50) + _simulationParams.Spawn_x,
-        Y = ((float)GD.RandRange(-1f, 1f) * 50) + _simulationParams.Spawn_y,
-        RemainingLife = GD.Randf() * _simulationParams.Life,
-        Angle = GD.Randf() * (float)Math.Tau,
-        NextSpawnX = _simulationParams.Spawn_x,
-        NextSpawnY = _simulationParams.Spawn_y
-      };
+      agents[i] = new AgentData();
     }
 
     var _foodsBuffer = new FoodData[100];
