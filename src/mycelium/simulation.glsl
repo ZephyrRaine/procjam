@@ -27,7 +27,6 @@ struct Agent {
   float angle;
   float life;
   uint specie;
-  float trail_id;
   float nextSpawnX;
   float nextSpawnY;
 };
@@ -138,7 +137,6 @@ vec4 sense(Agent agent, float sensorAngleOffset) {
     int sensorCenterX = int(sensorPos.x);
     int sensorCenterY = int(sensorPos.y);
 
-    // float sum = 0.0;
     vec4 sum = vec4(0,0,0,0);
 
     //    ivec4 senseWeight = agent.speciesMask * 2 - 1;
@@ -186,12 +184,9 @@ void main() {
     Agent agent = agent_buffer.data[id];
     
     vec2 pos = vec2(agent.x, agent.y);
-    float float_trail_0 = agent.trail_id == 0 ? 1.0f : 0.0f;
-    float float_trail_1 = agent.trail_id == 1 ? 1.0f : 0.0f;
 
     float newLife = agent.life - delta;
     float newAngle = agent.angle;
-    float new_trail_id = agent.trail_id;
     //only one random used on each iteration, might be bad or not idk
     uint random = hash(uint(pos.y * width + pos.x * height) + hash(id + uint(time * 100000.0)));
     uint random2 = hash(uint(pos.y * width) + hash(id + uint(time * 100000.0)));
@@ -215,7 +210,6 @@ void main() {
         // TODO: find another active spawner ?
       }
       newAngle = scaleToRange01(random) * TAU;
-      new_trail_id = 0;
     }
 
     float sensorAngleRad = sensorAngleDegrees * (3.1415 * 0.00555555555);
@@ -223,12 +217,11 @@ void main() {
     vec4 colorWeightLeft = sense(agent, sensorAngleRad);
     vec4 colorWeightRight = sense(agent, -sensorAngleRad);
 
-    vec4 trail_pref  = vec4(float_trail_1, 10, float_trail_0, 0);
-    
+    vec4 trail_pref  = vec4(1, 1, 0, 0);
     
     float weightForward = dot(colorWeightForward,trail_pref);
-    float weightLeft = dot(colorWeightLeft,trail_pref);;
-    float weightRight = dot(colorWeightRight,trail_pref);;
+    float weightLeft = dot(colorWeightLeft,trail_pref);
+    float weightRight = dot(colorWeightRight,trail_pref);
 
     float randomSteerStrength = scaleToRange01(random);
 
@@ -258,9 +251,9 @@ void main() {
     {
         if (agent_buffer.data[id].life < (maxlife -1)) 
         {
-            newLife = maxlife;
+            // Avec / sans jsp. 
+            // newLife = maxlife;
             newAngle = scaleToRange01(random)* TAU;
-            new_trail_id = agent.trail_id == 0 ? 1 : 0;
             if (params_buffer.params.spawnOnFoundFood) 
             {
                 agent_buffer.data[id].nextSpawnX = newPos.x;
@@ -275,7 +268,6 @@ void main() {
     agent_buffer.data[id].y = newPos.y;
     agent_buffer.data[id].life = newLife;
     agent_buffer.data[id].angle = newAngle;
-    agent_buffer.data[id].trail_id = new_trail_id;
     
 
 
@@ -293,7 +285,7 @@ void main() {
     }
     else
     {
-        vec4 color = vec4(float_trail_0, 0,float_trail_1  , 1.0);
+        vec4 color = vec4(1, 0,0  , 1.0);
         vec4 current = sampleTrailMap(newPos);
         vec4 new_color = min(current + color * delta * trail_weight,1);
         // COmpute-shader Repo code alternative: 
