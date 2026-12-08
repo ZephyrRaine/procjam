@@ -16,6 +16,7 @@ public partial class Simulation : Node
     TrailWrite,
     DiffusionParams,
     Food,
+    RemainingAgent,
   }
 
   private struct SimulationParams
@@ -267,6 +268,7 @@ public partial class Simulation : Node
     _computeManager
       .AddPipeline("res://src/mycelium/simulation.glsl", (uint)_simulationParams.NumAgent, 1, 1)
       .StoreAndAddStep((int)Buffers.Agent, agents)
+      .StoreAndAddStep((int)Buffers.RemainingAgent, new AgentData[1])
       .StoreAndAddStep((int)Buffers.Params, _simulationParams)
       .StoreAndAddStep((int)Buffers.Environment, _environmentReadData)
       .StoreAndAddStep((int)Buffers.TrailRead, _trailsReadData)
@@ -375,9 +377,13 @@ public partial class Simulation : Node
 
     if (_computeManager.JustSynced)
     {
-      var simParamGpu = _computeManager.GetDataFromBuffer<SimulationParams>((int)Buffers.Params);
-      _simulationParams = _simulationParams with { NumAgent = simParamGpu.NumAgent };
+      // not working for now
+      var aliveAgents = _computeManager.GetDataFromBufferAsArray<AgentData>((int)Buffers.RemainingAgent);
+      _computeManager.UpdateBuffer((int)Buffers.Agent, aliveAgents);
+      _computeManager.UpdateBuffer((int)Buffers.RemainingAgent, new AgentData[1]);
 
+      var simParamGpu = _computeManager.GetDataFromBuffer<SimulationParams>((int)Buffers.Params);
+      _simulationParams = _simulationParams with { NumAgent = simParamGpu.NumAgent }; // NumAgent = aliveAgents.Length ?
 
       _trailsReadData = _computeManager.GetDataFromBuffer((int)Buffers.TrailRead);
       _trailsDisplayTexture.Update(
