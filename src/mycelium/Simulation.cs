@@ -387,7 +387,7 @@ public partial class Simulation : Node
     if (_computeManager.JustSynced)
     {
       var simParamGpu = _computeManager.GetDataFromBuffer<SimulationParams>((int)Buffers.Params);
-      _simulationParams = _simulationParams with { NumAgent = simParamGpu.NumAgent };
+      _simulationParams = _simulationParams with { NumAgent = simParamGpu.OutAgent };
 
       _trailsReadData = _computeManager.GetDataFromBuffer((int)Buffers.TrailRead);
       _trailsDisplayTexture.Update(

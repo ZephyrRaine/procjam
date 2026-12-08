@@ -267,12 +267,12 @@ void main()
     agent.life -= params.delta;
     if (agent.life < 0.0)
     {
-      int food_id = food_index_from_id(agent.food_id);
-      if (food_id >= 0 && food_buffer.data[food_id].stock > 0) // agent restart from its food source
+      int food_index = food_index_from_id(agent.food_id);
+      if (food_index >= 0 && food_buffer.data[food_index].stock > 0) // agent restart from its food source
       {
-        restart_agent(agent, food_buffer.data[food_id], params.maxlife);
+        restart_agent(agent, food_buffer.data[food_index], params.maxlife);
         // TODO: eat food (parallelism?)
-        // food_buffer.data[food_id].stock--;
+        // food_buffer.data[food_index].stock--;
       }
       else
       {
