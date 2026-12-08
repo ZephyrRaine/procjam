@@ -25,7 +25,7 @@ public partial class Simulation : Node
     public int MaxAgent;
     [Range<int>(0, 250000, 1000)]
     public int NumAgent;
-    [Range<int>(0, 250000, 1000)]
+    [DisplayOnly()]
     public int OutAgent;
     [Range<int>(0, 512, 1)]
     public int Spawn_x;
@@ -65,6 +65,8 @@ public partial class Simulation : Node
     [DisplayOnly()]
     public float Time;
     public bool SpawnOnFoundFood;
+    [DisplayOnly()]
+    public bool IsFrameEven;
   };
 
   public struct DiffusionParams
@@ -372,6 +374,7 @@ public partial class Simulation : Node
       Delta = (float)delta,
       Time = (float)_time,
       OutAgent = 0,
+      IsFrameEven = !_simulationParams.IsFrameEven,
     };
 
     _diffusionParams = _diffusionParams with
@@ -383,14 +386,8 @@ public partial class Simulation : Node
 
     if (_computeManager.JustSynced)
     {
-      // not working for now
-      var remainingAgents = _computeManager.GetDataFromBuffer((int)Buffers.RemainingAgent);
-      var agents = _computeManager.GetDataFromBuffer((int)Buffers.Agent);
-      _computeManager.UpdateBuffer((int)Buffers.Agent, remainingAgents);
-      _computeManager.UpdateBuffer((int)Buffers.RemainingAgent, agents);
-
       var simParamGpu = _computeManager.GetDataFromBuffer<SimulationParams>((int)Buffers.Params);
-      _simulationParams = _simulationParams with { NumAgent = simParamGpu.NumAgent }; // NumAgent = aliveAgents.Length ?
+      _simulationParams = _simulationParams with { NumAgent = simParamGpu.NumAgent };
 
       _trailsReadData = _computeManager.GetDataFromBuffer((int)Buffers.TrailRead);
       _trailsDisplayTexture.Update(

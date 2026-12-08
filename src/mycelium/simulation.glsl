@@ -21,6 +21,7 @@ struct Params {
     float delta;
     float time;
     bool spawnOnFoundFood;
+    bool is_frame_even;
 };
 
 struct Agent {
@@ -46,7 +47,7 @@ layout(local_size_x = 256, local_size_y = 1, local_size_z = 1) in;
 layout(set = 0, binding = 0, std430) buffer AgentIn {  Agent[] agents_in; };
 
 // A binding to the buffer we create in our script
-layout(set = 0, binding = 1, std430) writeonly buffer AgentOut { Agent[]  agents_out; };
+layout(set = 0, binding = 1, std430) buffer AgentOut { Agent[]  agents_out; };
 
 layout(set = 0, binding = 2, std430) buffer ParamsBuffer { Params params; };
 
@@ -233,6 +234,20 @@ void restart_agent(out Agent agent, Food fromFood, float maxLife)
     agent.angle = rand() * TAU;
 }
 
+// write agent to be updated next frame
+void save_agent(Agent newAgent)
+{
+    uint remainingIndex = atomicAdd(params.out_agent, 1);
+    if (params.is_frame_even)
+    {
+        agents_out[remainingIndex] = newAgent;
+    }
+    else
+    {
+        agents_in[remainingIndex] = newAgent;
+    }
+}
+
 // The code we want to execute in each invocation
 void main() 
 {
@@ -246,7 +261,7 @@ void main()
     uint seed = uint(id + params.time * 100000);
     rng_state = pcg_hash(seed);
 
-    Agent agent = agents_in[id];
+    Agent agent = params.is_frame_even ? agents_in[id] : agents_out[id];
 
     // death & restart
     agent.life -= params.delta;
@@ -315,8 +330,7 @@ void main()
 
             // test remainingIndex <(=? +1?) maxAgent avant de spawn
             // todo: calm down agent spawn speed to avoid fast spawn
-            uint remainingIndex = atomicAdd(params.out_agent, 1);
-            agents_out[remainingIndex] = newAgent;
+            save_agent(newAgent);
         }
     }
     
@@ -334,7 +348,7 @@ void main()
         vec4 color = vec4(1, 0,0  , 1.0);
         vec4 current = sampleTrailMap(newPos);
         vec4 new_color = min(current + color * params.delta * params.trail_weight,1);
-        // COmpute-shader Repo code alternative: 
+        // Compute-shader Repo code alternative: 
         // vec4 new_color = mix(current, red, params.trail_weight * params.delta);
         
         // ça existe mais faut l'image, à voir?
@@ -346,8 +360,7 @@ void main()
     agent.y = newPos.y;
 	
     //Save current agent data to buffer
-    uint remainingIndex = atomicAdd(params.out_agent, 1);
-    agents_out[remainingIndex] = agent;
+    save_agent(agent);
 
     // if buffer copy with remaining works, we shouldn't need this line (but it's not working :( ))
     //agents_in[id] = agent;
