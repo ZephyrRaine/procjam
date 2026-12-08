@@ -25,6 +25,8 @@ public partial class Simulation : Node
     public int MaxAgent;
     [Range<int>(0, 250000, 1000)]
     public int NumAgent;
+    [Range<int>(0, 250000, 1000)]
+    public int OutAgent;
     [Range<int>(0, 512, 1)]
     public int Spawn_x;
     [Range<int>(0, 512, 1)]
@@ -103,6 +105,7 @@ public partial class Simulation : Node
     {
       MaxAgent = 5_000_000,
       NumAgent = FoodStock,
+      OutAgent = 0,
       Spawn_x = 512,
       Spawn_y = 512,
       Width = 1024,
@@ -227,6 +230,8 @@ public partial class Simulation : Node
     }
 
     var _foodsBuffer = new FoodData[100];
+    _foods.Clear();
+    _foodId = 0;
     _foodsBuffer[0] = new FoodData()
     {
       X = 0.5f * _simulationParams.Width,
@@ -268,7 +273,7 @@ public partial class Simulation : Node
     _computeManager
       .AddPipeline("res://src/mycelium/simulation.glsl", (uint)_simulationParams.NumAgent, 1, 1)
       .StoreAndAddStep((int)Buffers.Agent, agents)
-      .StoreAndAddStep((int)Buffers.RemainingAgent, new AgentData[1])
+      .StoreAndAddStep((int)Buffers.RemainingAgent, agents)
       .StoreAndAddStep((int)Buffers.Params, _simulationParams)
       .StoreAndAddStep((int)Buffers.Environment, _environmentReadData)
       .StoreAndAddStep((int)Buffers.TrailRead, _trailsReadData)
@@ -366,6 +371,7 @@ public partial class Simulation : Node
     {
       Delta = (float)delta,
       Time = (float)_time,
+      OutAgent = 0,
     };
 
     _diffusionParams = _diffusionParams with
@@ -378,9 +384,10 @@ public partial class Simulation : Node
     if (_computeManager.JustSynced)
     {
       // not working for now
-      var aliveAgents = _computeManager.GetDataFromBufferAsArray<AgentData>((int)Buffers.RemainingAgent);
-      _computeManager.UpdateBuffer((int)Buffers.Agent, aliveAgents);
-      _computeManager.UpdateBuffer((int)Buffers.RemainingAgent, new AgentData[1]);
+      var remainingAgents = _computeManager.GetDataFromBuffer((int)Buffers.RemainingAgent);
+      var agents = _computeManager.GetDataFromBuffer((int)Buffers.Agent);
+      _computeManager.UpdateBuffer((int)Buffers.Agent, remainingAgents);
+      _computeManager.UpdateBuffer((int)Buffers.RemainingAgent, agents);
 
       var simParamGpu = _computeManager.GetDataFromBuffer<SimulationParams>((int)Buffers.Params);
       _simulationParams = _simulationParams with { NumAgent = simParamGpu.NumAgent }; // NumAgent = aliveAgents.Length ?

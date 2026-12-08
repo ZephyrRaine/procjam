@@ -6,6 +6,7 @@ const float PI = 3.14159265359;
 struct Params {
     int max_agent;
     int num_agent;
+    int out_agent;
     int spawn_x;
     int spawn_y;
     int width;
@@ -42,19 +43,12 @@ struct Food {
 layout(local_size_x = 256, local_size_y = 1, local_size_z = 1) in;
 
 // A binding to the buffer we create in our script
-layout(set = 0, binding = 0, std430) restrict buffer AgentBuffer {
-    Agent data[];
-} agent_buffer;
+layout(set = 0, binding = 0, std430) buffer AgentIn {  Agent[] agents_in; };
 
 // A binding to the buffer we create in our script
-layout(set = 0, binding = 1, std430) restrict buffer RemainingBuffer {
-    uint count;
-    Agent data[];
-} remainingAgent_buffer;
+layout(set = 0, binding = 1, std430) writeonly buffer AgentOut { Agent[]  agents_out; };
 
-layout(set = 0, binding = 2, std430) buffer ParamsBuffer {
-    Params params;
-} params_buffer;
+layout(set = 0, binding = 2, std430) buffer ParamsBuffer { Params params; };
 
 layout(set = 0, binding = 3, std430) readonly buffer environment {
     uint data[];
@@ -146,7 +140,7 @@ vec2 rand_circle(float max_radius)
 //from vec2 to which array index in the buffer "maps"
 uint getCellIdx(vec2 pos)
 {
-  uint width = params_buffer.params.width;
+  uint width = params.width;
   return uint(pos.y) * width + uint(pos.x);
 }
 
@@ -242,10 +236,8 @@ void restart_agent(out Agent agent, Food fromFood, float maxLife)
 // The code we want to execute in each invocation
 void main() 
 {
-    Params params = params_buffer.params;
-
     uint id = gl_GlobalInvocationID.x;
-    if (id >= params_buffer.params.num_agent) 
+    if (id >= params.num_agent) 
     {
       return;
     }
@@ -254,7 +246,7 @@ void main()
     uint seed = uint(id + params.time * 100000);
     rng_state = pcg_hash(seed);
 
-    Agent agent = agent_buffer.data[id];
+    Agent agent = agents_in[id];
 
     // death & restart
     agent.life -= params.delta;
@@ -310,7 +302,7 @@ void main()
     if (sampleTrailMap(newPos).y > 0)
     {   
         int found_food_id = closest_food_point(newPos);
-        if (found_food_id != -1 && found_food_id != agent.food_id )
+        if (found_food_id != -1 && found_food_id != agent.food_id)
         {
             // Avec / sans jsp. 
             //agent.life = params.maxlife;
@@ -321,8 +313,10 @@ void main()
             newAgent.food_id = found_food_id;
             restart_agent(newAgent, newFood, params.maxlife);
 
-            uint remainingIndex = atomicAdd(remainingAgent_buffer.count, 1);      
-            remainingAgent_buffer.data[remainingIndex] = newAgent;
+            // test remainingIndex <(=? +1?) maxAgent avant de spawn
+            // todo: calm down agent spawn speed to avoid fast spawn
+            uint remainingIndex = atomicAdd(params.out_agent, 1);
+            agents_out[remainingIndex] = newAgent;
         }
     }
     
@@ -342,6 +336,9 @@ void main()
         vec4 new_color = min(current + color * params.delta * params.trail_weight,1);
         // COmpute-shader Repo code alternative: 
         // vec4 new_color = mix(current, red, params.trail_weight * params.delta);
+        
+        // ça existe mais faut l'image, à voir?
+        //imageAtomicAdd(trailMapWrite_buffer, cell, combineColorComponents(new_color));
         trailMapWrite_buffer.data[cell] = combineColorComponents(new_color);
     }
 
@@ -349,10 +346,9 @@ void main()
     agent.y = newPos.y;
 	
     //Save current agent data to buffer
-    uint remainingIndex = atomicAdd(remainingAgent_buffer.count, 1);
-    remainingAgent_buffer.data[remainingIndex] = agent;
+    uint remainingIndex = atomicAdd(params.out_agent, 1);
+    agents_out[remainingIndex] = agent;
 
     // if buffer copy with remaining works, we shouldn't need this line (but it's not working :( ))
-    agent_buffer.data[id] = agent;
-
+    //agents_in[id] = agent;
 }
