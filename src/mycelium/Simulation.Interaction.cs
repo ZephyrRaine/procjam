@@ -24,28 +24,13 @@ public partial class Simulation : Node
 
       if (eventMouseButton.ButtonIndex == MouseButton.Right)
       {
-        for (var i = _foods.Count - 1; i >= 0; i--)
-        {
-          var f = _foods[i];
-          var fCenter = new Vector2(f.X, f.Y);
-          if (fCenter.DistanceSquaredTo(mousePos) < _diffusionParams.FoodRadius * _diffusionParams.FoodRadius)
-          {
-            _foods.Remove(_foods[i]);
-          }
-        }
+        _foodManager.RemoveAt(mousePos);
       }
       else if (eventMouseButton.ButtonIndex == MouseButton.Left)
       {
-        _foods.Add(new FoodData()
-        {
-          X = mousePos.X,
-          Y = mousePos.Y,
-          Stock = FoodStock,
-          Id = _foodId++,
-          MaxAgent = FoodMaxAgents,
-        });
+        _foodManager.AddAt(mousePos);
       }
+
     }
   }
-
 }

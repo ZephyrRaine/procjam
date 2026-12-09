@@ -8,7 +8,7 @@ struct Params {
     float evaporateSpeed;
     float diffuseSpeed;
     int numFoods;
-    int foodRadius;
+    float foodRadius;
 };
 
 struct Food {
@@ -102,10 +102,10 @@ void main() {
     vec4 original = parseCombinedColor(trailMap_in_buffer.data[id]);
     blurredCol = mix(original, blurredCol, diffuseWeight) - evaporateSpeed * delta;
 
-    
+
     vec4 newVal = vec4(max(0, blurredCol.r), max(0, blurredCol.g), max(0, blurredCol.b), max(0, blurredCol.a));
     newVal = vec4(min(1, newVal.r), min(1, newVal.g), min(1, newVal.b), min(1, newVal.a));
-    
+
     for(int i = 0; i < params_buffer.params.numFoods; i++)
     {
       Food f = food_buffer.data[i];
@@ -115,6 +115,6 @@ void main() {
         newVal.a = 0.5;
       }
     }
-    
+
     trailMap_out_buffer.data[id] = combineColorComponents(newVal);
 }

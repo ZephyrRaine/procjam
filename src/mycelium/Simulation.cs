@@ -19,7 +19,7 @@ public partial class Simulation : Node
     RemainingAgent,
   }
 
-  private struct SimulationParams
+  public struct SimulationParams
   {
     [Range<int>(0, 250000, 1000)]
     public int MaxAgent;
@@ -27,35 +27,24 @@ public partial class Simulation : Node
     public int NumAgent;
     [DisplayOnly()]
     public int OutAgent;
-    
     [Range<int>(128, 2048, 128)]
     public int Width;
     [Range<int>(128, 2048, 128)]
     public int Height;
-
     [Range<float>(0, 120, 1)]
     public float Life;
-
-
     [Range<float>(0, 120, 1)]
     public float MoveSpeed;
-
     [Range<int>(1, 20, 1)]
     public int SensorSize;
-
     [Range<float>(0, 100, 1)]
     public float SensorOffsetDst;
-
     [Range<float>(1, 90, 1)]
     public float SensorAngleDegrees;
-
     [Range<float>(0.1f, 20, 1)]
     public float TurnSpeed;
-
     [Range<float>(0.1f, 200, 0.5f)]
     public float TrailWeight;
-
-
     [DisplayOnly()]
     public float Delta;
     [DisplayOnly()]
@@ -63,7 +52,7 @@ public partial class Simulation : Node
     [DisplayOnly()]
     public float FoodRadius;
     [DisplayOnly()]
-    public int NumFood;
+    public int NumFoods;
     [DisplayOnly()]
     public bool IsFrameEven;
   };
@@ -76,7 +65,7 @@ public partial class Simulation : Node
     public float EvaporateSpeed;
     public float DiffuseSpeed;
     public int NumFoods;
-    public int FoodRadius;
+    public float FoodRadius;
   };
 
 
@@ -92,23 +81,12 @@ public partial class Simulation : Node
     public int FoodId;
   }
 
-  private struct FoodData
-  {
-    public float X;
-    public float Y;
-    public int Stock;
-    public int Id;
-    public int MaxAgent;
-    public int NumAgent;
-    public bool IsInfinite;
-  }
-
   private SimulationParams GetDefaultParams()
   {
     return new SimulationParams()
     {
       MaxAgent = 5_000_000,
-      NumAgent = FoodMaxAgents,
+      NumAgent = FoodSettings.MaxAgents,
       OutAgent = 0,
       Width = 1024,
       Height = 1024,
@@ -119,46 +97,10 @@ public partial class Simulation : Node
       SensorAngleDegrees = 30.0f,
       TurnSpeed = 6f,
       TrailWeight = 10f,
-      NumFood = 10, //  TODO: pas mettre en dur
-      FoodRadius = 10,  //  TODO: pas mettre en dur
+      NumFoods = FoodSettings.InitialCount,
+      FoodRadius = FoodSettings.Radius,
       Delta = 0,
     };
-    // Compute Shader Repo Params: 
-    // return new SimulationParams()
-    // {
-    //   NumAgent = 300000,
-    //   Spawn_x = 512,
-    //   Spawn_y = 512,
-    //   Width = 1920,
-    //   Height = 1080,
-    //   Life = 40,
-    //   LifeRandRatio = 1f,
-    //   MoveSpeed = 40f,
-    //   SensorSize = 1,
-    //   SensorOffsetDst = 25.0f,
-    //   SensorAngleDegrees = 30.0f,
-    //   TurnSpeed = 1f,
-    //   TrailWeight = 40f,
-    //   Delta = 0,
-    // };
-    // Debug Config: 
-    //   return new SimulationParams()
-    //   {
-    //     NumAgent = 10,
-    //     Spawn_x = 64,
-    //     Spawn_y = 64,
-    //     Width = 128,
-    //     Height = 128,
-    //     Life = 10,
-    //     LifeRandRatio = 5f,
-    //     MoveSpeed = 50f,
-    //     SensorSize = 1,
-    //     SensorOffsetDst = 25.0f,
-    //     SensorAngleDegrees = 30.0f,
-    //     TurnSpeed = 5f,
-    //     TrailWeight = 10f,
-    //     Delta = 0,
-    //   };
   }
 
   private DiffusionParams GetDefaultDiffusionParams(int width, int height)
@@ -170,24 +112,12 @@ public partial class Simulation : Node
       Delta = 0f,
       EvaporateSpeed = 0.4f,
       DiffuseSpeed = 6,
-      NumFoods = 10,
-      FoodRadius = 10,
+      NumFoods = FoodSettings.InitialCount,
+      FoodRadius = FoodSettings.Radius,
     };
-    // Compute Shader Repo Params: : 
-    // return new DiffusionParams()
-    // {
-    //   Width = width,
-    //   Height = height,
-    //   Delta = 0f,
-    //   EvaporateSpeed = 0.4f,
-    //   DiffuseSpeed = 3f * 2 * 2,
-    // };
   }
 
-  [Export] public int StepPerFrame { get; set; } = 1;
-  [Export] public int FoodStock { get; set; } = 300_000;
-  [Export] public int FoodMaxAgents { get; set; } = 50_000;
-
+  [Export] public FoodSettings FoodSettings = new();
   [Export] public TextureRect TextureRect { get; set; }
   [Export] public Viewport Viewport;
   [Export] public Camera2D Camera;
@@ -207,10 +137,8 @@ public partial class Simulation : Node
   private double _time;
   private ViewportTexture _viewportTexture;
   private ShaderMaterial _displayShaderMaterial;
-  private readonly List<FoodData> _foods = [];
-  private int _lastFoodCount;
   private float _min_scale;
-  private int _foodId;
+  private readonly FoodManager _foodManager = new();
 
   public override void _Ready()
   {
@@ -232,37 +160,7 @@ public partial class Simulation : Node
     {
       agents[i] = new AgentData();
     }
-
-    var _foodsBuffer = new FoodData[100];
-    _foods.Clear();
-    _foodId = 0;
-    _foodsBuffer[0] = new FoodData()
-    {
-      X = 0.5f * _simulationParams.Width,
-      Y = 0.5f * _simulationParams.Height,
-      Stock = FoodStock,
-      Id = _foodId++,
-      MaxAgent = FoodMaxAgents,
-      NumAgent = FoodMaxAgents,
-      IsInfinite = true,
-    };
-    _foods.Add(_foodsBuffer[0]);
-    for (var i = 1; i < _diffusionParams.NumFoods; i++)
-    {
-      _foodsBuffer[i] = new FoodData()
-      {
-        X = GD.Randf() * _simulationParams.Width,
-        Y = GD.Randf() * _simulationParams.Height,
-        Stock = FoodStock,
-        Id = _foodId++,
-        MaxAgent = FoodMaxAgents,
-        NumAgent = 0,
-      };
-      _foods.Add(_foodsBuffer[i]);
-    }
-    
-
-    _lastFoodCount = _foods.Count;
+    _foodManager.Reset(_simulationParams, FoodSettings);
 
     // EnvironmentImage generated by res://src/environment/fractal.gdshader
     _viewportTexture = Viewport.GetTexture();
@@ -271,7 +169,7 @@ public partial class Simulation : Node
     _environmentDisplayTexture = ImageTexture.CreateFromImage(environmentImage);
     _environmentReadData = environmentImage.GetData();
 
-    // Agents trail map 
+    // Agents trail map
     var trailsImage = Image.CreateEmpty(
       _simulationParams.Width,
       _simulationParams.Height,
@@ -288,7 +186,7 @@ public partial class Simulation : Node
       .StoreAndAddStep((int)Buffers.Environment, _environmentReadData)
       .StoreAndAddStep((int)Buffers.TrailRead, _trailsReadData)
       .StoreAndAddStep((int)Buffers.TrailWrite, _trailsReadData)
-      .StoreAndAddStep((int)Buffers.Food, _foodsBuffer)
+      .StoreAndAddStep((int)Buffers.Food, _foodManager.ToGpuBuffer())
       .Build();
 
 
@@ -361,42 +259,31 @@ public partial class Simulation : Node
 
     if (_computeManager.JustSynced)
     {
-      _foods.RemoveAll(food => food.Stock <= 0 && !food.IsInfinite);
-      var gpuFoods = _computeManager.GetDataFromBufferAsArray<FoodData>((int)Buffers.Food);
-      var foodBuffer = new FoodData[100];
-      for (var i = 0; i < _foods.Count; i++)
-      {
-        for (var j = 0; j < _lastFoodCount; j++)
-        {
-          if (gpuFoods[j].Id == _foods[i].Id)
-          {
-            _foods[i] = gpuFoods[j];
-          }
-        }
-        foodBuffer[i] = _foods[i];
-      }
+      var gpuFoods = _computeManager.GetDataFromBufferAsArray<FoodManager.FoodData>((int)Buffers.Food);
+      var foodBuffer = _foodManager.UpdateFromGpuBuffer(gpuFoods);
+
       _computeManager.UpdateBuffer((int)Buffers.Food, foodBuffer);
-      _diffusionParams.NumFoods = _foods.Count;
-      _lastFoodCount = _foods.Count;
+
+      _simulationParams = _simulationParams with
+      {
+        Delta = (float)delta,
+        Time = (float)_time,
+        OutAgent = 0,
+        IsFrameEven = !_simulationParams.IsFrameEven,
+        NumFoods = _foodManager.Count,
+      };
+
+      _diffusionParams = _diffusionParams with
+      {
+        Delta = (float)delta,
+        NumFoods = _foodManager.Count,
+      };
 
       _computeManager.UpdateBuffer((int)Buffers.TrailWrite, _trailsReadData);
       _computeManager.UpdateBuffer((int)Buffers.Params, _simulationParams);
       _computeManager.UpdateBuffer((int)Buffers.DiffusionParams, _diffusionParams);
     }
 
-    _simulationParams = _simulationParams with
-    {
-      Delta = (float)delta,
-      Time = (float)_time,
-      OutAgent = 0,
-      IsFrameEven = !_simulationParams.IsFrameEven,
-      NumFood = _foods.Count,
-    };
-
-    _diffusionParams = _diffusionParams with
-    {
-      Delta = (float)delta
-    };
 
     _computeManager.Execute();
 
