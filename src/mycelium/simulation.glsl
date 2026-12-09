@@ -11,6 +11,7 @@ struct Params {
     int height;
     float maxlife;
     float move_speed;
+    float erratic_move_intensity;
     int sensorSize;
     float sensorOffsetDst;
     float sensor_angle_degree;
@@ -296,7 +297,7 @@ void main()
     float weightLeft = dot(colorWeightLeft,trail_pref);
     float weightRight = dot(colorWeightRight,trail_pref);
 
-    float randomSteerStrength = rand();
+    float randomSteerStrength = rand()  * params. erratic_move_intensity;
 
     // Continue in same direction
     if (weightForward > weightLeft && weightForward > weightRight) {

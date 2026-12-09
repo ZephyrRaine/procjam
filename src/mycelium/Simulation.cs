@@ -35,6 +35,8 @@ public partial class Simulation : Node
     public float Life;
     [Range<float>(0, 120, 1)]
     public float MoveSpeed;
+    [Range<float>(0, 120, 1)]
+    public float ErraticMoveIntensity;
     [Range<int>(1, 20, 1)]
     public int SensorSize;
     [Range<float>(0, 100, 1)]
@@ -92,6 +94,7 @@ public partial class Simulation : Node
       Height = 1024,
       Life = 5,
       MoveSpeed = 40f,
+      ErraticMoveIntensity = 1f,
       SensorSize = 1,
       SensorOffsetDst = 25.0f,
       SensorAngleDegrees = 30.0f,
