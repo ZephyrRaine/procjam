@@ -361,7 +361,7 @@ public partial class Simulation : Node
 
     if (_computeManager.JustSynced)
     {
-      _foods.RemoveAll(food => food.Stock <= 0);
+      _foods.RemoveAll(food => food.Stock <= 0 && !food.IsInfinite);
       var gpuFoods = _computeManager.GetDataFromBufferAsArray<FoodData>((int)Buffers.Food);
       var foodBuffer = new FoodData[100];
       for (var i = 0; i < _foods.Count; i++)
