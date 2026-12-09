@@ -7,8 +7,6 @@ struct Params {
     int max_agent;
     int num_agent;
     int out_agent;
-    int spawn_x;
-    int spawn_y;
     int width;
     int height;
     float maxlife;
@@ -20,7 +18,8 @@ struct Params {
     float trail_weight;
     float delta;
     float time;
-    bool spawnOnFoundFood;
+    float food_radius;
+    int num_food;
     bool is_frame_even;
 };
 
@@ -38,6 +37,8 @@ struct Food {
   float y;
   int stock;
   int id;
+  int max_agent;
+  int num_agent;
 };
 
 
@@ -63,9 +64,9 @@ layout(set = 0, binding = 5, std430) buffer trailMapWrite {
     uint data[];
 } trailMapWrite_buffer;
 
-layout(set = 0, binding = 6, std430) readonly buffer food {
-    Food data[];
-} food_buffer;
+layout(set = 0, binding = 6, std430) buffer food {
+    Food food_buffer[];
+};
 
 //convert vec4 color to uint for byte buffer
 uint combineColorComponents(vec4 color) {
@@ -194,29 +195,30 @@ vec4 sense(Agent agent, float sensorAngleOffset, Params params) {
     return sum;
 }
 
-int closest_food_point(vec2 pos)
+// look at a given position. 
+// If it's inside a food source, returns it.
+// Else return -1
+int id_of_food_at(vec2 pos)
 {
-    int closest_id = -1;
-    float closest_dist = 1.0 / 0.0; // haha it seesm infinity is 1/0 and does nto throw error (i love it)
-    for (int i = 0; i < food_buffer.data.length(); i++)
+    float radius_squared = params.food_radius * params.food_radius;
+    for (int i = 0; i < params.num_food; i++)
     {
-       vec2 food_pos = vec2(food_buffer.data[i].x,food_buffer.data[i].y);
-       vec2 from_pos_to_food = food_pos - pos;
-       float dist = dot(from_pos_to_food,from_pos_to_food);
-       if (dist < closest_dist)
-       {
-            closest_dist = dist;
-            closest_id = food_buffer.data[i].id;
-       }
+        vec2 food_pos = vec2(food_buffer[i].x,food_buffer[i].y);
+        vec2 from_pos_to_food = food_pos - pos;
+        float squared_dist = dot(from_pos_to_food,from_pos_to_food);
+        if (squared_dist < radius_squared)
+        {
+            return food_buffer[i].id;
+        }
     }
-    return closest_id;
+    return -1;
 }
 
 int food_index_from_id(int id)
 {
-    for (int i = 0; i < food_buffer.data.length(); i++)
+    for (int i = 0; i < params.num_food; i++)
     {
-        if (food_buffer.data[i].id == id)
+        if (food_buffer[i].id == id)
         {
             return i;
         }
@@ -225,7 +227,7 @@ int food_index_from_id(int id)
 }
 
 // set agent position, angle & life to start a new path from a food
-void restart_agent(out Agent agent, Food fromFood, float maxLife)
+void restart_agent(inout Agent agent, Food fromFood, float maxLife)
 {
     agent.life = maxLife * rand();
     vec2 spawn_pos = rand_circle(20) + vec2(fromFood.x, fromFood.y);
@@ -237,7 +239,7 @@ void restart_agent(out Agent agent, Food fromFood, float maxLife)
 // write agent to be updated next frame
 void save_agent(Agent newAgent)
 {
-    uint remainingIndex = atomicAdd(params.out_agent, 1);
+    int remainingIndex = atomicAdd(params.out_agent, 1);
     if (params.is_frame_even)
     {
         agents_out[remainingIndex] = newAgent;
@@ -268,9 +270,9 @@ void main()
     if (agent.life < 0.0)
     {
       int food_id = food_index_from_id(agent.food_id);
-      if (food_id >= 0 && food_buffer.data[food_id].stock > 0) // agent restart from its food source
+      if (food_id >= 0 && food_buffer[food_id].stock > 0) // agent restart from its food source
       {
-        restart_agent(agent, food_buffer.data[food_id], params.maxlife);
+        restart_agent(agent, food_buffer[food_id], params.maxlife);
         // TODO: eat food (parallelism?)
         // food_buffer.data[food_id].stock--;
       }
@@ -312,25 +314,32 @@ void main()
     }
  
     vec2 direction = vec2(cos(agent.angle), sin(agent.angle));
-    vec2 newPos = vec2(agent.x, agent.y) + direction * params.delta * params.move_speed;
+    vec2 old_pos = vec2(agent.x, agent.y);
+    vec2 newPos =  old_pos + direction * params.delta * params.move_speed;
 
-    if (sampleTrailMap(newPos).y > 0)
-    {   
-        int found_food_id = closest_food_point(newPos);
-        if (found_food_id != -1 && found_food_id != agent.food_id)
+    int found_food_id = id_of_food_at(newPos);
+    bool just_entered = found_food_id != -1 && id_of_food_at(old_pos) != found_food_id;
+
+
+    // if we just entered the food source at this frame only
+    // with this new condition, we might not need 
+    if (just_entered && found_food_id != agent.food_id)
+    {
+       // check the new food point and if we can spawn an agent from it. 
+        int food_index = food_index_from_id(found_food_id);
+        Food new_food = food_buffer[food_index];
+        int food_num_agent = atomicAdd(food_buffer[food_index].num_agent, 1);
+        if (food_num_agent >= new_food.max_agent)
         {
-            // Avec / sans jsp. 
-            //agent.life = params.maxlife;
-            
-            // Create & start a new agent from found food:
-            Food newFood = food_buffer.data[food_index_from_id(found_food_id)];
-            Agent newAgent = agent;
-            newAgent.food_id = found_food_id;
-            restart_agent(newAgent, newFood, params.maxlife);
-
-            // test remainingIndex <(=? +1?) maxAgent avant de spawn
-            // todo: calm down agent spawn speed to avoid fast spawn
-            save_agent(newAgent);
+            atomicAdd(food_buffer[food_index].num_agent, -1);
+        }
+        else 
+        {
+             // Create & start a new agent from found food:
+            Agent new_agent = agent;
+            new_agent.food_id = found_food_id;
+            restart_agent(new_agent, new_food, params.maxlife);
+            save_agent(new_agent);
         }
     }
     

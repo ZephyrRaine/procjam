@@ -27,10 +27,7 @@ public partial class Simulation : Node
     public int NumAgent;
     [DisplayOnly()]
     public int OutAgent;
-    [Range<int>(0, 512, 1)]
-    public int Spawn_x;
-    [Range<int>(0, 512, 1)]
-    public int Spawn_y;
+    
     [Range<int>(128, 2048, 128)]
     public int Width;
     [Range<int>(128, 2048, 128)]
@@ -42,7 +39,6 @@ public partial class Simulation : Node
 
     [Range<float>(0, 120, 1)]
     public float MoveSpeed;
-
 
     [Range<int>(1, 20, 1)]
     public int SensorSize;
@@ -64,7 +60,10 @@ public partial class Simulation : Node
     public float Delta;
     [DisplayOnly()]
     public float Time;
-    public bool SpawnOnFoundFood;
+    [DisplayOnly()]
+    public float FoodRadius;
+    [DisplayOnly()]
+    public int NumFood;
     [DisplayOnly()]
     public bool IsFrameEven;
   };
@@ -99,6 +98,8 @@ public partial class Simulation : Node
     public float Y;
     public int Stock;
     public int Id;
+    public int MaxAgent;
+    public int NumAgent;
   }
 
   private SimulationParams GetDefaultParams()
@@ -108,8 +109,6 @@ public partial class Simulation : Node
       MaxAgent = 5_000_000,
       NumAgent = FoodStock,
       OutAgent = 0,
-      Spawn_x = 512,
-      Spawn_y = 512,
       Width = 1024,
       Height = 1024,
       Life = 5,
@@ -119,7 +118,8 @@ public partial class Simulation : Node
       SensorAngleDegrees = 30.0f,
       TurnSpeed = 6f,
       TrailWeight = 10f,
-      SpawnOnFoundFood = true,
+      NumFood = 10, //  TODO: pas mettre en dur
+      FoodRadius = 10,  //  TODO: pas mettre en dur
       Delta = 0,
     };
     // Compute Shader Repo Params: 
@@ -240,6 +240,8 @@ public partial class Simulation : Node
       Y = 0.5f * _simulationParams.Height,
       Stock = FoodStock,
       Id = _foodId++,
+      MaxAgent = FoodStock,
+      NumAgent = FoodStock,
     };
     _foods.Add(_foodsBuffer[0]);
     for (var i = 1; i < _diffusionParams.NumFoods; i++)
@@ -250,9 +252,12 @@ public partial class Simulation : Node
         Y = GD.Randf() * _simulationParams.Height,
         Stock = FoodStock,
         Id = _foodId++,
+        MaxAgent = FoodStock,
+        NumAgent = 0,
       };
       _foods.Add(_foodsBuffer[i]);
     }
+    
 
     _lastFoodCount = _foods.Count;
 
@@ -353,12 +358,21 @@ public partial class Simulation : Node
 
     if (_computeManager.JustSynced)
     {
+      var gpuFoods = _computeManager.GetDataFromBufferAsArray<FoodData>((int)Buffers.Food);
+
       if (_lastFoodCount != _foods.Count)
       {
         var foodBuffer = new FoodData[100];
         for (var i = 0; i < _foods.Count; i++)
         {
           foodBuffer[i] = _foods[i];
+          for (var j = 0; j < _lastFoodCount; j++)
+          {
+            if (gpuFoods[j].Id == _foods[i].Id)
+            {
+              foodBuffer[i] = gpuFoods[j];
+            }
+          }
         }
         _computeManager.UpdateBuffer((int)Buffers.Food, foodBuffer);
         _diffusionParams.NumFoods = _foods.Count;
@@ -375,6 +389,7 @@ public partial class Simulation : Node
       Time = (float)_time,
       OutAgent = 0,
       IsFrameEven = !_simulationParams.IsFrameEven,
+      NumFood = _foods.Count,
     };
 
     _diffusionParams = _diffusionParams with
@@ -387,7 +402,7 @@ public partial class Simulation : Node
     if (_computeManager.JustSynced)
     {
       var simParamGpu = _computeManager.GetDataFromBuffer<SimulationParams>((int)Buffers.Params);
-      _simulationParams = _simulationParams with { NumAgent = simParamGpu.NumAgent };
+      _simulationParams = _simulationParams with { NumAgent = simParamGpu.OutAgent };
 
       _trailsReadData = _computeManager.GetDataFromBuffer((int)Buffers.TrailRead);
       _trailsDisplayTexture.Update(

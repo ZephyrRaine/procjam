@@ -16,6 +16,8 @@ struct Food {
   float y;
   int stock;
   int id;
+  int max_agent;
+  int num_agent;
 };
 
 // Invocations in the (x, y, z) dimension
