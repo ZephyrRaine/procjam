@@ -42,7 +42,7 @@ public partial class Simulation : Node
           Y = mousePos.Y,
           Stock = FoodStock,
           Id = _foodId++,
-          MaxAgent = FoodStock,
+          MaxAgent = FoodMaxAgents,
         });
       }
     }

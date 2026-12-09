@@ -100,6 +100,7 @@ public partial class Simulation : Node
     public int Id;
     public int MaxAgent;
     public int NumAgent;
+    public bool IsInfinite;
   }
 
   private SimulationParams GetDefaultParams()
@@ -107,7 +108,7 @@ public partial class Simulation : Node
     return new SimulationParams()
     {
       MaxAgent = 5_000_000,
-      NumAgent = FoodStock,
+      NumAgent = FoodMaxAgents,
       OutAgent = 0,
       Width = 1024,
       Height = 1024,
@@ -184,7 +185,8 @@ public partial class Simulation : Node
   }
 
   [Export] public int StepPerFrame { get; set; } = 1;
-  [Export] public int FoodStock { get; set; } = 50_000;
+  [Export] public int FoodStock { get; set; } = 300_000;
+  [Export] public int FoodMaxAgents { get; set; } = 50_000;
 
   [Export] public TextureRect TextureRect { get; set; }
   [Export] public Viewport Viewport;
@@ -240,8 +242,9 @@ public partial class Simulation : Node
       Y = 0.5f * _simulationParams.Height,
       Stock = FoodStock,
       Id = _foodId++,
-      MaxAgent = FoodStock,
-      NumAgent = FoodStock,
+      MaxAgent = FoodMaxAgents,
+      NumAgent = FoodMaxAgents,
+      IsInfinite = true,
     };
     _foods.Add(_foodsBuffer[0]);
     for (var i = 1; i < _diffusionParams.NumFoods; i++)
@@ -252,7 +255,7 @@ public partial class Simulation : Node
         Y = GD.Randf() * _simulationParams.Height,
         Stock = FoodStock,
         Id = _foodId++,
-        MaxAgent = FoodStock,
+        MaxAgent = FoodMaxAgents,
         NumAgent = 0,
       };
       _foods.Add(_foodsBuffer[i]);
@@ -358,26 +361,24 @@ public partial class Simulation : Node
 
     if (_computeManager.JustSynced)
     {
+      _foods.RemoveAll(food => food.Stock <= 0);
       var gpuFoods = _computeManager.GetDataFromBufferAsArray<FoodData>((int)Buffers.Food);
-
-      if (_lastFoodCount != _foods.Count)
+      var foodBuffer = new FoodData[100];
+      for (var i = 0; i < _foods.Count; i++)
       {
-        var foodBuffer = new FoodData[100];
-        for (var i = 0; i < _foods.Count; i++)
+        for (var j = 0; j < _lastFoodCount; j++)
         {
-          foodBuffer[i] = _foods[i];
-          for (var j = 0; j < _lastFoodCount; j++)
+          if (gpuFoods[j].Id == _foods[i].Id)
           {
-            if (gpuFoods[j].Id == _foods[i].Id)
-            {
-              foodBuffer[i] = gpuFoods[j];
-            }
+            _foods[i] = gpuFoods[j];
           }
         }
-        _computeManager.UpdateBuffer((int)Buffers.Food, foodBuffer);
-        _diffusionParams.NumFoods = _foods.Count;
-        _lastFoodCount = _foods.Count;
+        foodBuffer[i] = _foods[i];
       }
+      _computeManager.UpdateBuffer((int)Buffers.Food, foodBuffer);
+      _diffusionParams.NumFoods = _foods.Count;
+      _lastFoodCount = _foods.Count;
+
       _computeManager.UpdateBuffer((int)Buffers.TrailWrite, _trailsReadData);
       _computeManager.UpdateBuffer((int)Buffers.Params, _simulationParams);
       _computeManager.UpdateBuffer((int)Buffers.DiffusionParams, _diffusionParams);

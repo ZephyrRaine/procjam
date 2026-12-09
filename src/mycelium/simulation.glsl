@@ -39,6 +39,7 @@ struct Food {
   int id;
   int max_agent;
   int num_agent;
+  bool is_infinite;
 };
 
 
@@ -269,12 +270,12 @@ void main()
     agent.life -= params.delta;
     if (agent.life < 0.0)
     {
-      int food_id = food_index_from_id(agent.food_id);
-      if (food_id >= 0 && food_buffer[food_id].stock > 0) // agent restart from its food source
+      int food_index = food_index_from_id(agent.food_id);
+      if (food_index >= 0 && (food_buffer[food_index].is_infinite || food_buffer[food_index].stock > 0)) // agent restart from its food source
       {
-        restart_agent(agent, food_buffer[food_id], params.maxlife);
-        // TODO: eat food (parallelism?)
-        // food_buffer.data[food_index].stock--;
+        restart_agent(agent, food_buffer[food_index], params.maxlife);
+        // TODO: eat food (parallelism?) 
+        atomicAdd(food_buffer[food_index].stock, -1);
       }
       else
       {
@@ -282,7 +283,8 @@ void main()
         return;
       }
     }
-
+    
+    // Agent movement
     float sensorAngleRad = params.sensor_angle_degree * (3.1415 * 0.00555555555);
     vec4 colorWeightForward = sense(agent, 0.0, params);
     vec4 colorWeightLeft = sense(agent, sensorAngleRad, params);
@@ -317,14 +319,12 @@ void main()
     vec2 old_pos = vec2(agent.x, agent.y);
     vec2 newPos =  old_pos + direction * params.delta * params.move_speed;
 
+    // find food and spawn new agents
     int found_food_id = id_of_food_at(newPos);
     bool just_entered = found_food_id != -1 && id_of_food_at(old_pos) != found_food_id;
-
-
-    // if we just entered the food source at this frame only
-    // with this new condition, we might not need 
     if (just_entered && found_food_id != agent.food_id)
     {
+        agent.life = 0;
        // check the new food point and if we can spawn an agent from it. 
         int food_index = food_index_from_id(found_food_id);
         Food new_food = food_buffer[food_index];
@@ -343,8 +343,6 @@ void main()
         }
     }
     
-
-    uint cell = getCellIdx(newPos);
     // When hitting a wall => random direction. (Sebastien Lague version) 
     if (newPos.x < 0 || newPos.x >= params.width || newPos.y < 0 || newPos.y >= params.height) 
     {
@@ -354,6 +352,7 @@ void main()
     }
     else
     {
+        uint cell = getCellIdx(newPos);
         vec4 color = vec4(1, 0,0  , 1.0);
         vec4 current = sampleTrailMap(newPos);
         vec4 new_color = min(current + color * params.delta * params.trail_weight,1);
@@ -370,7 +369,4 @@ void main()
 	
     //Save current agent data to buffer
     save_agent(agent);
-
-    // if buffer copy with remaining works, we shouldn't need this line (but it's not working :( ))
-    //agents_in[id] = agent;
 }

@@ -18,6 +18,7 @@ struct Food {
   int id;
   int max_agent;
   int num_agent;
+  bool is_infinite;
 };
 
 // Invocations in the (x, y, z) dimension
