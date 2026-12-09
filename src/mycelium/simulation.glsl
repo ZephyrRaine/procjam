@@ -274,7 +274,7 @@ void main()
       {
         restart_agent(agent, food_buffer[food_id], params.maxlife);
         // TODO: eat food (parallelism?)
-        // food_buffer.data[food_id].stock--;
+        // food_buffer.data[food_index].stock--;
       }
       else
       {

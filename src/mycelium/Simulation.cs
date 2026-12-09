@@ -415,9 +415,9 @@ public partial class Simulation : Node
       );
 
       //This is what we need to update the environment if we want it to "move"
-      var environmentImage = _viewportTexture.GetImage();
-      environmentImage.Convert(Image.Format.Rgba8);
-      _computeManager.UpdateBuffer((int)Buffers.Environment, environmentImage.GetData());
+      // var environmentImage = _viewportTexture.GetImage();
+      // environmentImage.Convert(Image.Format.Rgba8);
+      // _computeManager.UpdateBuffer((int)Buffers.Environment, environmentImage.GetData());
     }
 
   }

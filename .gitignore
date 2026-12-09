@@ -16,3 +16,5 @@ obj/
 fmod/*/.user
 fmod/*/.unsaved
 fmod/*/.cache
+
+.idea/

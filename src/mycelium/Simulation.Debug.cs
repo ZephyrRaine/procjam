@@ -110,6 +110,16 @@ public partial class Simulation : Node
     }
   }
 
+  private void SetDebugPostProcess(bool b)
+  {
+    View2D.ProcessMode = b ? ProcessModeEnum.Disabled : ProcessModeEnum.Inherit;
+    View2D.Visible = !b;
+    View2D.MouseFilter = b ? Control.MouseFilterEnum.Ignore : Control.MouseFilterEnum.Stop;
+    ((Control)View2D.GetChild(0)).MouseFilter = b ? Control.MouseFilterEnum.Ignore : Control.MouseFilterEnum.Stop;
+    View3D.Visible = b;
+    View2D.MouseFilter = b ? Control.MouseFilterEnum.Stop : Control.MouseFilterEnum.Ignore;
+  }
+
   public void PrintDebug()
   {
     ImGui.Begin("Simulation Debug", ImGuiWindowFlags.AlwaysAutoResize);
@@ -134,12 +144,7 @@ public partial class Simulation : Node
       {
         if (ImGui.Checkbox("Post-Process", ref _debugPostProcess))
         {
-          View2D.ProcessMode = _debugPostProcess ? ProcessModeEnum.Disabled : ProcessModeEnum.Inherit;
-          View2D.Visible = !_debugPostProcess;
-          View2D.MouseFilter = _debugPostProcess ? Control.MouseFilterEnum.Ignore : Control.MouseFilterEnum.Stop;
-          ((Control)View2D.GetChild(0)).MouseFilter = _debugPostProcess ? Control.MouseFilterEnum.Ignore : Control.MouseFilterEnum.Stop;
-          View3D.Visible = _debugPostProcess;
-          View2D.MouseFilter = _debugPostProcess ? Control.MouseFilterEnum.Stop : Control.MouseFilterEnum.Ignore;
+          SetDebugPostProcess(_debugPostProcess);
         }
         foreach (var propertyDict in _displayShaderMaterial.GetPropertyList())
         {
