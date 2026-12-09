@@ -297,7 +297,7 @@ void main()
     float weightLeft = dot(colorWeightLeft,trail_pref);
     float weightRight = dot(colorWeightRight,trail_pref);
 
-    float randomSteerStrength = rand()  * params. erratic_move_intensity;
+    float randomSteerStrength = rand()  * params.erratic_move_intensity;
 
     // Continue in same direction
     if (weightForward > weightLeft && weightForward > weightRight) {
