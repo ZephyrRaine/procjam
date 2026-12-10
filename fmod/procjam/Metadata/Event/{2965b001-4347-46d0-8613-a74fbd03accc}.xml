@@ -30,6 +30,10 @@
 		</relationship>
 		<relationship name="parameters">
 			<destination>{c15000af-eb8a-43d0-be77-3d23974867a2}</destination>
+			<destination>{5145cbff-c8df-4fc0-9c3b-e43780d97d40}</destination>
+		</relationship>
+		<relationship name="banks">
+			<destination>{e5f32918-9b84-4f1f-8cce-4e7b33de897c}</destination>
 		</relationship>
 	</object>
 	<object class="EventMixer" id="{8a2e2289-446b-4a65-8a15-f29333262548}">
@@ -66,6 +70,11 @@
 	<object class="ActionSheet" id="{c15000af-eb8a-43d0-be77-3d23974867a2}">
 		<relationship name="modules">
 			<destination>{47e6be10-302a-4b29-b938-904383120ea4}</destination>
+		</relationship>
+	</object>
+	<object class="ParameterProxy" id="{5145cbff-c8df-4fc0-9c3b-e43780d97d40}">
+		<relationship name="preset">
+			<destination>{4cb8fa9d-ecb8-4956-8062-410e4fa203be}</destination>
 		</relationship>
 	</object>
 	<object class="EventMixerMaster" id="{b01d6673-82e2-4fa0-809b-335a799447ce}">

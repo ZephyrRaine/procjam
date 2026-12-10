@@ -31,6 +31,9 @@
 		<relationship name="parameters">
 			<destination>{f1ebb749-4713-4985-8b19-80c4f09e6189}</destination>
 		</relationship>
+		<relationship name="banks">
+			<destination>{e5f32918-9b84-4f1f-8cce-4e7b33de897c}</destination>
+		</relationship>
 	</object>
 	<object class="EventMixer" id="{aec7efb9-ed71-4b63-ba89-1a7f36a88540}">
 		<relationship name="masterBus">
