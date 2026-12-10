@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<objects serializationModel="Studio.02.03.00">
+	<object class="ParameterPreset" id="{8151b731-0197-4668-be36-2f7107f69ae1}">
+		<property name="name">
+			<value>zoom_level</value>
+		</property>
+		<relationship name="folder">
+			<destination>{8ca58f0f-1b12-4e8d-88e5-438fbbc5f785}</destination>
+		</relationship>
+		<relationship name="parameter">
+			<destination>{c6763188-e683-4765-bba1-a21abbdc4c0a}</destination>
+		</relationship>
+	</object>
+	<object class="GameParameter" id="{c6763188-e683-4765-bba1-a21abbdc4c0a}">
+		<property name="initialValue">
+			<value>0</value>
+		</property>
+	</object>
+</objects>

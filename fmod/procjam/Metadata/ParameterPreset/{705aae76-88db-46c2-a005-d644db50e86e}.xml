@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<objects serializationModel="Studio.02.03.00">
+	<object class="ParameterPreset" id="{705aae76-88db-46c2-a005-d644db50e86e}">
+		<property name="name">
+			<value>food_found_pan</value>
+		</property>
+		<relationship name="folder">
+			<destination>{8ca58f0f-1b12-4e8d-88e5-438fbbc5f785}</destination>
+		</relationship>
+		<relationship name="parameter">
+			<destination>{0f673c50-5c5e-4e66-82a4-50e558728cb7}</destination>
+		</relationship>
+	</object>
+	<object class="GameParameter" id="{0f673c50-5c5e-4e66-82a4-50e558728cb7}">
+		<property name="initialValue">
+			<value>0</value>
+		</property>
+	</object>
+</objects>

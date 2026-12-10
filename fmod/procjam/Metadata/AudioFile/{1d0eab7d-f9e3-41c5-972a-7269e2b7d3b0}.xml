@@ -1,17 +1,20 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <objects serializationModel="Studio.02.03.00">
-	<object class="AudioFile" id="{24992486-b145-4858-976f-cd1e4605efda}">
+	<object class="AudioFile" id="{1d0eab7d-f9e3-41c5-972a-7269e2b7d3b0}">
 		<property name="assetPath">
-			<value>phone_ringing.mp3</value>
+			<value>ui/food_7.mp3</value>
+		</property>
+		<property name="isStreaming">
+			<value>true</value>
 		</property>
 		<property name="frequencyInKHz">
-			<value>24</value>
+			<value>44.0999985</value>
 		</property>
 		<property name="channelCount">
 			<value>2</value>
 		</property>
 		<property name="length">
-			<value>4.008</value>
+			<value>19.591836734693878</value>
 		</property>
 		<relationship name="masterAssetFolder">
 			<destination>{8971925b-4cd7-4dba-889a-a6aaa87afcb2}</destination>

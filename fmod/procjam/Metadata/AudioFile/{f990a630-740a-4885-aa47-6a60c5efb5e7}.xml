@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<objects serializationModel="Studio.02.03.00">
+	<object class="AudioFile" id="{f990a630-740a-4885-aa47-6a60c5efb5e7}">
+		<property name="assetPath">
+			<value>ui/select.mp3</value>
+		</property>
+		<property name="frequencyInKHz">
+			<value>48</value>
+		</property>
+		<property name="channelCount">
+			<value>2</value>
+		</property>
+		<property name="length">
+			<value>2.04</value>
+		</property>
+		<relationship name="masterAssetFolder">
+			<destination>{8971925b-4cd7-4dba-889a-a6aaa87afcb2}</destination>
+		</relationship>
+	</object>
+</objects>

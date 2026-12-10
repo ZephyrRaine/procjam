@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<objects serializationModel="Studio.02.03.00">
+	<object class="ParameterPreset" id="{932d1711-54fb-4dce-baa0-b7d3b6ef4e7e}">
+		<property name="name">
+			<value>trait1_pan</value>
+		</property>
+		<relationship name="folder">
+			<destination>{8ca58f0f-1b12-4e8d-88e5-438fbbc5f785}</destination>
+		</relationship>
+		<relationship name="parameter">
+			<destination>{34eca247-ad34-4506-98b2-489471bb749c}</destination>
+		</relationship>
+	</object>
+	<object class="GameParameter" id="{34eca247-ad34-4506-98b2-489471bb749c}">
+		<property name="initialValue">
+			<value>0</value>
+		</property>
+	</object>
+</objects>
