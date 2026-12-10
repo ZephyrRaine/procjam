@@ -11,9 +11,11 @@ public partial class Simulation : Node
   public override void _Input(InputEvent @event)
   {
     // Mouse in viewport coordinates.
-    if (@event is InputEventMouseButton eventMouseButton)
+    if (@event is InputEventMouseButton eventMouseButton && eventMouseButton.Pressed)
     {
-      if (eventMouseButton.ButtonIndex is not MouseButton.Left and not MouseButton.Right)
+
+
+      if (eventMouseButton.ButtonIndex is not MouseButton.Left and not MouseButton.Right and not MouseButton.Middle)
       {
         return;
       }
@@ -28,7 +30,12 @@ public partial class Simulation : Node
       }
       else if (eventMouseButton.ButtonIndex == MouseButton.Left)
       {
-        _foodManager.AddAt(mousePos);
+        _foodManager.TryAddAt(mousePos, out var food);
+      }
+      else if (eventMouseButton.ButtonIndex == MouseButton.Middle)
+      {
+        var spawn = new SpawnNest() { Position = mousePos, NumAgents = 50_000 };
+        SpawnNest(spawn);
       }
 
     }

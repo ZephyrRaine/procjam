@@ -59,11 +59,17 @@ public class FoodManager
     }
     _lastFoodCount = _foods.Count;
   }
-  public void AddAt(Vector2 pos, bool isInfinite = false)
+  public bool TryAddAt(Vector2 pos, out FoodData food, int num = 0, bool isInfinite = false)
   {
+    food = CreateFood(pos, num, isInfinite);
     if (Count < CAPACITY)
     {
-      _foods.Add(CreateFood(pos, 0, isInfinite));
+      _foods.Add(food);
+      return true;
+    }
+    else
+    {
+      return false;
     }
   }
   public void RemoveAt(Vector2 pos)

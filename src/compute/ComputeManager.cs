@@ -51,6 +51,10 @@ public class ComputeManager
 
   public void UpdateBuffer<T>(int bufferId, T[] objects) where T : struct => UpdateBuffer(bufferId, ConvertArrayToBytes(objects));
 
+  public void UpdateBuffer<T>(int bufferId, T[] objects, uint offset) where T : struct => UpdateBuffer(bufferId, ConvertArrayToBytes(objects), offset);
+
+  public void UpdateBuffer(int bufferId, byte[] data, uint offset) => Rd.BufferUpdate(RidLookup[bufferId], offset, (uint)data.Length, data);
+
   public void UpdateBuffer(int bufferId, byte[] data) => Rd.BufferUpdate(RidLookup[bufferId], 0, (uint)data.Length, data);
 
   public void ClearBuffer(int bufferId, int length) => Rd.BufferClear(RidLookup[bufferId], 0, (uint)length);

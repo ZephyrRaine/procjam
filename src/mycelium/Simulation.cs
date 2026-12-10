@@ -78,8 +78,6 @@ public partial class Simulation : Node
     public float Angle;
     public float RemainingLife;
     public uint SpeciesIndex;
-    public float NextSpawnX;
-    public float NextSpawnY;
     public int FoodId;
   }
 
@@ -128,7 +126,7 @@ public partial class Simulation : Node
   [Export] public SubViewport SubViewPort2d;
   [Export] public Control View2D;
   [Export] public Control View3D;
-  private ComputeManager? _computeManager;
+  private ComputeManager _computeManager = new();
   private SimulationParams _simulationParams;
   private DiffusionParams _diffusionParams;
 
@@ -153,9 +151,6 @@ public partial class Simulation : Node
 
   private void InitCompute()
   {
-    //Managers init
-    _computeManager = new ComputeManager();
-
     // Shader compute does the init now
     var agents = new AgentData[_simulationParams.MaxAgent];
 
