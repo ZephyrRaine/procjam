@@ -126,7 +126,7 @@ public partial class Simulation : Node
   [Export] public SubViewport SubViewPort2d;
   [Export] public Control View2D;
   [Export] public Control View3D;
-  private ComputeManager _computeManager = new();
+  private ComputeManager? _computeManager;
   private SimulationParams _simulationParams;
   private DiffusionParams _diffusionParams;
 
@@ -151,6 +151,9 @@ public partial class Simulation : Node
 
   private void InitCompute()
   {
+    // init manager
+    _computeManager = new();
+
     // Shader compute does the init now
     var agents = new AgentData[_simulationParams.MaxAgent];
 
