@@ -35,6 +35,7 @@ public partial class Simulation : Node
   private bool _initDebug = false;
   private System.Reflection.FieldInfo[] _debugSimulationParamsFields;
   private System.Reflection.FieldInfo[] _debugDiffusionParamsFields;
+  private System.Reflection.FieldInfo[] _debugSpecieParamsFields;
   private bool _debugPostProcess = false;
 
 
@@ -100,7 +101,21 @@ public partial class Simulation : Node
           {
             p.SetValueDirect(typedRef, v);
           }
-
+        }
+        else if (p.Name.Contains("Flag"))
+        {
+          var v = (uint)p.GetValue(targetStruct)!;
+          var changed = ImGui.CheckboxFlags("r", ref v, 1);
+          ImGui.SameLine();
+          changed |= ImGui.CheckboxFlags("g", ref v, 2);
+          ImGui.SameLine();
+          changed |= ImGui.CheckboxFlags("b", ref v, 4);
+          ImGui.SameLine();
+          changed |= ImGui.CheckboxFlags("a", ref v, 8);
+          ImGui.SameLine();
+          ImGui.Text(p.Name);
+          if (changed)
+            p.SetValueDirect(typedRef, v);
         }
       }
     }
@@ -127,7 +142,20 @@ public partial class Simulation : Node
     {
       _debugSimulationParamsFields = typeof(SimulationParams).GetFields();
       _debugDiffusionParamsFields = typeof(DiffusionParams).GetFields();
+      _debugSpecieParamsFields = typeof(SpeciesParams).GetFields();
       _initDebug = true;
+    }
+    if (ImGui.CollapsingHeader("Species Params"))
+    {
+      for (var i = 0; i < _species.Length; i++)
+      {
+        ImGui.PushID(i);
+        if (ImGui.CollapsingHeader($"{i}"))
+        {
+          PrintReflectiveDebugTools(_debugSpecieParamsFields, _species[i], __makeref(_species[i]));
+        }
+        ImGui.PopID();
+      }
     }
 
     if (ImGui.CollapsingHeader("Simulation Params"))
@@ -176,6 +204,7 @@ public partial class Simulation : Node
     {
       _simulationParams = GetDefaultParams();
       _diffusionParams = GetDefaultDiffusionParams(_simulationParams.Width, _simulationParams.Height);
+      _species = GetDefaultSpecies();
     }
 
     if (ImGui.Button("Clear"))

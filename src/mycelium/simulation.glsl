@@ -3,12 +3,7 @@
 const float TAU = 6.28318530718;
 const float PI = 3.14159265359;
 
-struct Params {
-    int max_agent;
-    int num_agent;
-    int out_agent;
-    int width;
-    int height;
+struct SpecieParams {
     float maxlife;
     float move_speed;
     float erratic_move_intensity;
@@ -17,6 +12,15 @@ struct Params {
     float sensor_angle_degree;
     float turn_speed;
     float trail_weight;
+    uint color_flag;
+};
+
+struct Params {
+    int max_agent;
+    int num_agent;
+    int out_agent;
+    int width;
+    int height;
     float delta;
     float time;
     float food_radius;
@@ -70,6 +74,11 @@ layout(set = 0, binding = 6, std430) buffer food {
     Food food_buffer[];
 };
 
+layout(set = 0, binding = 7, std430) buffer specie {
+    SpecieParams species_params[];
+};
+
+
 //convert vec4 color to uint for byte buffer
 uint combineColorComponents(vec4 color) {
     uint combinedColor = uint(color.a * 255.0) << 24u |
@@ -99,7 +108,7 @@ float scaleToRange01(float state) {
     return min(1, max(0, state / 4294967295.0));
 }
 
-// new random generation 
+// new random generation
 // blog: https://www.reedbeta.com/blog/hash-functions-for-gpu-rendering/
 // code: https://gist.github.com/JuanDiegoMontoya/f4226d0fa3c627bb78e82fda67057d6e
 // Used as initial seed to the PRNG.
@@ -128,7 +137,7 @@ float rand()
   return float(x)*uintBitsToFloat(0x2f800000u);
 }
 
-float rand_range(float min, float max) 
+float rand_range(float min, float max)
 {
   return min + (max-min) * scaleToRange01(rand());
 }
@@ -166,13 +175,13 @@ vec4 sampleTrailMap(vec2 pos)
   return parseCombinedColor(trailMapRead_buffer.data[cell]);
 }
 
-vec4 sense(Agent agent, float sensorAngleOffset, Params params) {
+vec4 sense(Agent agent, float sensorAngleOffset, SpecieParams specie_params) {
     uint id = gl_GlobalInvocationID.x;
 
     float sensorAngle = agent.angle + sensorAngleOffset;
     vec2 sensorDir = vec2(cos(sensorAngle), sin(sensorAngle));
 
-    vec2 sensorPos = vec2(agent.x, agent.y) + sensorDir * params.sensorOffsetDst;
+    vec2 sensorPos = vec2(agent.x, agent.y) + sensorDir * specie_params.sensorOffsetDst;
     int sensorCenterX = int(sensorPos.x);
     int sensorCenterY = int(sensorPos.y);
 
@@ -180,12 +189,12 @@ vec4 sense(Agent agent, float sensorAngleOffset, Params params) {
 
     //    ivec4 senseWeight = agent.speciesMask * 2 - 1;
 
-    for (int offsetY = -params.sensorSize; offsetY <= params.sensorSize; offsetY++) {
+    for (int offsetY = -specie_params.sensorSize; offsetY <= specie_params.sensorSize; offsetY++) {
         int sampleY = min(params.height - 1, max(0, sensorCenterY + offsetY));
 
         uint row = sampleY * params.width;
 
-        for (int offsetX = -params.sensorSize; offsetX <= params.sensorSize; offsetX++) {
+        for (int offsetX = -specie_params.sensorSize; offsetX <= specie_params.sensorSize; offsetX++) {
             int sampleX = min(params.width - 1, max(0, sensorCenterX + offsetX));
 
             uint cell = row + sampleX;
@@ -197,7 +206,7 @@ vec4 sense(Agent agent, float sensorAngleOffset, Params params) {
     return sum;
 }
 
-// look at a given position. 
+// look at a given position.
 // If it's inside a food source, returns it.
 // Else return -1
 int id_of_food_at(vec2 pos)
@@ -252,20 +261,30 @@ void save_agent(Agent newAgent)
     }
 }
 
+vec4 flag_to_vec4(uint flag)
+{
+  vec4 color = vec4((flag >> 0u) & 1u,
+                    (flag >> 1u) & 1u,
+                    (flag >> 2u) & 1u,
+                    (flag >> 3u) & 1u);
+  return color;
+}
+
 // The code we want to execute in each invocation
-void main() 
+void main()
 {
     uint id = gl_GlobalInvocationID.x;
-    if (id >= params.num_agent) 
+    if (id >= params.num_agent)
     {
       return;
     }
-    
+
     //Random state to init the state of our random generator
     uint seed = uint(id + params.time * 100000);
     rng_state = pcg_hash(seed);
 
     Agent agent = params.is_frame_even ? agents_in[id] : agents_out[id];
+    SpecieParams specie_params = species_params[agent.specie];
 
     // death & restart
     agent.life -= params.delta;
@@ -274,8 +293,8 @@ void main()
       int food_index = food_index_from_id(agent.food_id);
       if (food_index >= 0 && (food_buffer[food_index].is_infinite || food_buffer[food_index].stock > 0)) // agent restart from its food source
       {
-        restart_agent(agent, food_buffer[food_index], params.maxlife);
-        // TODO: eat food (parallelism?) 
+        restart_agent(agent, food_buffer[food_index], specie_params.maxlife);
+        // TODO: eat food (parallelism?)
         atomicAdd(food_buffer[food_index].stock, -1);
       }
       else
@@ -284,20 +303,20 @@ void main()
         return;
       }
     }
-    
+
     // Agent movement
-    float sensorAngleRad = params.sensor_angle_degree * (3.1415 * 0.00555555555);
-    vec4 colorWeightForward = sense(agent, 0.0, params);
-    vec4 colorWeightLeft = sense(agent, sensorAngleRad, params);
-    vec4 colorWeightRight = sense(agent, -sensorAngleRad, params);
+    float sensorAngleRad = specie_params.sensor_angle_degree * (3.1415 * 0.00555555555);
+    vec4 colorWeightForward = sense(agent, 0.0, specie_params);
+    vec4 colorWeightLeft = sense(agent, sensorAngleRad, specie_params);
+    vec4 colorWeightRight = sense(agent, -sensorAngleRad, specie_params);
 
     vec4 trail_pref  = vec4(1, 1, 0, 0);
-    
+
     float weightForward = dot(colorWeightForward,trail_pref);
     float weightLeft = dot(colorWeightLeft,trail_pref);
     float weightRight = dot(colorWeightRight,trail_pref);
 
-    float randomSteerStrength = rand()  * params.erratic_move_intensity;
+    float randomSteerStrength = rand()  * specie_params.erratic_move_intensity;
 
     // Continue in same direction
     if (weightForward > weightLeft && weightForward > weightRight) {
@@ -305,20 +324,20 @@ void main()
     }
     // Turn randomly
     else if (weightForward < weightLeft && weightForward < weightRight) {
-        agent.angle += (randomSteerStrength - 0.5) * 2.0 * params.turn_speed * params.delta;
+        agent.angle += (randomSteerStrength - 0.5) * 2.0 * specie_params.turn_speed * params.delta;
     }
     // Turn right
     else if (weightRight > weightLeft) {
-        agent.angle -= randomSteerStrength * params.turn_speed * params.delta;
+        agent.angle -= randomSteerStrength * specie_params.turn_speed * params.delta;
     }
     // Turn left
     else if (weightLeft > weightRight) {
-        agent.angle += randomSteerStrength * params.turn_speed * params.delta;
+        agent.angle += randomSteerStrength * specie_params.turn_speed * params.delta;
     }
- 
+
     vec2 direction = vec2(cos(agent.angle), sin(agent.angle));
     vec2 old_pos = vec2(agent.x, agent.y);
-    vec2 newPos =  old_pos + direction * params.delta * params.move_speed;
+    vec2 newPos =  old_pos + direction * specie_params.move_speed * params.delta;
 
     // find food and spawn new agents
     int found_food_id = id_of_food_at(newPos);
@@ -326,7 +345,7 @@ void main()
     if (just_entered && found_food_id != agent.food_id)
     {
         agent.life = 0;
-       // check the new food point and if we can spawn an agent from it. 
+       // check the new food point and if we can spawn an agent from it.
         int food_index = food_index_from_id(found_food_id);
         Food new_food = food_buffer[food_index];
         int food_num_agent = atomicAdd(food_buffer[food_index].num_agent, 1);
@@ -334,18 +353,18 @@ void main()
         {
             atomicAdd(food_buffer[food_index].num_agent, -1);
         }
-        else 
+        else
         {
              // Create & start a new agent from found food:
             Agent new_agent = agent;
             new_agent.food_id = found_food_id;
-            restart_agent(new_agent, new_food, params.maxlife);
+            restart_agent(new_agent, new_food, specie_params.maxlife);
             save_agent(new_agent);
         }
     }
-    
-    // When hitting a wall => random direction. (Sebastien Lague version) 
-    if (newPos.x < 0 || newPos.x >= params.width || newPos.y < 0 || newPos.y >= params.height) 
+
+    // When hitting a wall => random direction. (Sebastien Lague version)
+    if (newPos.x < 0 || newPos.x >= params.width || newPos.y < 0 || newPos.y >= params.height)
     {
         agent.angle = rand() * TAU;
         newPos.x = min(params.width-1,max(0, newPos.x));
@@ -354,20 +373,15 @@ void main()
     else
     {
         uint cell = getCellIdx(newPos);
-        vec4 color = vec4(1, 0,0  , 1.0);
+        vec4 color = flag_to_vec4(specie_params.color_flag);
         vec4 current = sampleTrailMap(newPos);
-        vec4 new_color = min(current + color * params.delta * params.trail_weight,1);
-        // Compute-shader Repo code alternative: 
-        // vec4 new_color = mix(current, red, params.trail_weight * params.delta);
-        
-        // ça existe mais faut l'image, à voir?
-        //imageAtomicAdd(trailMapWrite_buffer, cell, combineColorComponents(new_color));
+        vec4 new_color = min(current + color * params.delta * specie_params.trail_weight,1);
         trailMapWrite_buffer.data[cell] = combineColorComponents(new_color);
     }
 
     agent.x = newPos.x;
     agent.y = newPos.y;
-	
+
     //Save current agent data to buffer
     save_agent(agent);
 }
