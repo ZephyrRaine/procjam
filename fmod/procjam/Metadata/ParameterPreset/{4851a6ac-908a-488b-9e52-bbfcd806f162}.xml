@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<objects serializationModel="Studio.02.03.00">
+	<object class="ParameterPreset" id="{4851a6ac-908a-488b-9e52-bbfcd806f162}">
+		<property name="name">
+			<value>noise4_pan</value>
+		</property>
+		<relationship name="folder">
+			<destination>{1a82440a-d230-4789-9baa-c90e1b574a39}</destination>
+		</relationship>
+		<relationship name="parameter">
+			<destination>{b5d2f8c5-887c-4222-a31b-06e2ae993a83}</destination>
+		</relationship>
+	</object>
+	<object class="GameParameter" id="{b5d2f8c5-887c-4222-a31b-06e2ae993a83}">
+		<property name="initialValue">
+			<value>0</value>
+		</property>
+	</object>
+</objects>

@@ -2,10 +2,10 @@
 <objects serializationModel="Studio.02.03.00">
 	<object class="ParameterPreset" id="{e44bf79a-8637-4075-ba21-faf8c6095c82}">
 		<property name="name">
-			<value>trait1_intensity</value>
+			<value>noise1_intensity</value>
 		</property>
 		<relationship name="folder">
-			<destination>{8ca58f0f-1b12-4e8d-88e5-438fbbc5f785}</destination>
+			<destination>{1a82440a-d230-4789-9baa-c90e1b574a39}</destination>
 		</relationship>
 		<relationship name="parameter">
 			<destination>{6cb96f78-16d7-4916-add8-971798a5ae22}</destination>

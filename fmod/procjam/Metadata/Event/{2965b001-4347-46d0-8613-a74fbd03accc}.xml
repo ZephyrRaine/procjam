@@ -42,6 +42,9 @@
 		</relationship>
 	</object>
 	<object class="MasterTrack" id="{c8211437-a194-4cee-b1b3-8ce858b53d4a}">
+		<relationship name="automationTracks">
+			<destination>{b007f61c-5d67-47f2-bb0e-1241aaaeac55}</destination>
+		</relationship>
 		<relationship name="modules">
 			<destination>{47e6be10-302a-4b29-b938-904383120ea4}</destination>
 		</relationship>
@@ -91,6 +94,11 @@
 			<destination>{8a2e2289-446b-4a65-8a15-f29333262548}</destination>
 		</relationship>
 	</object>
+	<object class="AutomationTrack" id="{b007f61c-5d67-47f2-bb0e-1241aaaeac55}">
+		<relationship name="automator">
+			<destination>{b31825ae-4c42-4d7b-94b4-b596dff1244f}</destination>
+		</relationship>
+	</object>
 	<object class="MultiSound" id="{47e6be10-302a-4b29-b938-904383120ea4}">
 		<relationship name="sounds">
 			<destination>{4016bb2d-50c2-4896-93f5-c4b1dff8a5d5}</destination>
@@ -132,8 +140,19 @@
 		<property name="pitch">
 			<value>1</value>
 		</property>
+		<relationship name="automators">
+			<destination>{b31825ae-4c42-4d7b-94b4-b596dff1244f}</destination>
+		</relationship>
 		<relationship name="modulators">
 			<destination>{22e47f05-b011-4cd2-a3c8-ad47292ec962}</destination>
+		</relationship>
+	</object>
+	<object class="Automator" id="{b31825ae-4c42-4d7b-94b4-b596dff1244f}">
+		<property name="nameOfPropertyBeingAutomated">
+			<value>pitch</value>
+		</property>
+		<relationship name="automationCurves">
+			<destination>{5c3e731c-c930-4215-aebb-7bbc1512d5c1}</destination>
 		</relationship>
 	</object>
 	<object class="LFOModulator" id="{22e47f05-b011-4cd2-a3c8-ad47292ec962}">
@@ -145,6 +164,31 @@
 		</property>
 		<property name="depth">
 			<value>4</value>
+		</property>
+	</object>
+	<object class="AutomationCurve" id="{5c3e731c-c930-4215-aebb-7bbc1512d5c1}">
+		<relationship name="parameter">
+			<destination>{4cb8fa9d-ecb8-4956-8062-410e4fa203be}</destination>
+		</relationship>
+		<relationship name="automationPoints">
+			<destination>{cee01f1d-fb2b-4383-bdf1-0b6cba690cb7}</destination>
+			<destination>{4d8db790-ff97-40dd-bec3-e76377cd3fdf}</destination>
+		</relationship>
+	</object>
+	<object class="AutomationPoint" id="{cee01f1d-fb2b-4383-bdf1-0b6cba690cb7}">
+		<property name="position">
+			<value>0.0014565677966101695</value>
+		</property>
+		<property name="value">
+			<value>1</value>
+		</property>
+	</object>
+	<object class="AutomationPoint" id="{4d8db790-ff97-40dd-bec3-e76377cd3fdf}">
+		<property name="position">
+			<value>1</value>
+		</property>
+		<property name="value">
+			<value>1.22000003</value>
 		</property>
 	</object>
 </objects>

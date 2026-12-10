@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<objects serializationModel="Studio.02.03.00">
+	<object class="AudioFile" id="{c08bfe4b-44eb-4589-906b-bd4708970dcc}">
+		<property name="assetPath">
+			<value>pluck4.wav</value>
+		</property>
+		<property name="isStreaming">
+			<value>true</value>
+		</property>
+		<property name="frequencyInKHz">
+			<value>44.0999985</value>
+		</property>
+		<property name="channelCount">
+			<value>2</value>
+		</property>
+		<property name="length">
+			<value>156.73469387755102</value>
+		</property>
+		<relationship name="masterAssetFolder">
+			<destination>{8971925b-4cd7-4dba-889a-a6aaa87afcb2}</destination>
+		</relationship>
+	</object>
+</objects>

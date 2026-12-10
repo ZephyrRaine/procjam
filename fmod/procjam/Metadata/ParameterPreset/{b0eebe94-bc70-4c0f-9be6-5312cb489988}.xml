@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<objects serializationModel="Studio.02.03.00">
+	<object class="ParameterPreset" id="{b0eebe94-bc70-4c0f-9be6-5312cb489988}">
+		<property name="name">
+			<value>basse2_pan</value>
+		</property>
+		<relationship name="folder">
+			<destination>{1a82440a-d230-4789-9baa-c90e1b574a39}</destination>
+		</relationship>
+		<relationship name="parameter">
+			<destination>{36fdf48c-e165-4356-83ef-5c9e46a10186}</destination>
+		</relationship>
+	</object>
+	<object class="GameParameter" id="{36fdf48c-e165-4356-83ef-5c9e46a10186}">
+		<property name="initialValue">
+			<value>0</value>
+		</property>
+	</object>
+</objects>

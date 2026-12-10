@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<objects serializationModel="Studio.02.03.00">
+	<object class="ParameterPreset" id="{3e34de68-0c82-4c94-a2b2-99d3b2d5ebc4}">
+		<property name="name">
+			<value>pluck4_pan</value>
+		</property>
+		<relationship name="folder">
+			<destination>{1a82440a-d230-4789-9baa-c90e1b574a39}</destination>
+		</relationship>
+		<relationship name="parameter">
+			<destination>{fbbffc9d-ea1d-42ca-994c-c83f2120dc71}</destination>
+		</relationship>
+	</object>
+	<object class="GameParameter" id="{fbbffc9d-ea1d-42ca-994c-c83f2120dc71}">
+		<property name="initialValue">
+			<value>0</value>
+		</property>
+	</object>
+</objects>

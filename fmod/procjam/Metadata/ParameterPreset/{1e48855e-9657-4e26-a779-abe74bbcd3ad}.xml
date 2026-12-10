@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<objects serializationModel="Studio.02.03.00">
+	<object class="ParameterPreset" id="{1e48855e-9657-4e26-a779-abe74bbcd3ad}">
+		<property name="name">
+			<value>pluck2_intensity</value>
+		</property>
+		<relationship name="folder">
+			<destination>{1a82440a-d230-4789-9baa-c90e1b574a39}</destination>
+		</relationship>
+		<relationship name="parameter">
+			<destination>{1b769d4f-4aaf-4c30-b97f-2618598b2856}</destination>
+		</relationship>
+	</object>
+	<object class="GameParameter" id="{1b769d4f-4aaf-4c30-b97f-2618598b2856}">
+		<property name="initialValue">
+			<value>0</value>
+		</property>
+	</object>
+</objects>

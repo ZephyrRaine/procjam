@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<objects serializationModel="Studio.02.03.00">
+	<object class="ParameterPreset" id="{f0d85d17-a2ed-4bb9-bce5-9982cddf05f8}">
+		<property name="name">
+			<value>noise4_intensity</value>
+		</property>
+		<relationship name="folder">
+			<destination>{1a82440a-d230-4789-9baa-c90e1b574a39}</destination>
+		</relationship>
+		<relationship name="parameter">
+			<destination>{7c9e50bf-3558-447c-8c06-3d3ed80a9dfe}</destination>
+		</relationship>
+	</object>
+	<object class="GameParameter" id="{7c9e50bf-3558-447c-8c06-3d3ed80a9dfe}">
+		<property name="initialValue">
+			<value>0</value>
+		</property>
+	</object>
+</objects>
