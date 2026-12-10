@@ -38,6 +38,11 @@ public partial class Simulation : Node
   private System.Reflection.FieldInfo[] _debugSpecieParamsFields;
   private bool _debugPostProcess = false;
 
+  private string[] _fmodParams =
+  [
+    "zoom_level",
+    "growth_rate"
+  ];
 
   public void PrintReflectiveDebugTools(FieldInfo[] fieldInfos, object targetStruct, TypedReference typedRef)
   {
@@ -199,6 +204,25 @@ public partial class Simulation : Node
       }
 
     }
+    if (ImGui.CollapsingHeader("Music Params"))
+    {
+      //FmodGodot.FmodAudioServer.PlayOneShotWithParam();
+      foreach (var p in _fmodParams)
+      {
+        var v = FmodGameManager.Instance.GetParameter("event:/music", p);
+        if (ImGui.SliderFloat(p, ref v, 0f, 1f))
+        {
+          FmodGameManager.Instance.SetParameter("event:/music", p, v);
+        }
+      }
+
+      var volume = FmodGameManager.Instance.GetBusVolume("bus:/");
+      if (ImGui.SliderFloat("volume", ref volume, 0f, 1f))
+      {
+        FmodGameManager.Instance.SetBusVolume("bus:/", volume);
+      }
+    }
+
 
     if (ImGui.Button("Set Default Params"))
     {

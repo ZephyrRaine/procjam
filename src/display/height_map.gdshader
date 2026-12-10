@@ -7,7 +7,7 @@ uniform sampler2D environmentMap;
 
 void vertex() {
 	vec2 plane_size = vec2(100.0, 100.0);
-	vec2 grid_size = vec2(256.0, 256.0);
+	vec2 grid_size = vec2(2048.0, 2048.0);
 	// Normalized position from -0.5 to 0.5
 	vec2 centered_uv = VERTEX.xz / plane_size;
 	// Normalized position from 0.0 to 1.0
@@ -25,7 +25,7 @@ void vertex() {
 	//COLOR.xyz = vec3(max(env_color.r, trail_color.r), max(env_color.g, trail_color.g), max(env_color.b, trail_color.b));
 	//COLOR.xyz = env_color.rgb - trail_color.rgb;
 	trail_color.rgb = vec3(1.0*step(0.5, trail_color.a), trail_color.g, trail_color.b);
-	float disFactor = env_color.r*20.0 - ((.5 * abs(sin(TIME * 2.0 * norm_uv.x * cos(norm_uv.y))) + 0.1) * trail_color.r * 1.0) + trail_color.g * 2.0; 
+	float disFactor = ((.5 * abs(sin(TIME * 2.0 * norm_uv.x * cos(norm_uv.y))) + 0.1) * trail_color.r * 1.0) + trail_color.g * 2.0; 
 	VERTEX.y -= disFactor;
 
 	
