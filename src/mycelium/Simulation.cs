@@ -3,7 +3,10 @@ namespace PROCJAM;
 using ComputeShader.Compute;
 using Godot;
 using static Godot.CanvasItem;
+using Chickensoft.AutoInject;
+using Chickensoft.Introspection;
 
+[Meta(typeof(IAutoOn))]
 public partial class Simulation : Node
 {
 
@@ -179,6 +182,8 @@ public partial class Simulation : Node
     _diffusionParams = GetDefaultDiffusionParams(_simulationParams.Width, _simulationParams.Height);
     InitCompute();
     InitDisplay();
+    FmodGameManager.Instance.PlayEvent("event:/music");
+    FmodGameManager.Instance.SetBusVolume("bus:/", 0.3f);
   }
 
   private void InitCompute()
