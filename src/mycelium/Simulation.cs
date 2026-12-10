@@ -17,20 +17,10 @@ public partial class Simulation : Node
     DiffusionParams,
     Food,
     RemainingAgent,
+    SpecieParams,
   }
-
-  public struct SimulationParams
+  public struct SpeciesParams
   {
-    [Range<int>(0, 250000, 1000)]
-    public int MaxAgent;
-    [Range<int>(0, 250000, 1000)]
-    public int NumAgent;
-    [DisplayOnly()]
-    public int OutAgent;
-    [Range<int>(128, 2048, 128)]
-    public int Width;
-    [Range<int>(128, 2048, 128)]
-    public int Height;
     [Range<float>(0, 120, 1)]
     public float Life;
     [Range<float>(0, 120, 1)]
@@ -47,6 +37,24 @@ public partial class Simulation : Node
     public float TurnSpeed;
     [Range<float>(0.1f, 200, 0.5f)]
     public float TrailWeight;
+    [Range<int>(0, 16, 1)]
+    public uint ColorFlag;
+  };
+
+
+
+  public struct SimulationParams
+  {
+    [Range<int>(0, 250000, 1000)]
+    public int MaxAgent;
+    [Range<int>(0, 250000, 1000)]
+    public int NumAgent;
+    [DisplayOnly()]
+    public int OutAgent;
+    [Range<int>(128, 2048, 128)]
+    public int Width;
+    [Range<int>(128, 2048, 128)]
+    public int Height;
     [DisplayOnly()]
     public float Delta;
     [DisplayOnly()]
@@ -58,6 +66,8 @@ public partial class Simulation : Node
     [DisplayOnly()]
     public bool IsFrameEven;
   };
+
+  SpeciesParams[] _species;
 
   public struct DiffusionParams
   {
@@ -90,14 +100,6 @@ public partial class Simulation : Node
       OutAgent = 0,
       Width = 1024,
       Height = 1024,
-      Life = 5,
-      MoveSpeed = 40f,
-      ErraticMoveIntensity = 1f,
-      SensorSize = 1,
-      SensorOffsetDst = 25.0f,
-      SensorAngleDegrees = 30.0f,
-      TurnSpeed = 6f,
-      TrailWeight = 10f,
       NumFoods = FoodSettings.InitialCount,
       FoodRadius = FoodSettings.Radius,
       Delta = 0,
@@ -116,6 +118,35 @@ public partial class Simulation : Node
       NumFoods = FoodSettings.InitialCount,
       FoodRadius = FoodSettings.Radius,
     };
+  }
+  private SpeciesParams[] GetDefaultSpecies()
+  {
+    var species = new SpeciesParams[3];
+    uint flagHelper(bool r, bool g, bool b)
+    {
+      uint flag = 0;
+      flag += r ? 1u : 0u;
+      flag += g ? 2u : 0u;
+      flag += b ? 4u : 0u;
+      flag += 8u;
+      return flag;
+    }
+    for (var i = 0; i < 3; i++)
+    {
+      species[i] = new SpeciesParams()
+      {
+        Life = 5,
+        MoveSpeed = 40,
+        ErraticMoveIntensity = 1,
+        SensorSize = 1,
+        SensorOffsetDst = 25,
+        SensorAngleDegrees = 30,
+        TurnSpeed = 6f,
+        TrailWeight = 10f,
+        ColorFlag = flagHelper(i == 0, i == 1, i == 3),
+      };
+    }
+    return species;
   }
 
   [Export] public FoodSettings FoodSettings = new();
@@ -144,6 +175,7 @@ public partial class Simulation : Node
   public override void _Ready()
   {
     _simulationParams = GetDefaultParams();
+    _species = GetDefaultSpecies();
     _diffusionParams = GetDefaultDiffusionParams(_simulationParams.Width, _simulationParams.Height);
     InitCompute();
     InitDisplay();
@@ -188,6 +220,7 @@ public partial class Simulation : Node
       .StoreAndAddStep((int)Buffers.TrailRead, _trailsReadData)
       .StoreAndAddStep((int)Buffers.TrailWrite, _trailsReadData)
       .StoreAndAddStep((int)Buffers.Food, _foodManager.ToGpuBuffer())
+      .StoreAndAddStep((int)Buffers.SpecieParams, _species)
       .Build();
 
 
@@ -264,6 +297,7 @@ public partial class Simulation : Node
       var foodBuffer = _foodManager.UpdateFromGpuBuffer(gpuFoods);
 
       _computeManager.UpdateBuffer((int)Buffers.Food, foodBuffer);
+      _computeManager.UpdateBuffer((int)Buffers.SpecieParams, _species);
 
       _simulationParams = _simulationParams with
       {

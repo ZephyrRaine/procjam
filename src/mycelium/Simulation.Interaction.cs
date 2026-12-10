@@ -34,10 +34,9 @@ public partial class Simulation : Node
       }
       else if (eventMouseButton.ButtonIndex == MouseButton.Middle)
       {
-        var spawn = new SpawnNest() { Position = mousePos, NumAgents = 50_000 };
+        var spawn = new SpawnNest() { Position = mousePos, NumAgents = 50_000, SpeciesIndex = 1 };
         SpawnNest(spawn);
       }
-
     }
   }
 }
