@@ -1,12 +1,11 @@
 namespace PROCJAM;
 
+using System.Runtime.InteropServices;
+using Chickensoft.AutoInject;
+using Chickensoft.Introspection;
 using ComputeShader.Compute;
 using Godot;
 using static Godot.CanvasItem;
-using Chickensoft.AutoInject;
-using Chickensoft.Introspection;
-using System.Linq;
-using System.Runtime.InteropServices;
 
 [Meta(typeof(IAutoOn))]
 public partial class Simulation : Node
@@ -44,6 +43,8 @@ public partial class Simulation : Node
     public float TrailWeight;
     [Range<int>(0, 16, 1)]
     public uint ColorFlag;
+    [Range<int>(0, 32, 1)]
+    public uint TrailPref;
   };
 
 
@@ -103,8 +104,8 @@ public partial class Simulation : Node
       MaxAgent = 5_000_000,
       NumAgent = FoodSettings.MaxAgents,
       OutAgent = 0,
-      Width = 8192,
-      Height = 8192,
+      Width = 4096,
+      Height = 4096,
       NumFoods = FoodSettings.InitialCount,
       FoodRadius = FoodSettings.Radius,
       Delta = 0,
@@ -127,20 +128,12 @@ public partial class Simulation : Node
   private SpeciesParams[] GetDefaultSpecies()
   {
     var species = new SpeciesParams[3];
-    uint flagHelper(bool r, bool g, bool b)
-    {
-      uint flag = 0;
-      flag += r ? 1u : 0u;
-      flag += g ? 2u : 0u;
-      flag += b ? 4u : 0u;
-      flag += 8u;
-      return flag;
-    }
+
     for (var i = 0; i < 3; i++)
     {
       species[i] = new SpeciesParams()
       {
-        Life = 5,
+        Life = 15,
         MoveSpeed = 40,
         ErraticMoveIntensity = 1,
         SensorSize = 1,
@@ -148,9 +141,11 @@ public partial class Simulation : Node
         SensorAngleDegrees = 30,
         TurnSpeed = 6f,
         TrailWeight = 10f,
-        ColorFlag = flagHelper(i == 0, i == 1, i == 3),
+        ColorFlag = flagHelper(i == 0, i == 1, i == 2, true),
       };
     }
+    species[0].TrailPref = trailHelper(new Vector4(1f, 1, -1, 0));
+    species[2].TrailPref = trailHelper(new Vector4(-1f, 1, 1, 0));
     return species;
   }
 
@@ -529,7 +524,7 @@ public partial class Simulation : Node
     _rd.ComputeListBindComputePipeline(computeList, _simulationPipeline);
     _rd.ComputeListBindUniformSet(computeList, _dataUniformSet, 0);
     _rd.ComputeListBindUniformSet(computeList, _simulationTexturesSet[0], 1); // x
-    _rd.ComputeListBindUniformSet(computeList, _simulationTexturesSet[1], 2); // x + 1 
+    _rd.ComputeListBindUniformSet(computeList, _simulationTexturesSet[1], 2); // x + 1
 
     _rd.ComputeListDispatch(computeList, (uint)(((_simulationParams.MaxAgent - 1) / 256) + 1), 1, 1);
 

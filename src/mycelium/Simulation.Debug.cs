@@ -33,9 +33,9 @@ public partial class Simulation : Node
 
 
   private bool _initDebug = false;
-  private System.Reflection.FieldInfo[] _debugSimulationParamsFields;
-  private System.Reflection.FieldInfo[] _debugDiffusionParamsFields;
-  private System.Reflection.FieldInfo[] _debugSpecieParamsFields;
+  private FieldInfo[] _debugSimulationParamsFields;
+  private FieldInfo[] _debugDiffusionParamsFields;
+  private FieldInfo[] _debugSpecieParamsFields;
   private bool _debugPostProcess = false;
 
   private string[] _fmodParams =
@@ -43,6 +43,38 @@ public partial class Simulation : Node
     "zoom_level",
     "growth_rate"
   ];
+
+  uint flagHelper(bool r, bool g, bool b, bool a)
+  {
+    uint flag = 0;
+    flag += r ? 1u : 0u;
+    flag += g ? 2u : 0u;
+    flag += b ? 4u : 0u;
+    flag += a ? 8u : 0u;
+    return flag;
+  }
+
+  // Moved out of GetDefaultSpecies (delete the local version there; the calls on lines 164-165 stay the same)
+  private static uint trailHelper(Vector4 color)
+  {
+    var combinedColor = (((uint)Math.Round(((color.W * 0.5) + 0.5) * 255.0)) << 24) |
+    (((uint)Math.Round(((color.Z * 0.5) + 0.5) * 255.0)) << 16) |
+    (((uint)Math.Round(((color.Y * 0.5) + 0.5) * 255.0)) << 8) |
+    ((uint)Math.Round(((color.X * 0.5) + 0.5) * 255.0));
+    return combinedColor;
+  }
+
+  // C# copy of parseCombinedColor in simulation.glsl
+  private static Vector4 parseCombinedColor(uint combinedColor)
+  {
+    var bitMask = 255u;
+    var alpha = ((combinedColor >> 24) & bitMask) / 255.0f;
+    var blue = ((combinedColor >> 16) & bitMask) / 255.0f;
+    var green = ((combinedColor >> 8) & bitMask) / 255.0f;
+    var red = (combinedColor & bitMask) / 255.0f;
+    return new Vector4(red, green, blue, alpha);
+  }
+
 
   public void PrintReflectiveDebugTools(FieldInfo[] fieldInfos, object targetStruct, TypedReference typedRef)
   {
@@ -120,7 +152,18 @@ public partial class Simulation : Node
           ImGui.SameLine();
           ImGui.Text(p.Name);
           if (changed)
+          {
             p.SetValueDirect(typedRef, v);
+          }
+        }
+        else if (p.Name == nameof(SpeciesParams.TrailPref))
+        {
+          var pref = parseCombinedColor((uint)p.GetValue(targetStruct)!) * 2 - Vector4.One;   // same as simulation.glsl:308
+          var v = new System.Numerics.Vector4(pref.X, pref.Y, pref.Z, pref.W);
+          if (ImGui.SliderFloat4(p.Name, ref v, -1f, 1f, "%.1f", ImGuiSliderFlags.AlwaysClamp))
+          {
+            p.SetValueDirect(typedRef, trailHelper(new Vector4(v.X, v.Y, v.Z, v.W)));
+          }
         }
       }
     }

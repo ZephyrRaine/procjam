@@ -13,6 +13,7 @@ struct SpecieParams {
     float turn_speed;
     float trail_weight;
     uint color_flag;
+    uint trail_pref;
 };
 
 struct Params {
@@ -304,7 +305,7 @@ void main()
     vec4 colorWeightLeft = sense(agent, sensorAngleRad, specie_params);
     vec4 colorWeightRight = sense(agent, -sensorAngleRad, specie_params);
 
-    vec4 trail_pref  = vec4(1, 1, 0, 0);
+    vec4 trail_pref  = parseCombinedColor(specie_params.trail_pref) * 2 - 1;
 
     float weightForward = dot(colorWeightForward,trail_pref);
     float weightLeft = dot(colorWeightLeft,trail_pref);
