@@ -18,7 +18,7 @@ public class ComputeManager
 
   public ComputeManager()
   {
-    Rd = RenderingServer.CreateLocalRenderingDevice();
+    Rd = RenderingServer.GetRenderingDevice();
   }
 
   public ComputePipeline AddPipeline(string shaderPath, uint xGroups, uint yGroups, uint zGroups)
@@ -41,8 +41,8 @@ public class ComputeManager
 
     if (Frame == FRAMES_PER_SYNC - 1)
     {
-      Rd.Submit();
-      Rd.Sync();
+      // Rd.Submit();
+      // Rd.Sync();
       JustSynced = true;
     }
   }

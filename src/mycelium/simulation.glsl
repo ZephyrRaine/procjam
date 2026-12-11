@@ -58,23 +58,18 @@ layout(set = 0, binding = 1, std430) buffer AgentOut { Agent[]  agents_out; };
 
 layout(set = 0, binding = 2, std430) buffer ParamsBuffer { Params params; };
 
-layout(set = 0, binding = 3, std430) readonly buffer environment {
+layout(set = 0, binding = 3, std430) buffer environment {
     uint data[];
 } environment_buffer;
 
-layout(set = 0, binding = 4, std430) readonly buffer trailMapRead {
-    uint data[];
-} trailMapRead_buffer;
+layout(set = 1, binding = 0, rgba32f) uniform image2D trailMapRead_buffer;
+layout(set = 2, binding = 0, rgba32f) uniform image2D trailMapWrite_buffer;
 
-layout(set = 0, binding = 5, std430) buffer trailMapWrite {
-    uint data[];
-} trailMapWrite_buffer;
-
-layout(set = 0, binding = 6, std430) buffer food {
+layout(set = 0, binding = 4, std430) buffer food {
     Food food_buffer[];
 };
 
-layout(set = 0, binding = 7, std430) buffer specie {
+layout(set = 0, binding = 5, std430) buffer specie {
     SpecieParams species_params[];
 };
 
@@ -169,10 +164,9 @@ vec4 sampleEnvMap(vec2 pos)
   return parseCombinedColor(environment_buffer.data[cell]);
 }
 
-vec4 sampleTrailMap(vec2 pos)
+vec4 sampleTrailMap(ivec2 pos)
 {
-  uint cell = getCellIdx(pos);
-  return parseCombinedColor(trailMapRead_buffer.data[cell]);
+  return imageLoad(trailMapRead_buffer, pos);
 }
 
 vec4 sense(Agent agent, float sensorAngleOffset, SpecieParams specie_params) {
@@ -199,7 +193,7 @@ vec4 sense(Agent agent, float sensorAngleOffset, SpecieParams specie_params) {
 
             uint cell = row + sampleX;
 
-            vec4 color = parseCombinedColor(trailMapRead_buffer.data[cell]);
+            vec4 color = sampleTrailMap(ivec2(sampleX, sampleY));
             sum += color;
         }
     }
@@ -374,9 +368,10 @@ void main()
     {
         uint cell = getCellIdx(newPos);
         vec4 color = flag_to_vec4(specie_params.color_flag);
-        vec4 current = sampleTrailMap(newPos);
+        vec4 current = sampleTrailMap(ivec2(newPos.x, newPos.y));
         vec4 new_color = min(current + color * params.delta * specie_params.trail_weight,1);
-        trailMapWrite_buffer.data[cell] = combineColorComponents(new_color);
+        // trailMapWrite_buffer.data[cell] = combineColorComponents(new_color);
+        imageStore(trailMapWrite_buffer, ivec2(newPos.x, newPos.y), new_color);
     }
 
     agent.x = newPos.x;

@@ -233,7 +233,7 @@ public partial class Simulation : Node
 
     if (ImGui.Button("Clear"))
     {
-      FreeSimulation();
+      // FreeSimulation();
     }
     if (ImGui.Button("Reset"))
     {

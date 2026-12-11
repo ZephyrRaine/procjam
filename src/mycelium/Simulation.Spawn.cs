@@ -1,7 +1,7 @@
 namespace PROCJAM;
 
 using System.Runtime.InteropServices;
-
+using ComputeShader.Compute;
 using Godot;
 
 public partial class Simulation : Node
@@ -30,7 +30,7 @@ public partial class Simulation : Node
 
     var buffer_id = _simulationParams.IsFrameEven ? Buffers.RemainingAgent : Buffers.Agent;
 
-    _computeManager.UpdateBuffer((int)buffer_id, to_spawn_agents, (uint)offset);
+    UpdateDataBuffer((int)buffer_id, ComputeManager.ConvertArrayToBytes(to_spawn_agents), (uint)offset);
 
   }
 }

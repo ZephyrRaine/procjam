@@ -30,19 +30,14 @@ layout(set = 0, binding = 0, std430) readonly buffer ParamsBuffer
 }
 params_buffer;
 
-layout(set = 0, binding = 1, std430) buffer trailMap_in
-{
-    uint data[];
-}
-trailMap_in_buffer;
 
-layout(set = 0, binding = 2, std430) buffer trailMap_out
-{
-    uint data[];
-}
-trailMap_out_buffer;
+// layout(set = 1, binding = 0, rgba32f) uniform image2D trailMapRead_buffer;
+// layout(set = 2, binding = 0, rgba32f) uniform image2D trailMapWrite_buffer;
 
-layout(set = 0, binding = 3, std430) buffer FoodBuffer
+layout(set = 1, binding = 0, rgba32f) uniform image2D trailMap_in_buffer;
+layout(set = 2, binding = 0, rgba32f) uniform image2D trailMap_out_buffer;
+
+layout(set = 0, binding = 1, std430) buffer FoodBuffer
 {
   Food data[];
 }
@@ -82,6 +77,7 @@ void main() {
 
     int x = int(id % width);
     int y = int(id / width);
+    ivec2 pos = ivec2(x,y);
 
     vec4 sum = vec4(0.0);
     // 3x3 blur
@@ -91,7 +87,7 @@ void main() {
             int sampleY = int(mod(y + offsetY, height));
 
             uint cell = sampleY * width + sampleX;
-            sum += parseCombinedColor(trailMap_in_buffer.data[cell]);
+            sum += imageLoad(trailMap_in_buffer, ivec2(sampleX, sampleY));//parseCombinedColor(trailMap_in_buffer.data[cell]);
         }
     }
 
@@ -99,7 +95,7 @@ void main() {
 
     float diffuseWeight = clamp(diffuseSpeed * delta, 0.0, 1.0);
 
-    vec4 original = parseCombinedColor(trailMap_in_buffer.data[id]);
+    vec4 original = imageLoad(trailMap_in_buffer, pos);//parseCombinedColor(trailMap_in_buffer.data[id]);
     blurredCol = mix(original, blurredCol, diffuseWeight) - evaporateSpeed * delta;
 
 
@@ -116,5 +112,6 @@ void main() {
       }
     }
 
-    trailMap_out_buffer.data[id] = combineColorComponents(newVal);
+    // trailMap_out_buffer.data[id] = combineColorComponents(newVal);
+    imageStore(trailMap_out_buffer, pos, newVal);
 }
