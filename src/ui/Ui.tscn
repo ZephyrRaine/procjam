@@ -1,0 +1,74 @@
+[gd_scene format=3 uid="uid://h37k6bpjxsjv"]
+
+[ext_resource type="Script" uid="uid://bly12188k461w" path="res://src/ui/ui.cs" id="1_o8hu8"]
+[ext_resource type="Texture2D" uid="uid://dyacpbm8qwoyr" path="res://assets/sprites/bg.png" id="2_x84pg"]
+[ext_resource type="Texture2D" uid="uid://bok730u0fuwdr" path="res://assets/sprites/lense.png" id="3_85ym3"]
+[ext_resource type="Texture2D" uid="uid://8ff7g1fl0n08" path="res://assets/sprites/screen.png" id="4_lynp2"]
+[ext_resource type="LabelSettings" uid="uid://quljkf70u1ji" path="res://src/ui/labelSettings.tres" id="5_fymwn"]
+
+[node name="ui" type="Control" unique_id=1082687215 node_paths=PackedStringArray("_lensDisplay", "_zoomLabel")]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_o8hu8")
+_lensDisplay = NodePath("bg/lens")
+_zoomLabel = NodePath("bg/Zoom/MarginContainer/zoomLabel")
+
+[node name="bg" type="TextureRect" parent="." unique_id=64128652]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+texture = ExtResource("2_x84pg")
+
+[node name="lens" type="TextureRect" parent="bg" unique_id=1542616514]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+offset_transform_enabled = true
+texture = ExtResource("3_85ym3")
+
+[node name="Zoom" type="NinePatchRect" parent="bg" unique_id=56486752]
+layout_mode = 1
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -74.0
+offset_top = -56.0
+offset_right = 90.0
+grow_horizontal = 2
+grow_vertical = 0
+texture = ExtResource("4_lynp2")
+patch_margin_left = 9
+patch_margin_top = 9
+patch_margin_right = 9
+patch_margin_bottom = 9
+
+[node name="MarginContainer" type="MarginContainer" parent="bg/Zoom" unique_id=1856819256]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/margin_left = 8
+theme_override_constants/margin_top = 8
+theme_override_constants/margin_right = 8
+theme_override_constants/margin_bottom = 8
+
+[node name="zoomLabel" type="Label" parent="bg/Zoom/MarginContainer" unique_id=1565837988]
+layout_mode = 2
+text = "zoom val."
+label_settings = ExtResource("5_fymwn")
+horizontal_alignment = 1
+vertical_alignment = 1

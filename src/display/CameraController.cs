@@ -3,6 +3,7 @@ using Godot;
 public partial class CameraController : Camera3D
 {
   private float _zoomLevel;
+  public float ZoomLevel => _zoomLevel;
   private float _zoomFactor = 5f;
   private bool _isDragging;
   private float _panSpeed = 0.05f;
