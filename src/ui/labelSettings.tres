@@ -1,0 +1,8 @@
+[gd_resource type="LabelSettings" format=3 uid="uid://quljkf70u1ji"]
+
+[ext_resource type="FontFile" uid="uid://djoail0frmjbo" path="res://assets/fonts/PIXEARG_.TTF" id="1_t6we8"]
+
+[resource]
+font = ExtResource("1_t6we8")
+font_size = 24
+font_color = Color(0.98039216, 0.9647059, 0.89411765, 1)
