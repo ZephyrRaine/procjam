@@ -44,6 +44,25 @@ public partial class Simulation : Node
     "growth_rate"
   ];
 
+  private string[] _fmodParamsTraits =
+  [
+    "noise1",
+    "basse2",
+    "noise2",
+    "noise4",
+    "pad4",
+    "pluck1",
+    "pluck2",
+    "pluck3",
+    "pluck4",
+  ];
+
+  private string[] _fmodTraitsSubParams =
+  [
+    "_intensity",
+    "_pan"
+  ];
+
   uint flagHelper(bool r, bool g, bool b, bool a)
   {
     uint flag = 0;
@@ -256,6 +275,19 @@ public partial class Simulation : Node
         if (ImGui.SliderFloat(p, ref v, 0f, 1f))
         {
           FmodGameManager.Instance.SetParameter("event:/music", p, v);
+        }
+      }
+
+      foreach (var p in _fmodParamsTraits)
+      {
+        foreach (var s in _fmodTraitsSubParams)
+        {
+          var name = $"{p}{s}";
+          var v = FmodGameManager.Instance.GetParameter("event:/music", name);
+          if (ImGui.SliderFloat(name, ref v, 0f, 1f))
+          {
+            FmodGameManager.Instance.SetParameter("event:/music", name, v);
+          }
         }
       }
 
