@@ -4,6 +4,8 @@
 [ext_resource type="Shader" uid="uid://r56wcgq118bw" path="res://src/environment/fractal.gdshader" id="2_vh3d1"]
 [ext_resource type="Script" uid="uid://b2svpj680k2e3" path="res://src/display/camera_2d.gd" id="3_8sytk"]
 [ext_resource type="Script" uid="uid://d28a4kvdqfe0" path="res://src/display/CameraController.cs" id="3_ekw50"]
+[ext_resource type="Shader" uid="uid://brmrad6btfar4" path="res://src/display/post_process.gdshader" id="5_tl1w5"]
+[ext_resource type="PackedScene" uid="uid://h37k6bpjxsjv" path="res://src/ui/Ui.tscn" id="5_x3gab"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_8sytk"]
 shader = ExtResource("2_vh3d1")
@@ -18,46 +20,43 @@ shader_parameter/color_low = Color(0, 0, 0, 1)
 shader_parameter/color_mid = Color(0.40185916, 0.40185916, 0.40185913, 1)
 shader_parameter/color_high = Color(1, 1, 1, 1)
 
-[sub_resource type="ViewportTexture" id="ViewportTexture_ekw50"]
-viewport_path = NodePath("SubViewport")
-
-[sub_resource type="Environment" id="Environment_ekw50"]
-glow_enabled = true
-glow_intensity = 0.93
-glow_bloom = 0.19
-
 [sub_resource type="BoxMesh" id="BoxMesh_ekw50"]
 size = Vector3(100, 0.25, 100)
 subdivide_width = 128
 subdivide_height = 32
 subdivide_depth = 128
 
-[node name="MyceliumTest" type="Node2D" unique_id=1985763870 node_paths=PackedStringArray("Viewport", "Camera", "MeshInstance", "SubViewPort2d", "View2D", "View3D")]
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_vf5ss"]
+shader = ExtResource("5_tl1w5")
+shader_parameter/blur_center = Vector2(0.5, 0.5)
+shader_parameter/blur_power = 0.5
+shader_parameter/samples = 12
+shader_parameter/min_radius = 0.40400001919
+shader_parameter/min_radius_warp = 0.5150000244625
+shader_parameter/mask_feather = 0.1330000063175
+shader_parameter/blur_multiplier = 25.23400119535512
+
+[node name="MyceliumTest" type="Node2D" unique_id=1985763870 node_paths=PackedStringArray("Viewport", "Camera", "MeshInstance", "SubViewPort2d", "View2D", "View3D", "FinalDisplay")]
 script = ExtResource("1_ev6fp")
-Viewport = NodePath("SubViewport")
+Viewport = NodePath("EnvironmentMap")
 Camera = NodePath("2dView/SubViewportContainer/2DSubViewPort/Camera2D")
 MeshInstance = NodePath("3dView/SubViewportContainer/SubViewport/MeshInstance3D")
 SubViewPort2d = NodePath("2dView/SubViewportContainer/2DSubViewPort")
 View2D = NodePath("2dView")
 View3D = NodePath("3dView")
+FinalDisplay = NodePath("FinalDisplay")
 
-[node name="SubViewport" type="SubViewport" parent="." unique_id=670876452]
+[node name="EnvironmentMap" type="SubViewport" parent="." unique_id=670876452]
 disable_3d = true
 size = Vector2i(4096, 4096)
 
-[node name="ColorRect" type="ColorRect" parent="SubViewport" unique_id=1562400834]
+[node name="ColorRect" type="ColorRect" parent="EnvironmentMap" unique_id=1562400834]
 material = SubResource("ShaderMaterial_8sytk")
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-
-[node name="TextureRect" type="TextureRect" parent="." unique_id=1692721534]
-visible = false
-offset_right = 40.0
-offset_bottom = 40.0
-texture = SubResource("ViewportTexture_ekw50")
 
 [node name="3dView" type="Control" parent="." unique_id=30487526]
 layout_mode = 3
@@ -71,6 +70,8 @@ layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
+offset_left = 420.0
+offset_right = -420.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
@@ -80,7 +81,7 @@ handle_input_locally = false
 msaa_3d = 1
 screen_space_aa = 1
 use_taa = true
-size = Vector2i(1920, 1080)
+size = Vector2i(1080, 1080)
 render_target_update_mode = 4
 
 [node name="CameraNode" type="Node3D" parent="3dView/SubViewportContainer/SubViewport" unique_id=1848831893]
@@ -88,7 +89,6 @@ render_target_update_mode = 4
 [node name="Camera3D" type="Camera3D" parent="3dView/SubViewportContainer/SubViewport/CameraNode" unique_id=1775155309]
 transform = Transform3D(1, 0, 0, 0, 0.8660254, 0.5, 0, -0.5, 0.8660254, -0.0118255615, 43.10784, 70.47602)
 cull_mask = 1048574
-environment = SubResource("Environment_ekw50")
 projection = 1
 current = true
 size = 62.325
@@ -117,3 +117,23 @@ render_target_update_mode = 4
 
 [node name="Camera2D" type="Camera2D" parent="2dView/SubViewportContainer/2DSubViewPort" unique_id=1341274911]
 script = ExtResource("3_8sytk")
+
+[node name="FinalDisplay" type="CanvasLayer" parent="." unique_id=144433682]
+visible = false
+
+[node name="ColorRect" type="ColorRect" parent="FinalDisplay" unique_id=274617684]
+material = SubResource("ShaderMaterial_vf5ss")
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -540.0
+offset_top = -540.0
+offset_right = 540.0
+offset_bottom = 540.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="ui" parent="FinalDisplay" unique_id=1082687215 node_paths=PackedStringArray("_cameraController") instance=ExtResource("5_x3gab")]
+_cameraController = NodePath("../../3dView/SubViewportContainer/SubViewport/CameraNode/Camera3D")

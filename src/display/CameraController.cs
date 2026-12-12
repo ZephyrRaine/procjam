@@ -48,7 +48,7 @@ public partial class CameraController : Camera3D
 
   private void SetZoomLevel(float newZoomLevel)
   {
-    _zoomLevel = newZoomLevel;
+    _zoomLevel = Mathf.Clamp(newZoomLevel, 0.1f, 50f);
     Size = _zoomLevel;
   }
 }

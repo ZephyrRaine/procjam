@@ -17,7 +17,7 @@ using Chickensoft.GodotNodeInterfaces;
 
 public partial class Main : Node2D
 {
-  public Vector2I DesignResolution => Display.UHD4k;
+  public Vector2I DesignResolution => Display.FullHD;
 #if RUN_TESTS
   public TestEnvironment Environment = default!;
 #endif

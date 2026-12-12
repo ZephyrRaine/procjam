@@ -157,6 +157,7 @@ public partial class Simulation : Node
   [Export] public SubViewport SubViewPort2d;
   [Export] public Control View2D;
   [Export] public Control View3D;
+  [Export] public CanvasLayer FinalDisplay;
   private SimulationParams _simulationParams;
   private DiffusionParams _diffusionParams;
 

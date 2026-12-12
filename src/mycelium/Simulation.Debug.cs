@@ -200,6 +200,7 @@ public partial class Simulation : Node
     ((Control)View2D.GetChild(0)).MouseFilter = b ? Control.MouseFilterEnum.Ignore : Control.MouseFilterEnum.Stop;
     View3D.Visible = b;
     View2D.MouseFilter = b ? Control.MouseFilterEnum.Stop : Control.MouseFilterEnum.Ignore;
+    FinalDisplay.Visible = b;
   }
 
   public void PrintDebug()
