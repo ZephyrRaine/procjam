@@ -1,15 +1,26 @@
 using Godot;
 
-public partial class CameraController : Camera3D
+public partial class CameraController : Control
 {
+  [Export] public Camera3D Camera;
   private float _zoomLevel;
   public float ZoomLevel => _zoomLevel;
   private float _zoomFactor = 5f;
   private bool _isDragging;
   private float _panSpeed = 0.05f;
-  public override void _Ready() => _zoomLevel = Size;
-  public override void _Input(InputEvent @event)
+  public override void _Ready() => _zoomLevel = Camera.Size;
+  public override void _UnhandledInput(InputEvent @event)
   {
+    if (@event.IsActionPressed("camera_drag"))
+    {
+      _isDragging = true;
+    }
+
+    if (@event.IsActionReleased("camera_drag"))
+    {
+      _isDragging = false;
+    }
+
     if (_isDragging && @event is InputEventMouseMotion eventMouseMotion)
     {
       // 	_dragging = event.pressed
@@ -17,11 +28,11 @@ public partial class CameraController : Camera3D
       // 	var right := global_transform.basis.x
       // 	var up := global_transform.basis.y
       // 	position += (-right * event.relative.x + up * event.relative.y) * pan_speed
-      var right = GlobalTransform.Basis.X;
-      var up = GlobalTransform.Basis.Y;
+      var right = Camera.GlobalTransform.Basis.X;
+      var up = Camera.GlobalTransform.Basis.Y;
+      GD.Print("yooo");
 
-      Position += ((-right * eventMouseMotion.Relative.X) + (up * eventMouseMotion.Relative.Y)) * _panSpeed;
-
+      Camera.Position += ((-right * eventMouseMotion.Relative.X) + (up * eventMouseMotion.Relative.Y)) * _panSpeed / (50f / _zoomLevel);
     }
 
   }
@@ -30,11 +41,11 @@ public partial class CameraController : Camera3D
   {
     if (Input.IsActionJustPressed("zoom_in"))
     {
-      SetZoomLevel(_zoomLevel - _zoomFactor);
+      SetZoomLevel(_zoomLevel - _zoomLevel / _zoomFactor);
     }
     else if (Input.IsActionJustPressed("zoom_out"))
     {
-      SetZoomLevel(_zoomLevel + _zoomFactor);
+      SetZoomLevel(_zoomLevel + _zoomLevel / _zoomFactor);
     }
     else if (Input.IsActionPressed("camera_drag"))
     {
@@ -48,7 +59,7 @@ public partial class CameraController : Camera3D
 
   private void SetZoomLevel(float newZoomLevel)
   {
-    _zoomLevel = Mathf.Clamp(newZoomLevel, 0.1f, 50f);
-    Size = _zoomLevel;
+    _zoomLevel = Mathf.Clamp(newZoomLevel, 5.0f, 50f);
+    Camera.Size = _zoomLevel;
   }
 }
