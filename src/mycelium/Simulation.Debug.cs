@@ -36,6 +36,7 @@ public partial class Simulation : Node
   private FieldInfo[] _debugSimulationParamsFields;
   private FieldInfo[] _debugDiffusionParamsFields;
   private FieldInfo[] _debugSpecieParamsFields;
+  private FieldInfo[] _debugTrailStatsFields;
   private bool _debugPostProcess = false;
 
   private string[] _fmodParams =
@@ -211,6 +212,7 @@ public partial class Simulation : Node
       _debugSimulationParamsFields = typeof(SimulationParams).GetFields();
       _debugDiffusionParamsFields = typeof(DiffusionParams).GetFields();
       _debugSpecieParamsFields = typeof(SpeciesParams).GetFields();
+      _debugTrailStatsFields = typeof(TrailStats).GetFields();
       _initDebug = true;
     }
     if (ImGui.CollapsingHeader("Species Params"))
@@ -233,6 +235,10 @@ public partial class Simulation : Node
     if (ImGui.CollapsingHeader("Diffusion Params"))
     {
       PrintReflectiveDebugTools(_debugDiffusionParamsFields, _diffusionParams, __makeref(_diffusionParams));
+    }
+    if (ImGui.CollapsingHeader("Trail Stats"))
+    {
+      PrintReflectiveDebugTools(_debugTrailStatsFields, _trailStats, __makeref(_trailStats));
     }
     if (ImGui.CollapsingHeader("Display Params"))
     {

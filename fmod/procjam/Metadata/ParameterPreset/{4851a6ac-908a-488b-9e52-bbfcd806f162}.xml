@@ -13,7 +13,7 @@
 	</object>
 	<object class="GameParameter" id="{b5d2f8c5-887c-4222-a31b-06e2ae993a83}">
 		<property name="initialValue">
-			<value>0</value>
+			<value>0.5</value>
 		</property>
 	</object>
 </objects>

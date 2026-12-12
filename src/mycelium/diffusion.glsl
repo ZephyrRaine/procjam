@@ -1,5 +1,6 @@
 #[compute]
 #version 460
+#extension GL_EXT_shader_atomic_float:enable
 
 struct Params {
     int width;
@@ -9,6 +10,10 @@ struct Params {
     float diffuseSpeed;
     int numFoods;
     float foodRadius;
+    int CamX;
+    int CamY;
+    int CamWidth;
+    int CamHeight;
 };
 
 struct Food {
@@ -19,6 +24,15 @@ struct Food {
   int max_agent;
   int num_agent;
   bool is_infinite;
+};
+
+struct TrailStats {
+  float r_left;
+  float g_left;
+  float b_left;
+  float r_right;
+  float g_right;
+  float b_right;
 };
 
 // Invocations in the (x, y, z) dimension
@@ -42,6 +56,16 @@ layout(set = 0, binding = 1, std430) buffer FoodBuffer
   Food data[];
 }
 food_buffer;
+
+layout(set = 0, binding = 2, std430) buffer StatsBuffer
+{
+  TrailStats stats;
+}
+stats_buffer;
+
+float invLerp(float from, float to, float value){
+  return (value - from) / (to - from);
+}
 
 vec4 parseCombinedColor(uint combinedColor) {
     uint bitMask = 255u;
@@ -112,6 +136,38 @@ void main() {
       }
     }
 
+    vec2 minCorner = vec2(params_buffer.params.CamX - params_buffer.params.CamWidth * 0.5, params_buffer.params.CamY - params_buffer.params.CamHeight * 0.5);
+    vec2 maxCorner = minCorner + vec2(params_buffer.params.CamWidth * 0.5, params_buffer.params.CamHeight);
+
+    vec2 p = vec2(x,y);
+    
+    vec2 bl = step(minCorner, p);          // 1.0 where p >= minCorner
+    vec2 tr = step(p, maxCorner);          // 1.0 where p <= maxCorner
+    float inside = bl.x * bl.y * tr.x * tr.y; // 1.0 only if inside all 4 sides
+    
+    if(inside == 1.0)
+    {
+      atomicAdd( stats_buffer.stats.r_left , newVal.r / (params_buffer.params.CamWidth * 0.5 * params_buffer.params.CamHeight));
+      atomicAdd( stats_buffer.stats.g_left , newVal.g / (params_buffer.params.CamWidth * 0.5 * params_buffer.params.CamHeight));
+      atomicAdd( stats_buffer.stats.b_left , newVal.b / (params_buffer.params.CamWidth * 0.5 * params_buffer.params.CamHeight));
+      // newVal = mix(newVal, vec4(1.0), 0.2);
+    }
+
+    minCorner.x += params_buffer.params.CamWidth * 0.5;
+    maxCorner.x += params_buffer.params.CamWidth * 0.5;
+
+    bl = step(minCorner, p);
+    tr = step(p, maxCorner);
+    inside = bl.x * bl.y * tr.x * tr.y; // 1.0 only if inside all 4 sides
+    
+    if(inside == 1.0)
+    {
+      atomicAdd( stats_buffer.stats.r_right , newVal.r / (params_buffer.params.CamWidth * 0.5 * params_buffer.params.CamHeight));
+      atomicAdd( stats_buffer.stats.g_right, newVal.g / (params_buffer.params.CamWidth * 0.5 * params_buffer.params.CamHeight));
+      atomicAdd( stats_buffer.stats.b_right, newVal.b / (params_buffer.params.CamWidth * 0.5 * params_buffer.params.CamHeight));
+      // newVal = mix(newVal, vec4(1.0), 0.2);
+    }
+    
     // trailMap_out_buffer.data[id] = combineColorComponents(newVal);
     imageStore(trailMap_out_buffer, pos, newVal);
 }

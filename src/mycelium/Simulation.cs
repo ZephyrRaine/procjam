@@ -22,6 +22,7 @@ public partial class Simulation : Node
     Food,
     RemainingAgent,
     SpecieParams,
+    TrailStats,
   }
   public struct SpeciesParams
   {
@@ -46,6 +47,15 @@ public partial class Simulation : Node
     [Range<int>(0, 32, 1)]
     public uint TrailPref;
   };
+  public struct TrailStats
+  {
+    public float RLeft;
+    public float GLeft;
+    public float BLeft;
+    public float RRight;
+    public float GRight;
+    public float BRight;
+  }
 
 
 
@@ -84,6 +94,10 @@ public partial class Simulation : Node
     public float DiffuseSpeed;
     public int NumFoods;
     public float FoodRadius;
+    public int CamX;
+    public int CamY;
+    public int CamWidth;
+    public int CamHeight;
   };
 
 
@@ -122,7 +136,10 @@ public partial class Simulation : Node
       EvaporateSpeed = 0.4f,
       DiffuseSpeed = 6,
       NumFoods = FoodSettings.InitialCount,
-      FoodRadius = FoodSettings.Radius,
+      CamX = (int)(width / 2.0),
+      CamY = (int)(height / 2.0),
+      CamWidth = 100,
+      CamHeight = 100,
     };
   }
   private SpeciesParams[] GetDefaultSpecies()
@@ -160,6 +177,7 @@ public partial class Simulation : Node
   [Export] public CanvasLayer FinalDisplay;
   private SimulationParams _simulationParams;
   private DiffusionParams _diffusionParams;
+  private TrailStats _trailStats;
 
   private ImageTexture _trailsDisplayTexture;
   // private byte[] _trailsReadData;
@@ -175,11 +193,36 @@ public partial class Simulation : Node
 
   private Texture2Drd _texture;
 
+  public float ComputePan(float leftIntensity, float rightIntensity)
+  {
+    var leftPixels = leftIntensity * _diffusionParams.CamWidth * 0.5f * _diffusionParams.CamHeight;
+    var rightPixels = rightIntensity * _diffusionParams.CamWidth * 0.5f * _diffusionParams.CamHeight;
+    var totalPixels = leftPixels + rightPixels;
+
+    if (totalPixels == 0)
+    {
+      return 0.5f;
+    }
+
+    var i = rightPixels / totalPixels;
+
+    return i;
+  }
+
   public override void _Ready()
   {
     _simulationParams = GetDefaultParams();
     _species = GetDefaultSpecies();
     _diffusionParams = GetDefaultDiffusionParams(_simulationParams.Width, _simulationParams.Height);
+    _trailStats = new TrailStats
+    {
+      RLeft = 0f,
+      GLeft = 0f,
+      BLeft = 0f,
+      RRight = 0f,
+      GRight = 0f,
+      BRight = 0f
+    };
     InitCompute();
     InitDisplay();
     FmodGameManager.Instance.PlayEvent("event:/music");
@@ -256,6 +299,13 @@ public partial class Simulation : Node
 
     var gpuFoods = GetDataFromBufferAsArray<FoodManager.FoodData>((int)Buffers.Food);
     var foodBuffer = _foodManager.UpdateFromGpuBuffer(gpuFoods);
+    _trailStats = GetDataFromBuffer<TrailStats>((int)Buffers.TrailStats);
+
+    FmodGameManager.Instance.SetParameter("event:/music", "noise4_intensity", 0.5f * (_trailStats.RLeft + _trailStats.RRight));
+    FmodGameManager.Instance.SetParameter("event:/music", "pluck2_intensity", 0.5f * (_trailStats.BLeft + _trailStats.BRight));
+
+    FmodGameManager.Instance.SetParameter("event:/music", "noise4_pan", ComputePan(_trailStats.RLeft, _trailStats.RRight));
+    FmodGameManager.Instance.SetParameter("event:/music", "pluck2_pan", ComputePan(_trailStats.BLeft, _trailStats.BRight));
 
     _simulationParams = _simulationParams with
     {
@@ -270,6 +320,10 @@ public partial class Simulation : Node
     {
       Delta = (float)delta,
       NumFoods = _foodManager.Count,
+      CamX = (int)(_diffusionParams.Width / 2.0 + Camera.Position.X),
+      CamY = (int)(_diffusionParams.Height / 2.0 + Camera.Position.Y),
+      CamWidth = (int)(0.5f * 1080f * 1f / Camera.Zoom.X),
+      CamHeight = (int)(0.5f * 1080f * 1f / Camera.Zoom.X)
     };
 
     _index = (_index + 1) % 2;
@@ -471,6 +525,8 @@ public partial class Simulation : Node
     _diffusionShader = _rd.ShaderCreateFromSpirV(GD.Load<RDShaderFile>("res://src/mycelium/diffusion.glsl").GetSpirV());
     _diffusionPipeline = _rd.ComputePipelineCreate(_diffusionShader);
     var diffusionParamsBuffer = StoreBuffer((int)Buffers.DiffusionParams, ComputeManager.ConvertToBytes(_diffusionParams));
+    var trailStatsBuffer = StoreBuffer((int)Buffers.TrailStats, ComputeManager.ConvertToBytes(_trailStats));
+
     var foodUniform = new RDUniform
     {
       UniformType = RenderingDevice.UniformType.StorageBuffer,
@@ -483,8 +539,14 @@ public partial class Simulation : Node
       Binding = 0,
       _Ids = [diffusionParamsBuffer]
     };
+    var trailStatsUniform = new RDUniform
+    {
+      UniformType = RenderingDevice.UniformType.StorageBuffer,
+      Binding = 2,
+      _Ids = [trailStatsBuffer]
+    };
 
-    _diffusionUniformSet = _rd.UniformSetCreate([diffusionParamsUniform, foodUniform], _diffusionShader, 0);
+    _diffusionUniformSet = _rd.UniformSetCreate([diffusionParamsUniform, foodUniform, trailStatsUniform], _diffusionShader, 0);
 
     _texture1 = _dataBuffers[(int)Buffers.TrailRead] = _rd.TextureCreate(tf, new RDTextureView(), []);
     _texture2 = _dataBuffers[(int)Buffers.TrailWrite] = _rd.TextureCreate(tf, new RDTextureView(), []);
@@ -505,6 +567,15 @@ public partial class Simulation : Node
     UpdateDataBuffer((int)Buffers.SpecieParams, ComputeManager.ConvertArrayToBytes(_species));
     UpdateDataBuffer((int)Buffers.Params, ComputeManager.ConvertToBytes(_simulationParams));
     UpdateDataBuffer((int)Buffers.DiffusionParams, ComputeManager.ConvertToBytes(_diffusionParams));
+    UpdateDataBuffer((int)Buffers.TrailStats, ComputeManager.ConvertToBytes(new TrailStats
+    {
+      RLeft = 0f,
+      GLeft = 0f,
+      BLeft = 0f,
+      RRight = 0f,
+      GRight = 0f,
+      BRight = 0f
+    }));
 
 
 
