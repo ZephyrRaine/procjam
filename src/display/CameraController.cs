@@ -4,6 +4,8 @@ public partial class CameraController : Control
 {
   [Export] public Camera3D Camera;
   private float _zoomLevel;
+  public float MinSize = 5f;
+  public float MaxSize = 50f;
   public float ZoomLevel => _zoomLevel;
   private float _zoomFactor = 5f;
   private bool _isDragging;
@@ -59,7 +61,7 @@ public partial class CameraController : Control
 
   private void SetZoomLevel(float newZoomLevel)
   {
-    _zoomLevel = Mathf.Clamp(newZoomLevel, 5.0f, 50f);
+    _zoomLevel = Mathf.Clamp(newZoomLevel, MinSize, MaxSize);
     Camera.Size = _zoomLevel;
   }
 }
