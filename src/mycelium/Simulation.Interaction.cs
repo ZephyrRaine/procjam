@@ -30,12 +30,12 @@ public partial class Simulation : Node
       }
       else if (eventMouseButton.ButtonIndex == MouseButton.Left)
       {
-        _foodManager.TryAddAt(mousePos, out var food);
+        _foodManager.TryAddAt(mousePos);
       }
       else if (eventMouseButton.ButtonIndex == MouseButton.Middle)
       {
-        var spawn = new SpawnNest() { Position = mousePos, NumAgents = 50_000, SpeciesIndex = 2 };
-        SpawnNest(spawn);
+        var spawn = new SpawnNest() { Position = mousePos, NumAgents = FoodSettings.StartAgents, SpeciesIndex = 2, Infinite = true };
+        _foodManager.TryAddAt(spawn.Position, spawn.NumAgents, spawn.Infinite, spawn.SpeciesIndex);
       }
     }
   }

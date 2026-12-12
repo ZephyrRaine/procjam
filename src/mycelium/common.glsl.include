@@ -1,0 +1,114 @@
+const float TAU = 6.28318530718;
+const float PI = 3.14159265359;
+const int MAX_SPECIES = 3;
+// HUNT TEST
+const bool BOTH_HUNT = true; // false: red hunts blue / true: both hunt each other
+const float TARGET_MEMORY = 10.0;  // seconds after which a nest's last bite is forgotten
+
+
+struct SpecieParams {
+    float supp_life;
+    float move_speed;
+    float erratic_move_intensity;
+    int sensorSize;
+    float sensorOffsetDst;
+    float sensor_angle_degree;
+    float turn_speed;
+    float trail_weight;
+    uint color_flag;
+    uint trail_pref;
+};
+
+struct AgentParams {
+    int max_agent;
+    int num_agent;
+    int out_agent;
+    int width;
+    int height;
+    float max_life;
+    float delta;
+    float time;
+    float food_radius;
+    int num_food;
+    bool is_frame_even;
+};
+
+struct Agent {
+  float x;
+  float y;
+  float angle;
+  float life;
+  uint specie;
+  int food_id;
+  float target_x;   // HUNT TEST: bite position this agent heads to. x < 0 = no target
+  float target_y;
+};
+
+// one per species living in a food
+struct Nest {
+  int num_agent;
+  int swarm_cell;    // HUNT TEST: cell index (y * width + x) of the last bite by an agent of this nest
+  float swarm_time;  // HUNT TEST: params.time of that bite
+  uint specie;
+  float growth_carry;
+  int to_spawn;      // agents requested by C# (start, click); foodspawn.glsl creates them once and sets it back to 0
+};
+
+// must match FoodManager.FoodData in C#
+struct Food {
+  float x;
+  float y;
+  int stock;
+  int id;
+  int max_life;
+  int max_agents;
+  bool is_infinite;
+  Nest [MAX_SPECIES] nest;
+};
+
+
+////////////////////
+/// RANDOM
+////////////////////
+
+// new random generation
+// blog: https://www.reedbeta.com/blog/hash-functions-for-gpu-rendering/
+// code: https://gist.github.com/JuanDiegoMontoya/f4226d0fa3c627bb78e82fda67057d6e
+// Used as initial seed to the PRNG.
+uint rng_state;
+uint pcg_hash(uint seed)
+{
+  uint state = seed * 747796405u + 2891336453u;
+  uint word = ((state >> ((state >> 28u) + 4u)) ^ state) * 277803737u;
+  return (word >> 22u) ^ word;
+}
+
+// Used to advance the PCG state.
+uint rand_pcg()
+{
+  uint state = rng_state;
+  rng_state = rng_state * 747796405u + 2891336453u;
+  uint word = ((state >> ((state >> 28u) + 4u)) ^ state) * 277803737u;
+  return (word >> 22u) ^ word;
+}
+
+// Advances the prng state and returns the corresponding random float.
+float rand()
+{
+  uint x = rand_pcg();
+  rng_state = x;
+  return float(x)*uintBitsToFloat(0x2f800000u);
+}
+
+float rand_range(float min, float max)
+{
+  return min + (max-min) * rand();
+}
+
+vec2 rand_circle(float max_radius)
+{
+    float r =  max_radius * sqrt(rand());
+    float angle = rand() * TAU;
+    return vec2( r * cos(angle),  r * sin(angle));
+}
+

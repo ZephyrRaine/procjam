@@ -1,7 +1,9 @@
 #[compute]
 #version 460
 
-struct Params {
+#include "common.glsl.include"
+
+struct DiffusionParams {
     int width;
     int height;
     float delta;
@@ -11,22 +13,12 @@ struct Params {
     float foodRadius;
 };
 
-struct Food {
-  float x;
-  float y;
-  int stock;
-  int id;
-  int max_agent;
-  int num_agent;
-  bool is_infinite;
-};
-
 // Invocations in the (x, y, z) dimension
 layout(local_size_x = 256, local_size_y = 1, local_size_z = 1) in;
 
 layout(set = 0, binding = 0, std430) readonly buffer ParamsBuffer
 {
-    Params params;
+    DiffusionParams params;
 }
 params_buffer;
 

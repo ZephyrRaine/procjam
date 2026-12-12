@@ -26,7 +26,7 @@ public partial class Simulation : Node
   public struct SpeciesParams
   {
     [Range<float>(0, 120, 1)]
-    public float Life;
+    public float SuppLife;
     [Range<float>(0, 120, 1)]
     public float MoveSpeed;
     [Range<float>(0, 120, 1)]
@@ -61,6 +61,8 @@ public partial class Simulation : Node
     public int Width;
     [Range<int>(128, 2048, 128)]
     public int Height;
+    [Range<float>(0, 120, 1)]
+    public float MaxLife;
     [DisplayOnly()]
     public float Delta;
     [DisplayOnly()]
@@ -71,8 +73,8 @@ public partial class Simulation : Node
     public int NumFoods;
     [DisplayOnly()]
     public bool IsFrameEven;
-  };
 
+  };
   SpeciesParams[] _species;
 
   public struct DiffusionParams
@@ -95,6 +97,8 @@ public partial class Simulation : Node
     public float RemainingLife;
     public uint SpeciesIndex;
     public int FoodId;
+    public float TargetX; // HUNT TEST: set by the shader on respawn
+    public float TargetY;
   }
 
   private SimulationParams GetDefaultParams()
@@ -102,13 +106,14 @@ public partial class Simulation : Node
     return new SimulationParams()
     {
       MaxAgent = 5_000_000,
-      NumAgent = FoodSettings.MaxAgents,
+      NumAgent = 0, // the first agents come from the initial food's Nest.ToSpawn (foodspawn.glsl)
       OutAgent = 0,
       Width = 4096,
       Height = 4096,
       NumFoods = FoodSettings.InitialCount,
       FoodRadius = FoodSettings.Radius,
       Delta = 0,
+      MaxLife = 10,
     };
   }
 
@@ -133,7 +138,7 @@ public partial class Simulation : Node
     {
       species[i] = new SpeciesParams()
       {
-        Life = 15,
+        SuppLife = 0,
         MoveSpeed = 40,
         ErraticMoveIntensity = 1,
         SensorSize = 1,
@@ -144,8 +149,8 @@ public partial class Simulation : Node
         ColorFlag = flagHelper(i == 0, i == 1, i == 2, true),
       };
     }
-    species[0].TrailPref = trailHelper(new Vector4(1f, 1, -1, 0));
-    species[2].TrailPref = trailHelper(new Vector4(-1f, 1, 1, 0));
+    species[0].TrailPref = trailHelper(new Vector4(0.25f, 1, 0.25f, 0));
+    species[2].TrailPref = trailHelper(new Vector4(0.25f, 1, 0.25f, 0));
     return species;
   }
 
@@ -306,12 +311,15 @@ public partial class Simulation : Node
   Godot.Collections.Array<RDUniform> _dataUniforms = [];
   Rid _dataUniformSet;
   Rid _diffusionUniformSet;
+  Rid _foodspawnUniformSet;
   List<Rid> _toFree = [];
 
   Rid _simulationShader;
   Rid _simulationPipeline;
   Rid _diffusionShader;
+  Rid _foodSpawnShader;
   Rid _diffusionPipeline;
+  Rid _foodSpawnPipeline;
 
   Rid[] _simulationTexturesSet = new Rid[2];
   Rid[] _diffusionTexturesSet = new Rid[2];
@@ -467,6 +475,7 @@ public partial class Simulation : Node
 
     _dataUniformSet = _rd.UniformSetCreate(_dataUniforms, _simulationShader, 0);
 
+    // Create Diffusion Shader
     _diffusionShader = _rd.ShaderCreateFromSpirV(GD.Load<RDShaderFile>("res://src/mycelium/diffusion.glsl").GetSpirV());
     _diffusionPipeline = _rd.ComputePipelineCreate(_diffusionShader);
     var diffusionParamsBuffer = StoreBuffer((int)Buffers.DiffusionParams, ComputeManager.ConvertToBytes(_diffusionParams));
@@ -484,6 +493,18 @@ public partial class Simulation : Node
     };
 
     _diffusionUniformSet = _rd.UniformSetCreate([diffusionParamsUniform, foodUniform], _diffusionShader, 0);
+
+    // Create FoodSpawn Shader
+    _foodSpawnShader = _rd.ShaderCreateFromSpirV(GD.Load<RDShaderFile>("res://src/mycelium/foodspawn.glsl").GetSpirV());
+    _foodSpawnPipeline = _rd.ComputePipelineCreate(_foodSpawnShader);
+    _foodspawnUniformSet = _rd.UniformSetCreate([_dataUniforms[0],
+                                                  _dataUniforms[1],
+                                                  _dataUniforms[2],
+                                                  _dataUniforms[4],
+                                                  _dataUniforms[5],
+                                                  ], _foodSpawnShader, 0);
+
+
 
     _texture1 = _dataBuffers[(int)Buffers.TrailRead] = _rd.TextureCreate(tf, new RDTextureView(), []);
     _texture2 = _dataBuffers[(int)Buffers.TrailWrite] = _rd.TextureCreate(tf, new RDTextureView(), []);
@@ -520,6 +541,7 @@ public partial class Simulation : Node
 
     //_rd.BufferCopy(_dataBuffers[(int)Buffers.TrailRead], _dataBuffers[(int)Buffers.TrailWrite], 0, 0, trailSize);
 
+    // simulation.glsl
     var computeList = _rd.ComputeListBegin();
     _rd.ComputeListBindComputePipeline(computeList, _simulationPipeline);
     _rd.ComputeListBindUniformSet(computeList, _dataUniformSet, 0);
@@ -528,6 +550,12 @@ public partial class Simulation : Node
 
     _rd.ComputeListDispatch(computeList, (uint)(((_simulationParams.MaxAgent - 1) / 256) + 1), 1, 1);
 
+    // foodspawn.glsl.
+    _rd.ComputeListBindComputePipeline(computeList, _foodSpawnPipeline);
+    _rd.ComputeListBindUniformSet(computeList, _foodspawnUniformSet, 0);
+    _rd.ComputeListDispatch(computeList, 1, 1, 1);
+
+    // diffusion.glsl.
     _rd.ComputeListBindComputePipeline(computeList, _diffusionPipeline);
     _rd.ComputeListBindUniformSet(computeList, _diffusionUniformSet, 0);
     _rd.ComputeListBindUniformSet(computeList, _diffusionTexturesSet[1], 1); // x - 1
