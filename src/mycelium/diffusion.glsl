@@ -150,7 +150,6 @@ void main() {
       atomicAdd( stats_buffer.stats.r_left , newVal.r / (params_buffer.params.CamWidth * 0.5 * params_buffer.params.CamHeight));
       atomicAdd( stats_buffer.stats.g_left , newVal.g / (params_buffer.params.CamWidth * 0.5 * params_buffer.params.CamHeight));
       atomicAdd( stats_buffer.stats.b_left , newVal.b / (params_buffer.params.CamWidth * 0.5 * params_buffer.params.CamHeight));
-      // newVal = mix(newVal, vec4(1.0), 0.2);
     }
 
     minCorner.x += params_buffer.params.CamWidth * 0.5;
@@ -165,7 +164,6 @@ void main() {
       atomicAdd( stats_buffer.stats.r_right , newVal.r / (params_buffer.params.CamWidth * 0.5 * params_buffer.params.CamHeight));
       atomicAdd( stats_buffer.stats.g_right, newVal.g / (params_buffer.params.CamWidth * 0.5 * params_buffer.params.CamHeight));
       atomicAdd( stats_buffer.stats.b_right, newVal.b / (params_buffer.params.CamWidth * 0.5 * params_buffer.params.CamHeight));
-      // newVal = mix(newVal, vec4(1.0), 0.2);
     }
     
     // trailMap_out_buffer.data[id] = combineColorComponents(newVal);

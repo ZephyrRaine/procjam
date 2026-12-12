@@ -175,6 +175,7 @@ public partial class Simulation : Node
   [Export] public Control View2D;
   [Export] public Control View3D;
   [Export] public CanvasLayer FinalDisplay;
+  [Export] public CameraController CameraController;
   private SimulationParams _simulationParams;
   private DiffusionParams _diffusionParams;
   private TrailStats _trailStats;
@@ -316,14 +317,18 @@ public partial class Simulation : Node
       NumFoods = _foodManager.Count,
     };
 
+    var angleRad = Mathf.DegToRad(30f);
+    var projectedWidthX = CameraController.ZoomLevel;
+    var projectedDepthZ = CameraController.ZoomLevel / Mathf.Sin(angleRad);
+
     _diffusionParams = _diffusionParams with
     {
       Delta = (float)delta,
       NumFoods = _foodManager.Count,
-      CamX = (int)(_diffusionParams.Width / 2.0 + Camera.Position.X),
-      CamY = (int)(_diffusionParams.Height / 2.0 + Camera.Position.Y),
-      CamWidth = (int)(0.5f * 1080f * 1f / Camera.Zoom.X),
-      CamHeight = (int)(0.5f * 1080f * 1f / Camera.Zoom.X)
+      CamX = (int)(CameraController.CenterCamNoramlized.X * _diffusionParams.Width),
+      CamY = (int)(CameraController.CenterCamNoramlized.Z * _diffusionParams.Height),
+      CamWidth = (int)(projectedWidthX / 100f * _diffusionParams.Width),
+      CamHeight = (int)(projectedDepthZ / 100f * _diffusionParams.Height)
     };
 
     _index = (_index + 1) % 2;
@@ -346,6 +351,11 @@ public partial class Simulation : Node
     // var environmentImage = _viewportTexture.GetImage();
     // environmentImage.Convert(Image.Format.Rgba8);
     // _computeManager.UpdateBuffer((int)Buffers.Environment, environmentImage.GetData());
+  }
+
+  public override void _PhysicsProcess(double delta)
+  {
+
   }
 
   public void ResetSimulation()

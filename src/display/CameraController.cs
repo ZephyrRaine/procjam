@@ -3,10 +3,12 @@ using Godot;
 public partial class CameraController : Control
 {
   [Export] public Camera3D Camera;
+  [Export] public MeshInstance3D MeshPlane;
   private float _zoomLevel;
   public float MinSize = 5f;
   public float MaxSize = 50f;
   public float ZoomLevel => _zoomLevel;
+  public Vector3 CenterCamNoramlized;
   private float _zoomFactor = 5f;
   private bool _isDragging;
   private float _panSpeed = 0.05f;
@@ -31,7 +33,7 @@ public partial class CameraController : Control
       // 	var up := global_transform.basis.y
       // 	position += (-right * event.relative.x + up * event.relative.y) * pan_speed
       var right = Camera.GlobalTransform.Basis.X;
-      var up = Camera.GlobalTransform.Basis.Y;
+      var up = Vector3.Forward;
       GD.Print("yooo");
 
       Camera.Position += ((-right * eventMouseMotion.Relative.X) + (up * eventMouseMotion.Relative.Y)) * _panSpeed / (50f / _zoomLevel);
@@ -64,5 +66,20 @@ public partial class CameraController : Control
     _zoomLevel = Mathf.Clamp(newZoomLevel, MinSize, MaxSize);
     FmodGameManager.Instance.SetParameter("event:/music", "zoom_level", Mathf.InverseLerp(MaxSize, MinSize, _zoomLevel));
     Camera.Size = _zoomLevel;
+  }
+
+  public override void _PhysicsProcess(double delta)
+  {
+    var origin = Camera.GlobalPosition;
+    var direction = -Camera.GlobalTransform.Basis.Z.Normalized();
+
+    var p = new Plane(Vector3.Up, 0.25f * 0.5f);
+    var v = p.IntersectsRay(origin, direction);
+
+    if (v.HasValue)
+    {
+      CenterCamNoramlized = (MeshPlane.ToLocal(v.Value)
+        / MeshPlane.GetAabb().Size + new Vector3(0.5f, 0.5f, 0.5f)).Clamp(Vector3.Zero, Vector3.One);
+    }
   }
 }

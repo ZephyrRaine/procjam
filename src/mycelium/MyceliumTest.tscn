@@ -36,7 +36,7 @@ shader_parameter/min_radius_warp = 0.5150000244625
 shader_parameter/mask_feather = 0.1330000063175
 shader_parameter/blur_multiplier = 25.23400119535512
 
-[node name="MyceliumTest" type="Node2D" unique_id=1985763870 node_paths=PackedStringArray("Viewport", "Camera", "MeshInstance", "SubViewPort2d", "View2D", "View3D", "FinalDisplay")]
+[node name="MyceliumTest" type="Node2D" unique_id=1985763870 node_paths=PackedStringArray("Viewport", "Camera", "MeshInstance", "SubViewPort2d", "View2D", "View3D", "FinalDisplay", "CameraController")]
 script = ExtResource("1_ev6fp")
 Viewport = NodePath("EnvironmentMap")
 Camera = NodePath("2dView/SubViewportContainer/2DSubViewPort/Camera2D")
@@ -45,6 +45,7 @@ SubViewPort2d = NodePath("2dView/SubViewportContainer/2DSubViewPort")
 View2D = NodePath("2dView")
 View3D = NodePath("3dView")
 FinalDisplay = NodePath("FinalDisplay")
+CameraController = NodePath("3dView")
 
 [node name="EnvironmentMap" type="SubViewport" parent="." unique_id=670876452]
 disable_3d = true
@@ -58,13 +59,14 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 
-[node name="3dView" type="Control" parent="." unique_id=30487526 node_paths=PackedStringArray("Camera")]
+[node name="3dView" type="Control" parent="." unique_id=30487526 node_paths=PackedStringArray("Camera", "MeshPlane")]
 layout_mode = 3
 anchors_preset = 0
 offset_right = 1920.0
 offset_bottom = 1080.0
 script = ExtResource("3_ekw50")
 Camera = NodePath("SubViewportContainer/SubViewport/CameraNode/Camera3D")
+MeshPlane = NodePath("SubViewportContainer/SubViewport/MeshInstance3D")
 
 [node name="SubViewportContainer" type="SubViewportContainer" parent="3dView" unique_id=1324457059]
 layout_mode = 1
@@ -88,7 +90,7 @@ render_target_update_mode = 4
 [node name="CameraNode" type="Node3D" parent="3dView/SubViewportContainer/SubViewport" unique_id=1848831893]
 
 [node name="Camera3D" type="Camera3D" parent="3dView/SubViewportContainer/SubViewport/CameraNode" unique_id=1775155309]
-transform = Transform3D(1, 0, 0, 0, 0.8660254, 0.5, 0, -0.5, 0.8660254, -0.0118255615, 43.10784, 70.47602)
+transform = Transform3D(1, 0, 0, 0, 0.8660254, 0.5, 0, -0.5, 0.8660254, 0, 25, 43.301)
 cull_mask = 1048574
 projection = 1
 current = true
