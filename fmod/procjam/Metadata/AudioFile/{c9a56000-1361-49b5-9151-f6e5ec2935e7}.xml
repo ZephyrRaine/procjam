@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<objects serializationModel="Studio.02.03.00">
+	<object class="AudioFile" id="{c9a56000-1361-49b5-9151-f6e5ec2935e7}">
+		<property name="assetPath">
+			<value>freesound_community-kaiju-lab-interior-ambience-1-75745.ogg</value>
+		</property>
+		<property name="isStreaming">
+			<value>true</value>
+		</property>
+		<property name="frequencyInKHz">
+			<value>24</value>
+		</property>
+		<property name="channelCount">
+			<value>2</value>
+		</property>
+		<property name="length">
+			<value>60.647624999999998</value>
+		</property>
+		<relationship name="masterAssetFolder">
+			<destination>{8971925b-4cd7-4dba-889a-a6aaa87afcb2}</destination>
+		</relationship>
+	</object>
+</objects>

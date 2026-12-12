@@ -747,6 +747,7 @@
 			<destination>{cf569453-28a1-4ba9-82b2-5fa2c996d5f6}</destination>
 			<destination>{0d683cca-c8b5-4638-afb5-e7a21afca90e}</destination>
 			<destination>{3050faa0-c818-45e3-9959-816f1831ff48}</destination>
+			<destination>{a60aaaed-2cf9-4dab-9402-33864f8517c2}</destination>
 		</relationship>
 	</object>
 	<object class="MixerBusPanner" id="{539fb0f1-208a-4d34-9f90-eebbcb981dbe}" />
@@ -890,6 +891,11 @@
 	<object class="MultibandEqEffect" id="{3050faa0-c818-45e3-9959-816f1831ff48}">
 		<relationship name="automators">
 			<destination>{cf022de6-abb0-429a-8872-bb34214648f8}</destination>
+		</relationship>
+	</object>
+	<object class="GainEffect" id="{a60aaaed-2cf9-4dab-9402-33864f8517c2}">
+		<relationship name="modulators">
+			<destination>{6a6a66d8-cee3-42e4-812b-93be870a767f}</destination>
 		</relationship>
 	</object>
 	<object class="AutomationPoint" id="{5ff4016b-bf23-4712-aea1-2919a376b22a}">
@@ -1233,6 +1239,29 @@
 		<relationship name="automationCurves">
 			<destination>{c6dc89b1-fe2b-4340-b698-ac9cae9a4a77}</destination>
 		</relationship>
+	</object>
+	<object class="ADSRModulator" id="{6a6a66d8-cee3-42e4-812b-93be870a767f}">
+		<property name="nameOfPropertyBeingModulated">
+			<value>gain</value>
+		</property>
+		<property name="initialValue">
+			<value>-80</value>
+		</property>
+		<property name="attackTime">
+			<value>8400</value>
+		</property>
+		<property name="attackShape">
+			<value>-0.872041106</value>
+		</property>
+		<property name="releaseTime">
+			<value>7000</value>
+		</property>
+		<property name="releaseShape">
+			<value>0.587577224</value>
+		</property>
+		<property name="finalValue">
+			<value>-80</value>
+		</property>
 	</object>
 	<object class="LFOModulator" id="{9043528b-281a-4c7d-a5ed-a2083ebb49f6}">
 		<property name="nameOfPropertyBeingModulated">
