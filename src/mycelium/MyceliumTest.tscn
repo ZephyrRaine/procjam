@@ -7,24 +7,30 @@
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_8sytk"]
 shader = ExtResource("2_vh3d1")
-shader_parameter/speed = 0.0
-shader_parameter/pixelation = 8.0
-shader_parameter/zoom = 1.5
-shader_parameter/gradient_pixelation = 0.0010000000475
+shader_parameter/speed = 0.01
+shader_parameter/pixelation = 12.0
+shader_parameter/zoom = 0.8
+shader_parameter/gradient_pixelation = 0.122000005795
 shader_parameter/background_threshold = 0.0
-shader_parameter/color_low_threshold = 0.0
-shader_parameter/color_mid_threshold = 0.462000021945
+shader_parameter/color_low_threshold = 0.242000011495
+shader_parameter/color_mid_threshold = 0.59600002831
 shader_parameter/color_low = Color(0, 0, 0, 1)
-shader_parameter/color_mid = Color(0.5, 0.5, 0.5, 1)
+shader_parameter/color_mid = Color(0.40185916, 0.40185916, 0.40185913, 1)
 shader_parameter/color_high = Color(1, 1, 1, 1)
 
 [sub_resource type="ViewportTexture" id="ViewportTexture_ekw50"]
 viewport_path = NodePath("SubViewport")
 
-[sub_resource type="PlaneMesh" id="PlaneMesh_ekw50"]
-size = Vector2(100, 100)
-subdivide_width = 4096
-subdivide_depth = 4096
+[sub_resource type="Environment" id="Environment_ekw50"]
+glow_enabled = true
+glow_intensity = 0.93
+glow_bloom = 0.19
+
+[sub_resource type="BoxMesh" id="BoxMesh_ekw50"]
+size = Vector3(100, 0.25, 100)
+subdivide_width = 128
+subdivide_height = 32
+subdivide_depth = 128
 
 [node name="MyceliumTest" type="Node2D" unique_id=1985763870 node_paths=PackedStringArray("Viewport", "Camera", "MeshInstance", "SubViewPort2d", "View2D", "View3D")]
 script = ExtResource("1_ev6fp")
@@ -37,7 +43,7 @@ View3D = NodePath("3dView")
 
 [node name="SubViewport" type="SubViewport" parent="." unique_id=670876452]
 disable_3d = true
-size = Vector2i(2048, 2048)
+size = Vector2i(4096, 4096)
 
 [node name="ColorRect" type="ColorRect" parent="SubViewport" unique_id=1562400834]
 material = SubResource("ShaderMaterial_8sytk")
@@ -71,23 +77,26 @@ mouse_filter = 2
 
 [node name="SubViewport" type="SubViewport" parent="3dView/SubViewportContainer" unique_id=1241485284]
 handle_input_locally = false
+msaa_3d = 1
+screen_space_aa = 1
+use_taa = true
 size = Vector2i(1920, 1080)
 render_target_update_mode = 4
 
 [node name="CameraNode" type="Node3D" parent="3dView/SubViewportContainer/SubViewport" unique_id=1848831893]
 
 [node name="Camera3D" type="Camera3D" parent="3dView/SubViewportContainer/SubViewport/CameraNode" unique_id=1775155309]
-transform = Transform3D(-0.7071068, 0.35355338, -0.61237246, 0, 0.8660254, 0.50000006, 0.7071068, 0.35355338, -0.61237246, -50, 50, -50)
+transform = Transform3D(1, 0, 0, 0, 0.8660254, 0.5, 0, -0.5, 0.8660254, -0.0118255615, 43.10784, 70.47602)
 cull_mask = 1048574
+environment = SubResource("Environment_ekw50")
 projection = 1
 current = true
-size = 81.78
+size = 62.325
 script = ExtResource("3_ekw50")
 
 [node name="MeshInstance3D" type="MeshInstance3D" parent="3dView/SubViewportContainer/SubViewport" unique_id=232855278]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.96191406, 2.9519043, 1.09021)
 layers = 2
-mesh = SubResource("PlaneMesh_ekw50")
+mesh = SubResource("BoxMesh_ekw50")
 
 [node name="2dView" type="Control" parent="." unique_id=1963506161]
 layout_mode = 3
