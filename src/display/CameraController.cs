@@ -62,6 +62,7 @@ public partial class CameraController : Control
   private void SetZoomLevel(float newZoomLevel)
   {
     _zoomLevel = Mathf.Clamp(newZoomLevel, MinSize, MaxSize);
+    FmodGameManager.Instance.SetParameter("event:/music", "zoom_level", Mathf.InverseLerp(MaxSize, MinSize, _zoomLevel));
     Camera.Size = _zoomLevel;
   }
 }
