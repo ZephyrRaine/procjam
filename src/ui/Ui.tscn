@@ -18,6 +18,7 @@
 [ext_resource type="Texture2D" uid="uid://cf8p05x31s265" path="res://assets/sprites/lense_closed_frame.png" id="8_poubr"]
 [ext_resource type="Texture2D" uid="uid://ctu0fanj11w2k" path="res://assets/sprites/petridish.png" id="9_fymwn"]
 [ext_resource type="Script" uid="uid://bcnubdqunwe2b" path="res://src/ui/PetriDish.cs" id="18_jhooq"]
+[ext_resource type="Texture2D" uid="uid://c4mamvglq5g0a" path="res://assets/sprites/spores.png" id="19_1iwhh"]
 
 [sub_resource type="CompressedTexture2D" id="CompressedTexture2D_qihvm"]
 load_path = "res://.godot/imported/eprouvette.png-40862624e3faaabe95f0c0a4fbdf78f3.ctex"
@@ -302,6 +303,13 @@ script = ExtResource("18_jhooq")
 _texture_default = ExtResource("9_fymwn")
 _texture_hovered = ExtResource("9_fymwn")
 
+[node name="spores" type="TextureRect" parent="bg/petridish" unique_id=1420956907]
+self_modulate = Color(0.37, 0.34237334, 0.31080002, 1)
+layout_mode = 0
+offset_right = 40.0
+offset_bottom = 40.0
+texture = ExtResource("19_1iwhh")
+
 [node name="petriname" type="NinePatchRect" parent="bg/petridish" unique_id=126474031]
 layout_mode = 1
 anchors_preset = 4
@@ -357,6 +365,13 @@ patch_margin_bottom = 10
 script = ExtResource("18_jhooq")
 _texture_default = ExtResource("9_fymwn")
 _texture_hovered = ExtResource("9_fymwn")
+
+[node name="spores" type="TextureRect" parent="bg/petridish2" unique_id=1019251010]
+self_modulate = Color(0.37, 0.34237334, 0.31080002, 1)
+layout_mode = 0
+offset_right = 256.0
+offset_bottom = 192.0
+texture = ExtResource("19_1iwhh")
 
 [node name="petriname2" type="NinePatchRect" parent="bg/petridish2" unique_id=1159223943]
 layout_mode = 1
@@ -414,6 +429,13 @@ script = ExtResource("18_jhooq")
 _texture_default = ExtResource("9_fymwn")
 _texture_hovered = ExtResource("9_fymwn")
 
+[node name="spores" type="TextureRect" parent="bg/petridish3" unique_id=1828546870]
+self_modulate = Color(0.37, 0.34237334, 0.31080002, 1)
+layout_mode = 0
+offset_right = 256.0
+offset_bottom = 192.0
+texture = ExtResource("19_1iwhh")
+
 [node name="petriname3" type="NinePatchRect" parent="bg/petridish3" unique_id=2049142331]
 layout_mode = 1
 anchors_preset = 4
@@ -467,7 +489,6 @@ patch_margin_top = 10
 patch_margin_right = 10
 patch_margin_bottom = 10
 script = ExtResource("18_jhooq")
-isFood = true
 _texture_default = ExtResource("9_fymwn")
 _texture_hovered = ExtResource("9_fymwn")
 

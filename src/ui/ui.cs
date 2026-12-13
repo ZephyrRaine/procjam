@@ -57,8 +57,12 @@ public partial class ui : Node
     {
       _zoom += (float)delta * Math.Max(1f, diffAbs * 5f) * (_zoom > newZoom ? -1f : 1f);
       _lensDisplay.SetOffsetTransformRotation(_zoom);
-      _zoomLabel.Text = _zoom.ToString("F3");
     }
+    else
+    {
+      _zoom = newZoom;
+    }
+    _zoomLabel.Text = $"x{(5 - (int)Math.Ceiling(newZoom) + 1) * 200}";//(50f - newZoom + 5f) * 20f)}";
   }
 
   void ScrollDisplay(double delta)
@@ -91,6 +95,8 @@ public partial class ui : Node
     }
     else
     {
+      Mutagen.Selected = null;
+      Mutagen.DisplayCursorAspect(false);
       for (int i = 0; i < _petriDishes.Length; i++)
       {
         foreach (var modifier in _petriDishes[i].Modifiers)
