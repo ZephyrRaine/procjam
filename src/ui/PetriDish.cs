@@ -13,12 +13,17 @@ public partial class PetriDish : SimpleButton
   public int specie_id;
 
   [Export] public bool isFood = false;
+  [Export] private Control _dropRoot;
+  [Export] private SimpleButton _resetButton;
 
 
   public override void _Ready()
   {
     MouseEntered += OnMouseEnter;
     MouseExited += OnMouseExit;
+
+    _resetButton?.OnClick += Reset;
+    _resetButton?.Visible = false;
 
     GD.Seed("I love mushrooms".Hash());
   }
@@ -49,7 +54,7 @@ public partial class PetriDish : SimpleButton
         {
           var petriDrop = GD.Load<PackedScene>("res://src/ui/PetriDrop.tscn");
           var drop = (TextureRect)petriDrop.Instantiate();
-          AddChild(drop);
+          _dropRoot.AddChild(drop);
           drop.Modulate = Mutagen.Selected.Modifier.DisplayColor;
           drop.Position = new Vector2(GD.RandRange(60, 170), GD.RandRange(60, 120));
           drop.Scale = new Vector2(GD.Randi() % 2 == 0 ? 1 : -1, GD.Randi() % 2 == 0 ? 1 : -1);
@@ -57,6 +62,7 @@ public partial class PetriDish : SimpleButton
           Modifiers.Add(Mutagen.Selected.Modifier);
           Mutagen.Selected = null;
           Mutagen.DisplayCursorAspect(false);
+          _resetButton?.Visible = true;
         }
       }
       else
@@ -65,5 +71,19 @@ public partial class PetriDish : SimpleButton
       }
       OnClick?.Invoke();
     }
+  }
+
+  public void Reset()
+  {
+    Modifiers.Clear();
+    if (_dropRoot != null)
+    {
+      foreach (var child in _dropRoot.GetChildren())
+      {
+        _dropRoot.RemoveChild(child);
+        child.QueueFree();
+      }
+    }
+    _resetButton?.Visible = false;
   }
 }

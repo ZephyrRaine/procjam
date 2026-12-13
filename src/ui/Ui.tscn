@@ -19,6 +19,9 @@
 [ext_resource type="Texture2D" uid="uid://ctu0fanj11w2k" path="res://assets/sprites/petridish.png" id="9_fymwn"]
 [ext_resource type="Script" uid="uid://bcnubdqunwe2b" path="res://src/ui/PetriDish.cs" id="18_jhooq"]
 [ext_resource type="Texture2D" uid="uid://c4mamvglq5g0a" path="res://assets/sprites/spores.png" id="19_1iwhh"]
+[ext_resource type="Texture2D" uid="uid://bjx2bdnpbne7r" path="res://assets/sprites/petridish2.png" id="20_2x7tb"]
+[ext_resource type="Texture2D" uid="uid://3ny85vkaioo" path="res://assets/sprites/scren_reset.png" id="20_05as6"]
+[ext_resource type="Texture2D" uid="uid://cki3holge5g6t" path="res://assets/sprites/reset_hover.png" id="21_qorxw"]
 
 [sub_resource type="CompressedTexture2D" id="CompressedTexture2D_qihvm"]
 load_path = "res://.godot/imported/eprouvette.png-40862624e3faaabe95f0c0a4fbdf78f3.ctex"
@@ -282,14 +285,14 @@ script = ExtResource("7_lynp2")
 _texture_default = ExtResource("6_x84pg")
 _texture_hovered = ExtResource("8_fymwn")
 
-[node name="petridish" type="NinePatchRect" parent="bg" unique_id=351750005]
+[node name="petridish" type="NinePatchRect" parent="bg" unique_id=351750005 node_paths=PackedStringArray("_dropRoot", "_resetButton")]
 layout_mode = 1
 anchors_preset = 5
 anchor_left = 0.5
 anchor_right = 0.5
-offset_left = -660.0
+offset_left = -632.0
 offset_top = 23.0
-offset_right = -404.0
+offset_right = -376.0
 offset_bottom = 215.0
 grow_horizontal = 2
 mouse_filter = 0
@@ -300,6 +303,8 @@ patch_margin_top = 10
 patch_margin_right = 10
 patch_margin_bottom = 10
 script = ExtResource("18_jhooq")
+_dropRoot = NodePath("dropRoot")
+_resetButton = NodePath("petri_reset")
 _texture_default = ExtResource("9_fymwn")
 _texture_hovered = ExtResource("9_fymwn")
 
@@ -310,15 +315,18 @@ offset_right = 40.0
 offset_bottom = 40.0
 texture = ExtResource("19_1iwhh")
 
+[node name="dropRoot" type="Control" parent="bg/petridish" unique_id=553087049]
+anchors_preset = 0
+
 [node name="petriname" type="NinePatchRect" parent="bg/petridish" unique_id=126474031]
 layout_mode = 1
 anchors_preset = 4
 anchor_top = 0.5
 anchor_bottom = 0.5
-offset_left = 20.0
-offset_top = 74.0
-offset_right = 190.0
-offset_bottom = 138.0
+offset_left = -80.0
+offset_top = 75.0
+offset_right = 90.0
+offset_bottom = 139.0
 grow_vertical = 2
 texture = ExtResource("4_lynp2")
 patch_margin_left = 9
@@ -345,14 +353,26 @@ label_settings = ExtResource("5_fymwn")
 horizontal_alignment = 1
 vertical_alignment = 1
 
-[node name="petridish2" type="NinePatchRect" parent="bg" unique_id=343305556]
+[node name="petri_reset" type="NinePatchRect" parent="bg/petridish" unique_id=1052046092]
+layout_mode = 0
+offset_left = 94.0
+offset_top = 171.0
+offset_right = 158.0
+offset_bottom = 235.0
+mouse_filter = 1
+texture = ExtResource("20_05as6")
+script = ExtResource("7_lynp2")
+_texture_default = ExtResource("20_05as6")
+_texture_hovered = ExtResource("21_qorxw")
+
+[node name="petridish2" type="NinePatchRect" parent="bg" unique_id=343305556 node_paths=PackedStringArray("_dropRoot", "_resetButton")]
 layout_mode = 1
 anchors_preset = 5
 anchor_left = 0.5
 anchor_right = 0.5
-offset_left = -786.0
+offset_left = -775.0
 offset_top = 298.0
-offset_right = -530.0
+offset_right = -519.0
 offset_bottom = 490.0
 grow_horizontal = 2
 mouse_filter = 0
@@ -363,6 +383,8 @@ patch_margin_top = 10
 patch_margin_right = 10
 patch_margin_bottom = 10
 script = ExtResource("18_jhooq")
+_dropRoot = NodePath("dropRoot")
+_resetButton = NodePath("petri_reset")
 _texture_default = ExtResource("9_fymwn")
 _texture_hovered = ExtResource("9_fymwn")
 
@@ -373,14 +395,17 @@ offset_right = 256.0
 offset_bottom = 192.0
 texture = ExtResource("19_1iwhh")
 
+[node name="dropRoot" type="Control" parent="bg/petridish2" unique_id=1218431904]
+anchors_preset = 0
+
 [node name="petriname2" type="NinePatchRect" parent="bg/petridish2" unique_id=1159223943]
 layout_mode = 1
 anchors_preset = 4
 anchor_top = 0.5
 anchor_bottom = 0.5
-offset_left = 20.0
+offset_left = -24.0
 offset_top = 74.0
-offset_right = 190.0
+offset_right = 146.0
 offset_bottom = 138.0
 grow_vertical = 2
 texture = ExtResource("4_lynp2")
@@ -408,14 +433,26 @@ label_settings = ExtResource("5_fymwn")
 horizontal_alignment = 1
 vertical_alignment = 1
 
-[node name="petridish3" type="NinePatchRect" parent="bg" unique_id=1116457216]
+[node name="petri_reset" type="NinePatchRect" parent="bg/petridish2" unique_id=669975185]
+layout_mode = 0
+offset_left = 153.0
+offset_top = 171.0
+offset_right = 217.0
+offset_bottom = 235.0
+mouse_filter = 1
+texture = ExtResource("20_05as6")
+script = ExtResource("7_lynp2")
+_texture_default = ExtResource("20_05as6")
+_texture_hovered = ExtResource("21_qorxw")
+
+[node name="petridish3" type="NinePatchRect" parent="bg" unique_id=1116457216 node_paths=PackedStringArray("_dropRoot", "_resetButton")]
 layout_mode = 1
 anchors_preset = 5
 anchor_left = 0.5
 anchor_right = 0.5
-offset_left = -792.0
+offset_left = -776.0
 offset_top = 576.0
-offset_right = -536.0
+offset_right = -520.0
 offset_bottom = 768.0
 grow_horizontal = 2
 mouse_filter = 0
@@ -426,6 +463,8 @@ patch_margin_top = 10
 patch_margin_right = 10
 patch_margin_bottom = 10
 script = ExtResource("18_jhooq")
+_dropRoot = NodePath("dropRoot")
+_resetButton = NodePath("petri_reset")
 _texture_default = ExtResource("9_fymwn")
 _texture_hovered = ExtResource("9_fymwn")
 
@@ -436,14 +475,17 @@ offset_right = 256.0
 offset_bottom = 192.0
 texture = ExtResource("19_1iwhh")
 
+[node name="dropRoot" type="Control" parent="bg/petridish3" unique_id=683044415]
+anchors_preset = 0
+
 [node name="petriname3" type="NinePatchRect" parent="bg/petridish3" unique_id=2049142331]
 layout_mode = 1
 anchors_preset = 4
 anchor_top = 0.5
 anchor_bottom = 0.5
-offset_left = 20.0
+offset_left = 7.0
 offset_top = 74.0
-offset_right = 190.0
+offset_right = 177.0
 offset_bottom = 138.0
 grow_vertical = 2
 texture = ExtResource("4_lynp2")
@@ -471,6 +513,18 @@ label_settings = ExtResource("5_fymwn")
 horizontal_alignment = 1
 vertical_alignment = 1
 
+[node name="petri_reset" type="NinePatchRect" parent="bg/petridish3" unique_id=2035223523]
+layout_mode = 0
+offset_left = 183.0
+offset_top = 171.0
+offset_right = 247.0
+offset_bottom = 235.0
+mouse_filter = 1
+texture = ExtResource("20_05as6")
+script = ExtResource("7_lynp2")
+_texture_default = ExtResource("20_05as6")
+_texture_hovered = ExtResource("21_qorxw")
+
 [node name="petridish4" type="NinePatchRect" parent="bg" unique_id=1583717372]
 layout_mode = 1
 anchors_preset = 5
@@ -482,15 +536,12 @@ offset_right = -457.00092
 offset_bottom = 998.0
 grow_horizontal = 2
 mouse_filter = 0
-texture = ExtResource("9_fymwn")
-region_rect = Rect2(0, 0, 256, 192)
-patch_margin_left = 10
-patch_margin_top = 10
-patch_margin_right = 10
-patch_margin_bottom = 10
+texture = ExtResource("20_2x7tb")
+region_rect = Rect2(0, 0, 216, 216)
 script = ExtResource("18_jhooq")
-_texture_default = ExtResource("9_fymwn")
-_texture_hovered = ExtResource("9_fymwn")
+isFood = true
+_texture_default = ExtResource("20_2x7tb")
+_texture_hovered = ExtResource("20_2x7tb")
 
 [node name="petriname4" type="NinePatchRect" parent="bg/petridish4" unique_id=890354243]
 layout_mode = 1
@@ -526,6 +577,41 @@ text = "food"
 label_settings = ExtResource("5_fymwn")
 horizontal_alignment = 1
 vertical_alignment = 1
+
+[node name="SpecieInfo" type="NinePatchRect" parent="bg" unique_id=192718208]
+layout_mode = 1
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -407.0
+offset_top = 53.0
+offset_right = -187.0
+offset_bottom = 653.0
+grow_horizontal = 0
+texture = ExtResource("4_lynp2")
+patch_margin_left = 9
+patch_margin_top = 9
+patch_margin_right = 9
+patch_margin_bottom = 9
+
+[node name="MarginContainer" type="MarginContainer" parent="bg/SpecieInfo" unique_id=1252405766]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/margin_left = 8
+theme_override_constants/margin_top = 8
+theme_override_constants/margin_right = 8
+theme_override_constants/margin_bottom = 8
+
+[node name="descLabel" type="Label" parent="bg/SpecieInfo/MarginContainer" unique_id=396098280]
+layout_mode = 2
+size_flags_vertical = 1
+text = "specie info
+TBD"
+label_settings = ExtResource("5_fymwn")
 
 [node name="mutagens" type="TextureRect" parent="." unique_id=1258178591]
 layout_mode = 0
