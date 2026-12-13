@@ -1,7 +1,6 @@
 namespace PROCJAM;
 
 using Godot;
-
 public partial class Simulation : Node
 {
 
@@ -55,20 +54,31 @@ public partial class Simulation : Node
         mousePos = new Vector2(center.X * _simulationParams.Width, center.Z * _simulationParams.Height);
       }
 
+      if (eventMouseButton.ButtonIndex == MouseButton.Left)
+      {
+        if (PetriDish.Selected != null)
+        {
+          var specie_id = PetriDish.Selected.specie_id;
+          var spawn = new SpawnNest() { Position = mousePos, NumAgents = FoodSettings.StartAgents, SpeciesIndex = (uint)specie_id, Infinite = false };
+          _foodManager.TryAddAt(spawn.Position, spawn.NumAgents, spawn.Infinite, spawn.SpeciesIndex);
+          PetriDish.Selected = null;
+          Mutagen.DisplayCursorAspect(false);
+        }
+      }
 
-      if (eventMouseButton.ButtonIndex == MouseButton.Right)
-      {
-        _foodManager.RemoveAt(mousePos);
-      }
-      else if (eventMouseButton.ButtonIndex == MouseButton.Left)
-      {
-        _foodManager.TryAddAt(mousePos);
-      }
-      else if (eventMouseButton.ButtonIndex == MouseButton.Middle)
-      {
-        var spawn = new SpawnNest() { Position = mousePos, NumAgents = FoodSettings.StartAgents, SpeciesIndex = 2, Infinite = true };
-        _foodManager.TryAddAt(spawn.Position, spawn.NumAgents, spawn.Infinite, spawn.SpeciesIndex);
-      }
+      // if (eventMouseButton.ButtonIndex == MouseButton.Right)
+      // {
+      //   _foodManager.RemoveAt(mousePos);
+      // }
+      // else if (eventMouseButton.ButtonIndex == MouseButton.Left)
+      // {
+      //   _foodManager.TryAddAt(mousePos);
+      // }
+      // else if (eventMouseButton.ButtonIndex == MouseButton.Middle)
+      // {
+      //   var spawn = new SpawnNest() { Position = mousePos, NumAgents = FoodSettings.StartAgents, SpeciesIndex = 2, Infinite = true };
+      //   _foodManager.TryAddAt(spawn.Position, spawn.NumAgents, spawn.Infinite, spawn.SpeciesIndex);
+      // }
     }
   }
 }

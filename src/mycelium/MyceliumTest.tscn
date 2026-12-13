@@ -36,7 +36,7 @@ shader_parameter/min_radius_warp = 0.5150000244625
 shader_parameter/mask_feather = 0.1330000063175
 shader_parameter/blur_multiplier = 25.23400119535512
 
-[node name="MyceliumTest" type="Node2D" unique_id=1985763870 node_paths=PackedStringArray("Viewport", "Camera", "MeshInstance", "SubViewPort2d", "View2D", "View3D", "FinalDisplay", "CameraController")]
+[node name="MyceliumTest" type="Node2D" unique_id=1985763870 node_paths=PackedStringArray("Viewport", "Camera", "MeshInstance", "SubViewPort2d", "View2D", "View3D", "FinalDisplay", "CameraController", "Camera3D")]
 script = ExtResource("1_ev6fp")
 Viewport = NodePath("EnvironmentMap")
 Camera = NodePath("2dView/SubViewportContainer/2DSubViewPort/Camera2D")
@@ -46,6 +46,7 @@ View2D = NodePath("2dView")
 View3D = NodePath("3dView")
 FinalDisplay = NodePath("FinalDisplay")
 CameraController = NodePath("3dView")
+Camera3D = NodePath("3dView/SubViewportContainer/SubViewport/CameraNode/Camera3D")
 
 [node name="EnvironmentMap" type="SubViewport" parent="." unique_id=670876452]
 disable_3d = true

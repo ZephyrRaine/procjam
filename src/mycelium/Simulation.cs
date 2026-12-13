@@ -176,14 +176,15 @@ public partial class Simulation : Node
         SensorSize = 1,
         SensorOffsetDst = 25,
         SensorAngleDegrees = 30,
-        TurnSpeed = 6f,
+        TurnSpeed = 12f,
         TrailWeight = 10f,
-        ColorFlag = flagHelper(i == 0, i == 1, i == 2, true),
-        Hunter = i == 0,
+        ColorFlag = flagHelper(i == 0, i == 1, i == 2, false),
+        Hunter = false,
       };
     }
-    species[0].TrailPref = trailHelper(new Vector4(0.25f, 1, 0.25f, 0));
-    species[2].TrailPref = trailHelper(new Vector4(0.25f, 1, 0.25f, 0));
+    species[0].TrailPref = trailHelper(new Vector4(0.05f, -1, 0.05f, 0.2f));
+    species[1].TrailPref = trailHelper(new Vector4(-1, 0.05f, -1, 0.2f));
+    species[2].TrailPref = trailHelper(new Vector4(0.05f, -1, 0.05f, 0.2f));
     return species;
   }
 
