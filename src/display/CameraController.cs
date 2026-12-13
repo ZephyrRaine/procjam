@@ -45,11 +45,13 @@ public partial class CameraController : Control
   {
     if (Input.IsActionJustPressed("zoom_in"))
     {
-      SetZoomLevel(_zoomLevel - _zoomLevel / _zoomFactor);
+      _zoomLevel -= _zoomLevel / _zoomFactor;
+      _zoomLevel = Mathf.Clamp(_zoomLevel, MinSize, MaxSize);
     }
     else if (Input.IsActionJustPressed("zoom_out"))
     {
-      SetZoomLevel(_zoomLevel + _zoomLevel / _zoomFactor);
+      _zoomLevel += _zoomLevel / _zoomFactor;
+      _zoomLevel = Mathf.Clamp(_zoomLevel, MinSize, MaxSize);
     }
     else if (Input.IsActionPressed("camera_drag"))
     {
@@ -59,13 +61,14 @@ public partial class CameraController : Control
     {
       _isDragging = false;
     }
+    RefreshZoomLevel(delta);
   }
 
-  private void SetZoomLevel(float newZoomLevel)
+  private void RefreshZoomLevel(double delta)
   {
-    _zoomLevel = Mathf.Clamp(newZoomLevel, MinSize, MaxSize);
     FmodGameManager.Instance.SetParameter("event:/music", "zoom_level", Mathf.InverseLerp(MaxSize, MinSize, _zoomLevel));
-    Camera.Size = _zoomLevel;
+    var diffAbs = Math.Abs(Camera.Size - _zoomLevel);
+    Camera.Size += (float)delta * Math.Max(0.001f, diffAbs * 2) * (Camera.Size > _zoomLevel ? -1f : 1f);
   }
 
   public override void _PhysicsProcess(double delta)

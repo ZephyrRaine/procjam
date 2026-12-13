@@ -47,13 +47,14 @@ public partial class ui : Node
 
 		var newZoom = _cameraController.ZoomLevel / 10f;
 		var diffAbs = Math.Abs(_zoom - newZoom);
-		if (diffAbs > 0.1f)
+		if (diffAbs > 0.05f)
 		{
-			_zoom += (float)delta * Math.Max(2f, diffAbs * 5f) * (_zoom > newZoom ? -1f : 1f);
+			_zoom += (float)delta * Math.Max(1f, diffAbs * 5f) * (_zoom > newZoom ? -1f : 1f);
 			_lensDisplay.SetOffsetTransformRotation(_zoom);
 			_zoomLabel.Text = _zoom.ToString("F3");
 		}
 	}
+
 	void ScrollDisplay(double delta)
 	{
 		if (_simulation != null && _simulation.IsRunning)
