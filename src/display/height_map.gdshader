@@ -9,9 +9,9 @@ const vec4 FOOD_COLOR = vec4(0.0, 1.0, 0.0, 0.5);
 
 vec4 trail_to_color(vec4 trail)
 {
-  return trail.x * flag_to_vec4(species_params[0].color_flag)
-       + trail.y * flag_to_vec4(species_params[1].color_flag)
-       + trail.z * flag_to_vec4(species_params[2].color_flag)
+  return trail.x * species_colors[0]
+       + trail.y * species_colors[1]
+       + trail.z * species_colors[2]
        + trail.w * FOOD_COLOR;
 }
 
