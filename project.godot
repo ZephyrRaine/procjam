@@ -35,6 +35,7 @@ FmodGameManager="*uid://nniu76sb3v62"
 
 window/size/viewport_width=1620
 window/size/viewport_height=1080
+window/size/mode=2
 window/size/initial_position_type=3
 window/stretch/mode="canvas_items"
 mouse_cursor/custom_image="uid://befgos5cos65g"
