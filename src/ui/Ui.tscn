@@ -585,7 +585,7 @@ script = ExtResource("18_jhooq")
 _dropRoot = NodePath("dropRoot")
 _resetButton = NodePath("petri_reset")
 _petriDesc = NodePath("../SpecieInfo/MarginContainer/descLabel")
-_displayName = "specie A"
+_displayName = "species A"
 _texture_default = ExtResource("9_fymwn")
 _texture_hovered = ExtResource("9_fymwn")
 
@@ -629,7 +629,7 @@ theme_override_constants/margin_bottom = 8
 
 [node name="zoomLabel" type="Label" parent="bg/petridish/petriname/MarginContainer" unique_id=2121685931]
 layout_mode = 2
-text = "specie A"
+text = "species A"
 label_settings = ExtResource("5_fymwn")
 horizontal_alignment = 1
 vertical_alignment = 1
@@ -667,7 +667,7 @@ script = ExtResource("18_jhooq")
 _dropRoot = NodePath("dropRoot")
 _resetButton = NodePath("petri_reset")
 _petriDesc = NodePath("../SpecieInfo/MarginContainer/descLabel")
-_displayName = "specie B"
+_displayName = "species B"
 _texture_default = ExtResource("9_fymwn")
 _texture_hovered = ExtResource("9_fymwn")
 
@@ -711,7 +711,7 @@ theme_override_constants/margin_bottom = 8
 
 [node name="zoomLabel" type="Label" parent="bg/petridish2/petriname2/MarginContainer" unique_id=838696873]
 layout_mode = 2
-text = "specie B"
+text = "species B"
 label_settings = ExtResource("5_fymwn")
 horizontal_alignment = 1
 vertical_alignment = 1
@@ -749,7 +749,7 @@ script = ExtResource("18_jhooq")
 _dropRoot = NodePath("dropRoot")
 _resetButton = NodePath("petri_reset")
 _petriDesc = NodePath("../SpecieInfo/MarginContainer/descLabel")
-_displayName = "specie C"
+_displayName = "species C"
 _texture_default = ExtResource("9_fymwn")
 _texture_hovered = ExtResource("9_fymwn")
 
@@ -793,7 +793,7 @@ theme_override_constants/margin_bottom = 8
 
 [node name="zoomLabel" type="Label" parent="bg/petridish3/petriname3/MarginContainer" unique_id=339276354]
 layout_mode = 2
-text = "specie C"
+text = "species C"
 label_settings = ExtResource("5_fymwn")
 horizontal_alignment = 1
 vertical_alignment = 1
