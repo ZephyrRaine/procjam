@@ -352,7 +352,7 @@ _texture_default = ExtResource("9_fymwn")
 _texture_hovered = ExtResource("9_fymwn")
 
 [node name="spores" type="TextureRect" parent="bg/petridish" unique_id=1420956907]
-self_modulate = Color(0.37, 0.34237334, 0.31080002, 1)
+self_modulate = Color(0.84313726, 0.16470589, 0.26666668, 1)
 layout_mode = 0
 offset_right = 40.0
 offset_bottom = 40.0
@@ -434,7 +434,7 @@ _texture_default = ExtResource("9_fymwn")
 _texture_hovered = ExtResource("9_fymwn")
 
 [node name="spores" type="TextureRect" parent="bg/petridish2" unique_id=1019251010]
-self_modulate = Color(0.37, 0.34237334, 0.31080002, 1)
+self_modulate = Color(0.4117647, 0.7764706, 0.49019608, 1)
 layout_mode = 0
 offset_right = 256.0
 offset_bottom = 192.0
@@ -516,7 +516,7 @@ _texture_default = ExtResource("9_fymwn")
 _texture_hovered = ExtResource("9_fymwn")
 
 [node name="spores" type="TextureRect" parent="bg/petridish3" unique_id=1828546870]
-self_modulate = Color(0.37, 0.34237334, 0.31080002, 1)
+self_modulate = Color(0.19607843, 0.5803922, 0.8784314, 1)
 layout_mode = 0
 offset_right = 256.0
 offset_bottom = 192.0
