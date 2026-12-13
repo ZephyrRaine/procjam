@@ -15,6 +15,7 @@ public partial class SpecieModifier : Resource
   [Export] public float Thickness;
   [Export] public bool Hunter;
   [Export] public bool Repulsive;
+  [Export] public string Neutralized;
   // ...
 
 }

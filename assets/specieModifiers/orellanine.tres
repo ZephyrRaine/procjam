@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="SpecieModifier" format=3 uid="uid://b7ls7to3pa3hi"]
+
+[ext_resource type="Script" uid="uid://co1c4do4rju7c" path="res://src/ui/SpecieModifier.cs" id="1_g2nyw"]
+
+[resource]
+script = ExtResource("1_g2nyw")
+DisplayName = "orellanine"
+DisplayColor = Color(0.15950006, 0.87, 0, 1)
+Thickness = -10.0
+Neutralized = "capsaicin"
