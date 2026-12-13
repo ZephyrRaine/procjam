@@ -191,7 +191,6 @@ public partial class Simulation : Node
       };
     }
     species[0].TrailPref = trailHelper(new Vector4(0.05f, -1, 0.05f, 0.2f));
-    species[0].ColorFlag = flagHelper(true, false, true, false);
     species[1].TrailPref = trailHelper(new Vector4(-1, 0.05f, -1, 0.2f));
     species[2].TrailPref = trailHelper(new Vector4(0.05f, -1, 0.05f, 0.2f));
     return species;
