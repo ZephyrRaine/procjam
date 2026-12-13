@@ -14,10 +14,11 @@ General/banks_path="res://assets/audio/Desktop"
 
 [application]
 
-config/name="PROCJAM"
-run/main_scene="res://src/Main.tscn"
+config/name="PROCJAM 2026 - alchemistelium"
+config/description="add reagents to the fungal spores and watch their mycelium spread beneath the lens of your microscope."
+run/main_scene="uid://dw3ext5jtvh8f"
 config/features=PackedStringArray("4.8", "C#", "Mobile")
-config/icon="res://icon.png"
+config/icon="uid://d43sw60ib1iq"
 
 [audio]
 
@@ -32,10 +33,11 @@ FmodGameManager="*uid://nniu76sb3v62"
 
 [display]
 
-window/size/viewport_width=1920
+window/size/viewport_width=1620
 window/size/viewport_height=1080
 window/size/initial_position_type=3
 window/stretch/mode="canvas_items"
+mouse_cursor/custom_image="uid://befgos5cos65g"
 
 [dotnet]
 
