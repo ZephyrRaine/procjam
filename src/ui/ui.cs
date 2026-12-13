@@ -92,6 +92,7 @@ public partial class ui : Node
     {
       _simulation.StopSimulation();
       SetDisplayState(false);
+      PetriDish.Selected = null;
     }
     else
     {

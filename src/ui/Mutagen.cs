@@ -61,7 +61,7 @@ public partial class Mutagen : SimpleButton
 
   public override void _GuiInput(InputEvent @event)
   {
-    if (@event is InputEventMouseButton && @event.IsPressed())
+    if (@event is InputEventMouseButton button && @event.IsPressed() && button.ButtonIndex is MouseButton.Left)
     {
       Selected = this;
       OnClick?.Invoke();

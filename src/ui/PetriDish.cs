@@ -49,7 +49,7 @@ public partial class PetriDish : SimpleButton
   }
   public override void _GuiInput(InputEvent @event)
   {
-    if (@event is InputEventMouseButton eventMouseButton && @event.IsPressed())
+    if (@event is InputEventMouseButton eventMouseButton && @event.IsPressed() && eventMouseButton.ButtonIndex is MouseButton.Left)
     {
       // if eventMouseButton.ButtonIndex == MouseButton.Left
       if (Simulation == null || !Simulation.IsRunning)
