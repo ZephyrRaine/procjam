@@ -186,7 +186,7 @@ public partial class Simulation : Node
       NumFoods = FoodSettings.InitialCount,
       CamX = (int)(width / 2.0),
       CamY = (int)(height / 2.0),
-      CamWidth = 100,
+      CamWidth = 100, // should this be linked to the plane size ? It seems to work without.
       CamHeight = 100,
       FoodRadius = FoodSettings.Radius,
     };
@@ -286,7 +286,7 @@ public partial class Simulation : Node
 
   private void InitCompute()
   {
-
+    _simulationParams = _simulationParams with { NumAgent = 0, OutAgent = 0, Time = 0 };
     // Shader compute does the init now
     var agents = new AgentData[_simulationParams.MaxAgent];
 
@@ -336,6 +336,9 @@ public partial class Simulation : Node
     var meshMaterial = new ShaderMaterial { Shader = GD.Load<Shader>("res://src/display/height_map.gdshader") };
     meshMaterial.SetShaderParameter("trailMap", _texture);
     meshMaterial.SetShaderParameter("environmentMap", Viewport.GetTexture());
+    meshMaterial.SetShaderParameter("environmentMap", Viewport.GetTexture());
+    meshMaterial.SetShaderParameter("box_size", new Vector3(100f, 0.1f, 100f) * MeshInstance.Scale);
+
     MeshInstance.Mesh.SurfaceSetMaterial(0, meshMaterial);
   }
 
@@ -377,6 +380,8 @@ public partial class Simulation : Node
     var angleRad = Mathf.DegToRad(30f);
     var projectedWidthX = CameraController.ZoomLevel;
     var projectedDepthZ = CameraController.ZoomLevel / Mathf.Sin(angleRad);
+    // var scale_factor = _simulationParams.Width / 1024f;
+    var plane_size = 100f * MeshInstance.Scale.X;
 
     _diffusionParams = _diffusionParams with
     {
@@ -384,8 +389,8 @@ public partial class Simulation : Node
       NumFoods = _foodManager.Count,
       CamX = (int)(CameraController.CenterCamNoramlized.X * _diffusionParams.Width),
       CamY = (int)(CameraController.CenterCamNoramlized.Z * _diffusionParams.Height),
-      CamWidth = (int)(projectedWidthX / 100f * _diffusionParams.Width),
-      CamHeight = (int)(projectedDepthZ / 100f * _diffusionParams.Height)
+      CamWidth = (int)(projectedWidthX / plane_size * _diffusionParams.Width),
+      CamHeight = (int)(projectedDepthZ / plane_size * _diffusionParams.Height)
     };
 
     _index = (_index + 1) % 2;

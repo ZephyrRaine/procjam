@@ -15,9 +15,27 @@ public partial class ui : Node
   [Export] SimpleButton _playButton;
   [Export] Control _mutagensRoot;
   [Export] PetriDish[] _petriDishes;
+  [Export] Control _resolution;
+  [Export] Button[] _resolutionButtons;
+
+
+  static int[] ResolutionSizes = [512, 1024, 2048, 4096];
 
   int selectedMutagen = -1;
   int scrollIndex = 0;
+
+  public int GetResolution()
+  {
+    for (var i = 0; i < _resolutionButtons.Length; i++)
+    {
+      if (_resolutionButtons[i].ButtonPressed)
+      {
+        return ResolutionSizes[i];
+      }
+    }
+    return ResolutionSizes[1];
+  }
+
 
   public override void _Ready()
   {
@@ -62,7 +80,9 @@ public partial class ui : Node
     {
       _zoom = newZoom;
     }
-    _zoomLabel.Text = $"x{(5 - (int)Math.Ceiling(newZoom) + 1) * 200}";//(50f - newZoom + 5f) * 20f)}";
+    // _zoomLabel.Text = $"x{(5 - (int)Math.Ceiling(newZoom) + 1) * 200}";//(50f - newZoom + 5f) * 20f)}";
+    _zoomLabel.Text = $"x{(10 - (int)Math.Ceiling(newZoom)) * 200}";//(50f - newZoom + 5f) * 20f)}";
+
   }
 
   void ScrollDisplay(double delta)
@@ -105,6 +125,7 @@ public partial class ui : Node
           _simulation.ModifySpecie(modifier, i);
         }
       }
+      _simulation.SetResolution(GetResolution());
       _simulation.ResetSimulation();
       SetDisplayState(true);
       scrollIndex = _mutagensRoot.GetChildCount() / 2;
@@ -117,5 +138,6 @@ public partial class ui : Node
     _lensDisplay.Visible = isSimulationOn;
     _playButton.ShowVariation(isSimulationOn ? 1 : 0);
     _zoomLabel.Text = "...";
+    _resolution.Visible = !isSimulationOn;
   }
 }

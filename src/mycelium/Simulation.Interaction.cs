@@ -9,6 +9,15 @@ public partial class Simulation : Node
   {
 
   }
+  public void SetResolution(int size)
+  {
+    _simulationParams.Width = size;
+    _simulationParams.Height = size;
+    _diffusionParams = GetDefaultDiffusionParams(size, size);
+    var scale_factor = size / 1024f;
+    MeshInstance.Scale = new Vector3(scale_factor, 1f, scale_factor);
+  }
+
   public override void _Input(InputEvent @event)
   {
     if (!IsRunning)
