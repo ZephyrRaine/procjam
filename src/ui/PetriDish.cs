@@ -18,6 +18,7 @@ public partial class PetriDish : SimpleButton
   [Export] private Control _dropRoot;
   [Export] private SimpleButton _resetButton;
   [Export] private Label _petriDesc;
+  private string defaultDesc;
   [Export] private string _displayName;
 
 
@@ -29,7 +30,9 @@ public partial class PetriDish : SimpleButton
     _resetButton?.OnClick += Reset;
     _resetButton?.Visible = false;
 
+    defaultDesc = _petriDesc != null ? _petriDesc.Text : string.Empty;
     GD.Seed("I love mushrooms".Hash());
+
   }
   private void OnMouseEnter()
   {
@@ -46,6 +49,7 @@ public partial class PetriDish : SimpleButton
     {
       Mutagen.DisplayCursorAspect(false);
     }
+    _petriDesc?.Text = defaultDesc;
   }
 
   public override void _GuiInput(InputEvent @event)
