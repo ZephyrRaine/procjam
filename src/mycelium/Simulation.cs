@@ -85,6 +85,20 @@ public partial class Simulation : Node
 
   SpeciesParams[] _species;
 
+  public void ModifySpecie(SpecieModifier modifier, int index)
+  {
+    if (index < 0 || index >= _species.Length)
+      return;
+
+    float speed = _species[index].MoveSpeed;
+    _species[index].MoveSpeed = Math.Clamp(speed + modifier.GrowthSpeed, 20f, 100f);
+    float ratio = speed / _species[index].MoveSpeed;
+    _species[index].Life *= ratio;
+
+    _species[index].ErraticMoveIntensity = Math.Clamp(_species[index].ErraticMoveIntensity, 0f, 10f);
+    _species[index].SensorOffsetDst = Math.Clamp(_species[index].SensorOffsetDst + modifier.Thickness, 5f, 50f);
+  }
+
   public struct DiffusionParams
   {
     public int Width;
@@ -167,7 +181,6 @@ public partial class Simulation : Node
   }
 
   [Export] public FoodSettings FoodSettings = new();
-  [Export] public TextureRect TextureRect { get; set; }
   [Export] public Viewport Viewport;
   [Export] public Camera2D Camera;
   [Export] public MeshInstance3D MeshInstance;
@@ -191,6 +204,9 @@ public partial class Simulation : Node
   private float _min_scale;
   private readonly FoodManager _foodManager = new();
   private int _index = 0;
+
+  private bool _isRunning;
+  public bool IsRunning => _isRunning;
 
   private Texture2Drd _texture;
 
@@ -224,8 +240,9 @@ public partial class Simulation : Node
       GRight = 0f,
       BRight = 0f
     };
-    InitCompute();
-    InitDisplay();
+    // launch via ui button
+    //InitCompute();
+    //InitDisplay();
     FmodGameManager.Instance.PlayEvent("event:/music");
     FmodGameManager.Instance.SetBusVolume("bus:/", 0.3f);
   }
@@ -287,10 +304,13 @@ public partial class Simulation : Node
 
   public override void _Process(double delta)
   {
-    CheckMouseInteraction();
-    StepSimulation(delta);
-    PrintDebug();
-    _texture.TextureRdRid = _texture1;
+    if (_isRunning)
+    {
+      CheckMouseInteraction();
+      StepSimulation(delta);
+      PrintDebug();
+      _texture.TextureRdRid = _texture1;
+    }
   }
 
   public void StepSimulation(double delta)
@@ -362,7 +382,14 @@ public partial class Simulation : Node
   {
     InitCompute();
     InitDisplay();
+    _isRunning = true;
   }
+
+  public void StopSimulation()
+  {
+    _isRunning = false;
+  }
+
 
   //###############################################################################
   //# Everything after this point is designed to run on our rendering thread.

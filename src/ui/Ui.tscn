@@ -1,12 +1,28 @@
 [gd_scene format=3 uid="uid://h37k6bpjxsjv"]
 
 [ext_resource type="Script" uid="uid://bly12188k461w" path="res://src/ui/ui.cs" id="1_o8hu8"]
+[ext_resource type="Texture2D" uid="uid://doogyql8fvx7o" path="res://assets/sprites/lense_closed.png" id="2_3w438"]
 [ext_resource type="Texture2D" uid="uid://dyacpbm8qwoyr" path="res://assets/sprites/bg.png" id="2_x84pg"]
 [ext_resource type="Texture2D" uid="uid://bok730u0fuwdr" path="res://assets/sprites/lense.png" id="3_85ym3"]
+[ext_resource type="Texture2D" uid="uid://bbw7hw47whxu" path="res://assets/sprites/eprouvette_liquide.png" id="3_p3yy4"]
+[ext_resource type="Script" uid="uid://bykdjq6pytsor" path="res://src/ui/Mutagen.cs" id="3_ry017"]
 [ext_resource type="Texture2D" uid="uid://8ff7g1fl0n08" path="res://assets/sprites/screen.png" id="4_lynp2"]
+[ext_resource type="Texture2D" uid="uid://cdetnihi0lr41" path="res://assets/sprites/eprouvette.png" id="4_ry017"]
 [ext_resource type="LabelSettings" uid="uid://quljkf70u1ji" path="res://src/ui/labelSettings.tres" id="5_fymwn"]
+[ext_resource type="Resource" uid="uid://did8q3ejndcn3" path="res://assets/specieModifiers/capsaicin.tres" id="6_poubr"]
+[ext_resource type="Texture2D" uid="uid://4lxr8g2sbqf0" path="res://assets/sprites/screen2_play_pause.png" id="6_x84pg"]
+[ext_resource type="Resource" uid="uid://bmexb4rjraims" path="res://assets/specieModifiers/muscimol.tres" id="7_hgtm3"]
+[ext_resource type="Script" uid="uid://bngl4gr6k83x7" path="res://src/ui/SimpleButton.cs" id="7_lynp2"]
+[ext_resource type="Texture2D" uid="uid://c6el3rv3d8xul" path="res://assets/sprites/screen2_play_pause_hover.png" id="8_fymwn"]
+[ext_resource type="Resource" uid="uid://cf6lo0og4rtes" path="res://assets/specieModifiers/betaglucans.tres" id="8_hgtm3"]
+[ext_resource type="Texture2D" uid="uid://cf8p05x31s265" path="res://assets/sprites/lense_closed_frame.png" id="8_poubr"]
+[ext_resource type="Texture2D" uid="uid://ctu0fanj11w2k" path="res://assets/sprites/petridish.png" id="9_fymwn"]
+[ext_resource type="Script" uid="uid://bcnubdqunwe2b" path="res://src/ui/PetriDish.cs" id="18_jhooq"]
 
-[node name="ui" type="Control" unique_id=1082687215 node_paths=PackedStringArray("_lensDisplay", "_zoomLabel")]
+[sub_resource type="CompressedTexture2D" id="CompressedTexture2D_qihvm"]
+load_path = "res://.godot/imported/eprouvette.png-40862624e3faaabe95f0c0a4fbdf78f3.ctex"
+
+[node name="ui" type="Control" unique_id=1082687215 node_paths=PackedStringArray("_lensDisplay", "_closedLensFrame", "_zoomLabel", "_playButton", "_mutagensRoot", "_petriDishes")]
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
@@ -15,7 +31,158 @@ grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("1_o8hu8")
 _lensDisplay = NodePath("bg/lens")
+_closedLensFrame = NodePath("lens_closed")
 _zoomLabel = NodePath("bg/Zoom/MarginContainer/zoomLabel")
+_playButton = NodePath("bg/launch-stop")
+_mutagensRoot = NodePath("lens_closed/mutagens/dragRoot")
+_petriDishes = [NodePath("bg/petridish"), NodePath("bg/petridish2"), NodePath("bg/petridish3")]
+
+[node name="lens_closed" type="TextureRect" parent="." unique_id=1346645394]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -514.0
+offset_top = -514.0
+offset_right = 514.0
+offset_bottom = 514.0
+grow_horizontal = 2
+grow_vertical = 2
+offset_transform_enabled = true
+texture = ExtResource("2_3w438")
+
+[node name="mutagens" type="Control" parent="lens_closed" unique_id=355229394]
+anchors_preset = 0
+offset_left = 545.0
+offset_top = 1030.0
+offset_right = 545.0
+offset_bottom = 1030.0
+offset_transform_enabled = true
+
+[node name="dragRoot" type="Control" parent="lens_closed/mutagens" unique_id=661399945]
+anchors_preset = 0
+
+[node name="mutagen" type="Control" parent="lens_closed/mutagens/dragRoot" unique_id=1787782291]
+anchors_preset = 0
+offset_left = 2.0
+offset_top = 7.0
+offset_right = 2.0
+offset_bottom = 7.0
+
+[node name="TextureRect" type="TextureRect" parent="lens_closed/mutagens/dragRoot/mutagen" unique_id=1552806356]
+modulate = Color(1, 0.07058824, 1, 1)
+layout_mode = 0
+offset_left = -125.0
+offset_top = -478.0
+offset_right = 131.0
+offset_bottom = 34.0
+texture = ExtResource("3_p3yy4")
+
+[node name="mutagen" type="NinePatchRect" parent="lens_closed/mutagens/dragRoot/mutagen" unique_id=566713706 node_paths=PackedStringArray("_label", "_colorTexture")]
+layout_mode = 1
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -125.0
+offset_top = -478.0
+offset_right = 131.0
+offset_bottom = 34.0
+grow_horizontal = 2
+mouse_filter = 0
+texture = ExtResource("4_ry017")
+region_rect = Rect2(0, 0, 256, 512)
+patch_margin_left = 10
+patch_margin_top = 10
+patch_margin_right = 10
+patch_margin_bottom = 10
+script = ExtResource("3_ry017")
+_modifier = ExtResource("6_poubr")
+_label = NodePath("../../../../../bg/Zoom/MarginContainer/zoomLabel")
+_colorTexture = NodePath("../TextureRect")
+_texture_default = ExtResource("4_ry017")
+_texture_hovered = ExtResource("4_ry017")
+
+[node name="mutagen2" type="Control" parent="lens_closed/mutagens/dragRoot" unique_id=1419314626]
+anchors_preset = 0
+offset_left = 238.0
+offset_top = 7.0
+offset_right = 238.0
+offset_bottom = 7.0
+
+[node name="TextureRect" type="TextureRect" parent="lens_closed/mutagens/dragRoot/mutagen2" unique_id=952867491]
+modulate = Color(1, 0.07058824, 1, 1)
+layout_mode = 0
+offset_left = -125.0
+offset_top = -478.0
+offset_right = 131.0
+offset_bottom = 34.0
+texture = ExtResource("3_p3yy4")
+
+[node name="mutagen" type="NinePatchRect" parent="lens_closed/mutagens/dragRoot/mutagen2" unique_id=897043049 node_paths=PackedStringArray("_label", "_colorTexture")]
+layout_mode = 1
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -125.0
+offset_top = -478.0
+offset_right = 131.0
+offset_bottom = 34.0
+grow_horizontal = 2
+mouse_filter = 0
+texture = SubResource("CompressedTexture2D_qihvm")
+region_rect = Rect2(0, 0, 256, 512)
+patch_margin_left = 10
+patch_margin_top = 10
+patch_margin_right = 10
+patch_margin_bottom = 10
+script = ExtResource("3_ry017")
+_modifier = ExtResource("7_hgtm3")
+_label = NodePath("../../../../../bg/Zoom/MarginContainer/zoomLabel")
+_colorTexture = NodePath("../TextureRect")
+_texture_default = ExtResource("4_ry017")
+_texture_hovered = ExtResource("4_ry017")
+
+[node name="mutagen3" type="Control" parent="lens_closed/mutagens/dragRoot" unique_id=283874533]
+anchors_preset = 0
+offset_left = 476.0
+offset_top = 7.0
+offset_right = 476.0
+offset_bottom = 7.0
+
+[node name="TextureRect" type="TextureRect" parent="lens_closed/mutagens/dragRoot/mutagen3" unique_id=56732414]
+modulate = Color(1, 0.07058824, 1, 1)
+layout_mode = 0
+offset_left = -125.0
+offset_top = -478.0
+offset_right = 131.0
+offset_bottom = 34.0
+texture = ExtResource("3_p3yy4")
+
+[node name="mutagen" type="NinePatchRect" parent="lens_closed/mutagens/dragRoot/mutagen3" unique_id=1183843612 node_paths=PackedStringArray("_label", "_colorTexture")]
+layout_mode = 1
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -125.0
+offset_top = -478.0
+offset_right = 131.0
+offset_bottom = 34.0
+grow_horizontal = 2
+mouse_filter = 0
+texture = ExtResource("4_ry017")
+region_rect = Rect2(0, 0, 256, 512)
+patch_margin_left = 10
+patch_margin_top = 10
+patch_margin_right = 10
+patch_margin_bottom = 10
+script = ExtResource("3_ry017")
+_modifier = ExtResource("8_hgtm3")
+_label = NodePath("../../../../../bg/Zoom/MarginContainer/zoomLabel")
+_colorTexture = NodePath("../TextureRect")
+_texture_default = ExtResource("4_ry017")
+_texture_hovered = ExtResource("4_ry017")
 
 [node name="bg" type="TextureRect" parent="." unique_id=64128652]
 layout_mode = 1
@@ -24,9 +191,12 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
+mouse_filter = 2
 texture = ExtResource("2_x84pg")
+stretch_mode = 3
 
 [node name="lens" type="TextureRect" parent="bg" unique_id=1542616514]
+visible = false
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -35,6 +205,23 @@ grow_horizontal = 2
 grow_vertical = 2
 offset_transform_enabled = true
 texture = ExtResource("3_85ym3")
+
+[node name="lens_frame" type="TextureRect" parent="bg" unique_id=367662131]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -514.0
+offset_top = -514.0
+offset_right = 514.0
+offset_bottom = 514.0
+grow_horizontal = 2
+grow_vertical = 2
+offset_transform_enabled = true
+mouse_filter = 2
+texture = ExtResource("8_poubr")
 
 [node name="Zoom" type="NinePatchRect" parent="bg" unique_id=56486752]
 layout_mode = 1
@@ -72,3 +259,253 @@ text = "zoom val."
 label_settings = ExtResource("5_fymwn")
 horizontal_alignment = 1
 vertical_alignment = 1
+
+[node name="launch-stop" type="NinePatchRect" parent="bg" unique_id=918072164]
+layout_mode = 1
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = 360.0
+offset_top = 51.0
+offset_right = 487.99915
+offset_bottom = 179.0
+grow_horizontal = 2
+mouse_filter = 0
+texture = ExtResource("6_x84pg")
+region_rect = Rect2(0, 0, 128, 128)
+patch_margin_left = 10
+patch_margin_top = 10
+patch_margin_right = 10
+patch_margin_bottom = 10
+script = ExtResource("7_lynp2")
+_texture_default = ExtResource("6_x84pg")
+_texture_hovered = ExtResource("8_fymwn")
+
+[node name="petridish" type="NinePatchRect" parent="bg" unique_id=351750005]
+layout_mode = 1
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -660.0
+offset_top = 23.0
+offset_right = -404.0
+offset_bottom = 215.0
+grow_horizontal = 2
+mouse_filter = 0
+texture = ExtResource("9_fymwn")
+region_rect = Rect2(0, 0, 256, 192)
+patch_margin_left = 10
+patch_margin_top = 10
+patch_margin_right = 10
+patch_margin_bottom = 10
+script = ExtResource("18_jhooq")
+_texture_default = ExtResource("9_fymwn")
+_texture_hovered = ExtResource("9_fymwn")
+
+[node name="petriname" type="NinePatchRect" parent="bg/petridish" unique_id=126474031]
+layout_mode = 1
+anchors_preset = 4
+anchor_top = 0.5
+anchor_bottom = 0.5
+offset_left = 20.0
+offset_top = 74.0
+offset_right = 190.0
+offset_bottom = 138.0
+grow_vertical = 2
+texture = ExtResource("4_lynp2")
+patch_margin_left = 9
+patch_margin_top = 9
+patch_margin_right = 9
+patch_margin_bottom = 9
+
+[node name="MarginContainer" type="MarginContainer" parent="bg/petridish/petriname" unique_id=1228938228]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/margin_left = 8
+theme_override_constants/margin_top = 8
+theme_override_constants/margin_right = 8
+theme_override_constants/margin_bottom = 8
+
+[node name="zoomLabel" type="Label" parent="bg/petridish/petriname/MarginContainer" unique_id=2121685931]
+layout_mode = 2
+text = "specie A"
+label_settings = ExtResource("5_fymwn")
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="petridish2" type="NinePatchRect" parent="bg" unique_id=343305556]
+layout_mode = 1
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -786.0
+offset_top = 298.0
+offset_right = -530.0
+offset_bottom = 490.0
+grow_horizontal = 2
+mouse_filter = 0
+texture = ExtResource("9_fymwn")
+region_rect = Rect2(0, 0, 256, 192)
+patch_margin_left = 10
+patch_margin_top = 10
+patch_margin_right = 10
+patch_margin_bottom = 10
+script = ExtResource("18_jhooq")
+_texture_default = ExtResource("9_fymwn")
+_texture_hovered = ExtResource("9_fymwn")
+
+[node name="petriname2" type="NinePatchRect" parent="bg/petridish2" unique_id=1159223943]
+layout_mode = 1
+anchors_preset = 4
+anchor_top = 0.5
+anchor_bottom = 0.5
+offset_left = 20.0
+offset_top = 74.0
+offset_right = 190.0
+offset_bottom = 138.0
+grow_vertical = 2
+texture = ExtResource("4_lynp2")
+patch_margin_left = 9
+patch_margin_top = 9
+patch_margin_right = 9
+patch_margin_bottom = 9
+
+[node name="MarginContainer" type="MarginContainer" parent="bg/petridish2/petriname2" unique_id=349787371]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/margin_left = 8
+theme_override_constants/margin_top = 8
+theme_override_constants/margin_right = 8
+theme_override_constants/margin_bottom = 8
+
+[node name="zoomLabel" type="Label" parent="bg/petridish2/petriname2/MarginContainer" unique_id=838696873]
+layout_mode = 2
+text = "specie B"
+label_settings = ExtResource("5_fymwn")
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="petridish3" type="NinePatchRect" parent="bg" unique_id=1116457216]
+layout_mode = 1
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -792.0
+offset_top = 576.0
+offset_right = -536.0
+offset_bottom = 768.0
+grow_horizontal = 2
+mouse_filter = 0
+texture = ExtResource("9_fymwn")
+region_rect = Rect2(0, 0, 256, 192)
+patch_margin_left = 10
+patch_margin_top = 10
+patch_margin_right = 10
+patch_margin_bottom = 10
+script = ExtResource("18_jhooq")
+_texture_default = ExtResource("9_fymwn")
+_texture_hovered = ExtResource("9_fymwn")
+
+[node name="petriname3" type="NinePatchRect" parent="bg/petridish3" unique_id=2049142331]
+layout_mode = 1
+anchors_preset = 4
+anchor_top = 0.5
+anchor_bottom = 0.5
+offset_left = 20.0
+offset_top = 74.0
+offset_right = 190.0
+offset_bottom = 138.0
+grow_vertical = 2
+texture = ExtResource("4_lynp2")
+patch_margin_left = 9
+patch_margin_top = 9
+patch_margin_right = 9
+patch_margin_bottom = 9
+
+[node name="MarginContainer" type="MarginContainer" parent="bg/petridish3/petriname3" unique_id=350862567]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/margin_left = 8
+theme_override_constants/margin_top = 8
+theme_override_constants/margin_right = 8
+theme_override_constants/margin_bottom = 8
+
+[node name="zoomLabel" type="Label" parent="bg/petridish3/petriname3/MarginContainer" unique_id=339276354]
+layout_mode = 2
+text = "specie C"
+label_settings = ExtResource("5_fymwn")
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="petridish4" type="NinePatchRect" parent="bg" unique_id=1583717372]
+layout_mode = 1
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -585.0
+offset_top = 870.0
+offset_right = -457.00092
+offset_bottom = 998.0
+grow_horizontal = 2
+mouse_filter = 0
+texture = ExtResource("9_fymwn")
+region_rect = Rect2(0, 0, 256, 192)
+patch_margin_left = 10
+patch_margin_top = 10
+patch_margin_right = 10
+patch_margin_bottom = 10
+script = ExtResource("7_lynp2")
+_texture_default = ExtResource("9_fymwn")
+_texture_hovered = ExtResource("9_fymwn")
+
+[node name="petriname4" type="NinePatchRect" parent="bg/petridish4" unique_id=890354243]
+layout_mode = 1
+anchors_preset = 4
+anchor_top = 0.5
+anchor_bottom = 0.5
+offset_left = -22.0
+offset_top = 45.0
+offset_right = 148.0
+offset_bottom = 109.0
+grow_vertical = 2
+texture = ExtResource("4_lynp2")
+patch_margin_left = 9
+patch_margin_top = 9
+patch_margin_right = 9
+patch_margin_bottom = 9
+
+[node name="MarginContainer" type="MarginContainer" parent="bg/petridish4/petriname4" unique_id=1733318693]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/margin_left = 8
+theme_override_constants/margin_top = 8
+theme_override_constants/margin_right = 8
+theme_override_constants/margin_bottom = 8
+
+[node name="zoomLabel" type="Label" parent="bg/petridish4/petriname4/MarginContainer" unique_id=1816986474]
+layout_mode = 2
+text = "food"
+label_settings = ExtResource("5_fymwn")
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="mutagens" type="TextureRect" parent="." unique_id=1258178591]
+layout_mode = 0
+offset_right = 40.0
+offset_bottom = 40.0

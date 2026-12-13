@@ -10,11 +10,14 @@ public partial class Simulation : Node
   }
   public override void _Input(InputEvent @event)
   {
+    if (!IsRunning)
+    {
+      return;
+    }
+
     // Mouse in viewport coordinates.
     if (@event is InputEventMouseButton eventMouseButton && eventMouseButton.Pressed)
     {
-
-
       if (eventMouseButton.ButtonIndex is not MouseButton.Left and not MouseButton.Right and not MouseButton.Middle)
       {
         return;

@@ -121,7 +121,6 @@ render_target_update_mode = 4
 script = ExtResource("3_8sytk")
 
 [node name="FinalDisplay" type="CanvasLayer" parent="." unique_id=144433682]
-visible = false
 
 [node name="ColorRect" type="ColorRect" parent="FinalDisplay" unique_id=274617684]
 material = SubResource("ShaderMaterial_vf5ss")
@@ -138,6 +137,7 @@ grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
 
-[node name="ui" parent="FinalDisplay" unique_id=1082687215 node_paths=PackedStringArray("_cameraController") instance=ExtResource("5_x3gab")]
+[node name="ui" parent="FinalDisplay" unique_id=1082687215 node_paths=PackedStringArray("_cameraController", "_simulation") instance=ExtResource("5_x3gab")]
 mouse_filter = 2
 _cameraController = NodePath("../../3dView")
+_simulation = NodePath("../..")

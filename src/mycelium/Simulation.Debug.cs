@@ -193,7 +193,7 @@ public partial class Simulation : Node
     }
   }
 
-  private void SetDebugPostProcess(bool b)
+  public void SetDebugPostProcess(bool b)
   {
     View2D.ProcessMode = b ? ProcessModeEnum.Disabled : ProcessModeEnum.Inherit;
     View2D.Visible = !b;

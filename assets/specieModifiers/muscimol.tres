@@ -1,0 +1,9 @@
+[gd_resource type="Resource" script_class="SpecieModifier" format=3 uid="uid://bmexb4rjraims"]
+
+[ext_resource type="Script" uid="uid://co1c4do4rju7c" path="res://src/ui/SpecieModifier.cs" id="1_cgq8i"]
+
+[resource]
+script = ExtResource("1_cgq8i")
+DisplayName = "muscimol"
+DisplayColor = Color(0.9053126, 0.34319884, 0.8439565, 1)
+GrowthInstability = 1.0

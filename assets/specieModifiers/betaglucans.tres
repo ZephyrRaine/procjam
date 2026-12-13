@@ -1,0 +1,9 @@
+[gd_resource type="Resource" script_class="SpecieModifier" format=3 uid="uid://cf6lo0og4rtes"]
+
+[ext_resource type="Script" uid="uid://co1c4do4rju7c" path="res://src/ui/SpecieModifier.cs" id="1_dqt60"]
+
+[resource]
+script = ExtResource("1_dqt60")
+DisplayName = " β-glucans"
+DisplayColor = Color(0.37960762, 0.6094415, 0.9558558, 1)
+GrowthSpeed = 10.0

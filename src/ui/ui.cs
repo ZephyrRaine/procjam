@@ -7,22 +7,101 @@ public partial class ui : Node
 {
 
 	[Export] Control _lensDisplay;
+	[Export] Control _closedLensFrame;
 	[Export] Label _zoomLabel;
 	float _zoom;
 	[Export] CameraController _cameraController;
+	[Export] Simulation _simulation;
+	[Export] SimpleButton _playButton;
+	[Export] Control _mutagensRoot;
+	[Export] PetriDish[] _petriDishes;
+
+	int selectedMutagen = -1;
+	int scrollIndex = 0;
 
 	public override void _Ready()
 	{
+		if (_simulation != null)
+		{
+			if (_playButton != null)
+			{
+				_playButton.OnClick += PlayPauseSimulation;
+				_simulation.SetDebugPostProcess(true);
+				scrollIndex = _mutagensRoot.GetChildCount() / 2;
+			}
+		}
 	}
 
 	public override void _Process(double delta)
 	{
-		float newZoom = _cameraController.ZoomLevel / 10f;
-		if (Math.Abs(_zoom - newZoom) > 1)
+		ZoomDisplay(delta);
+		ScrollDisplay(delta);
+	}
+
+	void ZoomDisplay(double delta)
+	{
+		if (_cameraController == null || !_simulation.IsRunning)
 		{
-			_zoom += (float)delta * 10f * (_zoom > newZoom ? -1f : 1f);
+			return;
+		}
+
+		var newZoom = _cameraController.ZoomLevel / 10f;
+		var diffAbs = Math.Abs(_zoom - newZoom);
+		if (diffAbs > 0.1f)
+		{
+			_zoom += (float)delta * Math.Max(2f, diffAbs * 5f) * (_zoom > newZoom ? -1f : 1f);
 			_lensDisplay.SetOffsetTransformRotation(_zoom);
 			_zoomLabel.Text = _zoom.ToString("F3");
 		}
+	}
+	void ScrollDisplay(double delta)
+	{
+		if (_simulation != null && _simulation.IsRunning)
+		{
+			return;
+		}
+
+		if (Input.IsActionJustPressed("zoom_in"))
+		{
+			scrollIndex++;
+		}
+		else if (Input.IsActionJustPressed("zoom_out"))
+		{
+			scrollIndex--;
+		}
+		scrollIndex = Math.Clamp(scrollIndex, 0, _mutagensRoot.GetChildCount() - 1);
+		Vector2 lerp = _mutagensRoot.Position.Lerp(new Vector2(-238f * scrollIndex, 0f), (float)delta * 10f);
+		_mutagensRoot.SetPosition(lerp);
+
+	}
+
+	void PlayPauseSimulation()
+	{
+		if (_simulation.IsRunning)
+		{
+			_simulation.StopSimulation();
+			SetDisplayState(false);
+		}
+		else
+		{
+			for (int i = 0; i < _petriDishes.Length; i++)
+			{
+				foreach (var modifier in _petriDishes[i].Modifiers)
+				{
+					_simulation.ModifySpecie(modifier, i);
+				}
+			}
+			_simulation.ResetSimulation();
+			SetDisplayState(true);
+			scrollIndex = _mutagensRoot.GetChildCount() / 2;
+		}
+	}
+
+	void SetDisplayState(bool isSimulationOn)
+	{
+		_closedLensFrame.Visible = !isSimulationOn;
+		_lensDisplay.Visible = isSimulationOn;
+		_playButton.ShowVariation(isSimulationOn ? 1 : 0);
+		_zoomLabel.Text = "...";
 	}
 }
