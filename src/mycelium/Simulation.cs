@@ -45,6 +45,7 @@ public partial class Simulation : Node
     public uint ColorFlag;
     [Range<int>(0, 32, 1)]
     public uint TrailPref;
+    public bool Hunter;
   };
 
 
@@ -147,6 +148,7 @@ public partial class Simulation : Node
         TurnSpeed = 6f,
         TrailWeight = 10f,
         ColorFlag = flagHelper(i == 0, i == 1, i == 2, true),
+        Hunter = i == 0,
       };
     }
     species[0].TrailPref = trailHelper(new Vector4(0.25f, 1, 0.25f, 0));

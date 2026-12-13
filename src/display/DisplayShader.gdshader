@@ -3,6 +3,17 @@ render_mode blend_mix;
 
 uniform sampler2D trailMap;
 uniform sampler2D environmentMap;
+const vec4 species_colors[3] = { vec4(1.0, 0.0, 0.0, 1.0), vec4(0.0, 1.0, 0.0, 1.0), vec4(0.0, 0.0, 1.0, 1.0) };
+
+const vec4 FOOD_COLOR = vec4(0.0, 1.0, 0.0, 0.5);
+
+vec4 trail_to_color(vec4 trail)
+{
+  return trail.x * flag_to_vec4(species_params[0].color_flag)
+       + trail.y * flag_to_vec4(species_params[1].color_flag)
+       + trail.z * flag_to_vec4(species_params[2].color_flag)
+       + trail.w * FOOD_COLOR;
+}
 
 // https://godotshaders.com/shader/sub-pixel-accurate-pixel-sprite-filtering/
 // *** Sub-pixel Accurate Pixel-Sprite Filtering ***
@@ -18,12 +29,12 @@ uniform sampler2D environmentMap;
 // result will be identical to point-filtering.
 //
 // Possible Issues:
-// - If a sprite has non-integer coordinates (this can be caused by using 
-//   the "centered" option), or by manually moving it to a non-integer 
+// - If a sprite has non-integer coordinates (this can be caused by using
+//   the "centered" option), or by manually moving it to a non-integer
 //   coordinate, it will appear more blurry than without filtering.
 //   This is simply an effect of the algorithm.
 // - There is still aliasing on the outermost edges of the sprite.
-//   This cannot be solved within the fragment shader. It is due to lack of 
+//   This cannot be solved within the fragment shader. It is due to lack of
 //   real anti-aliasing in the rasterizer.
 
 
@@ -51,7 +62,7 @@ void fragment() {
 	vec2 uv_factor = clamp(uv_pixel - edge + 0.5, 0.0, 1.0);
 
 	uv = (mix(uv_pixel_src - 1.0, uv_pixel_src, uv_factor) + 0.5) * TEXTURE_PIXEL_SIZE;
-	vec4 trailMapColor = max(vec4(0.659, 0.541, 0.369, 1.0), raw_colors) * texture(trailMap, uv).rgba * trail_map_weight;
+	vec4 trailMapColor = max(vec4(0.659, 0.541, 0.369, 1.0), raw_colors) * trail_to_color(texture(trailMap, uv)) * trail_map_weight;
 	vec4 environmentMapColor = max(vec4(0.467, 0.259, 0.318, 1.0), raw_colors) * texture(environmentMap, uv).rgba * environment_map_weight;
 	// now we can use the uv as always...
 	COLOR = 1.0 - ((1.0 - trailMapColor) * (1.0 - environmentMapColor));

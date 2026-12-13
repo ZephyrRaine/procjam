@@ -1,8 +1,8 @@
 const float TAU = 6.28318530718;
 const float PI = 3.14159265359;
 const int MAX_SPECIES = 3;
+const vec4 FOOD_COLOR = vec4(0.0, 1.0, 0.0, 0.5);
 // HUNT TEST
-const bool BOTH_HUNT = true; // false: red hunts blue / true: both hunt each other
 const float TARGET_MEMORY = 10.0;  // seconds after which a nest's last bite is forgotten
 
 
@@ -17,6 +17,7 @@ struct SpecieParams {
     float trail_weight;
     uint color_flag;
     uint trail_pref;
+    bool hunter;
 };
 
 struct AgentParams {

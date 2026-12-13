@@ -99,8 +99,7 @@ void main() {
       Food f = food_buffer.data[i];
       if(length(vec2(x,y) - vec2(f.x, f.y)) < params_buffer.params.foodRadius)
       {
-        newVal.g = 1.0;
-        newVal.a = 0.5;
+        newVal.w = 1.0;
       }
     }
 

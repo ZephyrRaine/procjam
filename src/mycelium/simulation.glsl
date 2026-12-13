@@ -161,6 +161,14 @@ vec4 flag_to_vec4(uint flag)
   return color;
 }
 
+vec4 trail_to_color(vec4 trail)
+{
+  return trail.x * flag_to_vec4(species_params[0].color_flag)
+       + trail.y * flag_to_vec4(species_params[1].color_flag)
+       + trail.z * flag_to_vec4(species_params[2].color_flag)
+       + trail.w * FOOD_COLOR;
+}
+
 // The code we want to execute in each invocation
 void main()
 {
@@ -197,9 +205,9 @@ void main()
 
     vec4 trail_pref  = parseCombinedColor(specie_params.trail_pref) * 2 - 1;
 
-    float weightForward = dot(colorWeightForward,trail_pref);
-    float weightLeft = dot(colorWeightLeft,trail_pref);
-    float weightRight = dot(colorWeightRight,trail_pref);
+    float weightForward = dot(trail_to_color(colorWeightForward),trail_pref);
+    float weightLeft = dot(trail_to_color(colorWeightLeft),trail_pref);
+    float weightRight = dot(trail_to_color(colorWeightRight),trail_pref);
 
     float randomSteerStrength = rand()  * specie_params.erratic_move_intensity;
 
@@ -274,36 +282,38 @@ void main()
     {
         uint cell = getCellIdx(newPos);
         // starts as what is on the cell; the rules below change it, and it is written once at the end
-        vec4 new_color = sampleTrailMap(ivec2(newPos.x, newPos.y));
+        vec4 new_trail = sampleTrailMap(ivec2(newPos.x, newPos.y));
 
         // HUNT TEST
-        bool is_red = agent.specie == 0u;
-        bool is_blue = agent.specie == 2u;
-        float own   = is_red ? new_color.r : new_color.b;
-        float enemy = is_red ? new_color.b : new_color.r;
+        int own_channel = int(agent.specie);
+        vec4 others = vec4(1.0, 1.0, 1.0, 0.0);
+        others[own_channel] = 0.0;
+        vec4 hunters = vec4(float(species_params[0].hunter), float(species_params[1].hunter), float(species_params[2].hunter), 0.0);
+        vec4 enemy_mask = specie_params.hunter ? others : others * hunters;
+
+        float own = new_trail[own_channel];
+        float enemy = dot(new_trail, enemy_mask);
 
         if (enemy > own)
         {
             agent.life -= 20 * params.delta;
         }
-        // hunter: eats the other trail first
-        if (is_red || BOTH_HUNT)
+        if (specie_params.hunter && enemy > 0.0)
         {
-            float eaten = min(enemy, specie_params.trail_weight * params.delta );
-            if (is_red) new_color.b -= eaten; else new_color.r -= eaten;
-            enemy -= eaten;
+            float bite = min(enemy, specie_params.trail_weight * params.delta);
+            vec4 bite_strength = new_trail / enemy;
+            new_trail -= enemy_mask * (bite * bite_strength);
 
             // tell the nest where this bite happened
-            int nest_index = eaten > 0.0 ? food_index_from_id(agent.food_id) : -1;
+            int nest_index = food_index_from_id(agent.food_id);
             if (nest_index >= 0)
             {
                 food_buffer[nest_index].nest[agent.specie].swarm_cell = int(cell);
                 food_buffer[nest_index].nest[agent.specie].swarm_time = params.time;
             }
         }
-        vec4 color = flag_to_vec4(specie_params.color_flag);
-        new_color = min(new_color + color * params.delta * specie_params.trail_weight, 1);
-        imageStore(trailMapWrite_buffer, ivec2(newPos.x, newPos.y), new_color);
+        new_trail[own_channel] = min(new_trail[own_channel] + params.delta * specie_params.trail_weight, 1.0);
+        imageStore(trailMapWrite_buffer, ivec2(newPos.x, newPos.y), new_trail);
     }
 
     agent.x = newPos.x;
