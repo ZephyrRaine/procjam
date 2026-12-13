@@ -1,0 +1,14 @@
+[remap]
+
+importer="glsl"
+type="RDShaderFile"
+uid="uid://condlp6r5g7ec"
+path="res://.godot/imported/foodspawn.glsl-0b22ef297f51da1d7f3dd1d80379f79d.res"
+
+[deps]
+
+source_file="res://src/mycelium/foodspawn.glsl"
+dest_files=["res://.godot/imported/foodspawn.glsl-0b22ef297f51da1d7f3dd1d80379f79d.res"]
+
+[params]
+
