@@ -161,6 +161,7 @@ public partial class Simulation : Node
       CamY = (int)(height / 2.0),
       CamWidth = 100,
       CamHeight = 100,
+      FoodRadius = FoodSettings.Radius,
     };
   }
   private SpeciesParams[] GetDefaultSpecies()

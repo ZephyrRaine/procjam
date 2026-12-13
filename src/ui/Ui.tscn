@@ -7,7 +7,7 @@
 [ext_resource type="Texture2D" uid="uid://bbw7hw47whxu" path="res://assets/sprites/eprouvette_liquide.png" id="3_p3yy4"]
 [ext_resource type="Script" uid="uid://bykdjq6pytsor" path="res://src/ui/Mutagen.cs" id="3_ry017"]
 [ext_resource type="Texture2D" uid="uid://8ff7g1fl0n08" path="res://assets/sprites/screen.png" id="4_lynp2"]
-[ext_resource type="Texture2D" uid="uid://cdetnihi0lr41" path="res://assets/sprites/eprouvette.png" id="4_ry017"]
+[ext_resource type="Texture2D" uid="uid://d27wa0raob6j4" path="res://assets/sprites/eprouvette.png" id="4_ry017"]
 [ext_resource type="LabelSettings" uid="uid://quljkf70u1ji" path="res://src/ui/labelSettings.tres" id="5_fymwn"]
 [ext_resource type="Resource" uid="uid://did8q3ejndcn3" path="res://assets/specieModifiers/capsaicin.tres" id="6_poubr"]
 [ext_resource type="Texture2D" uid="uid://4lxr8g2sbqf0" path="res://assets/sprites/screen2_play_pause.png" id="6_x84pg"]
@@ -35,7 +35,7 @@ _closedLensFrame = NodePath("lens_closed")
 _zoomLabel = NodePath("bg/Zoom/MarginContainer/zoomLabel")
 _playButton = NodePath("bg/launch-stop")
 _mutagensRoot = NodePath("lens_closed/mutagens/dragRoot")
-_petriDishes = [NodePath("bg/petridish"), NodePath("bg/petridish2"), NodePath("bg/petridish3")]
+_petriDishes = [NodePath("bg/petridish"), NodePath("bg/petridish2"), NodePath("bg/petridish3"), NodePath("bg/petridish4")]
 
 [node name="lens_closed" type="TextureRect" parent="." unique_id=1346645394]
 layout_mode = 1
@@ -466,7 +466,8 @@ patch_margin_left = 10
 patch_margin_top = 10
 patch_margin_right = 10
 patch_margin_bottom = 10
-script = ExtResource("7_lynp2")
+script = ExtResource("18_jhooq")
+isFood = true
 _texture_default = ExtResource("9_fymwn")
 _texture_hovered = ExtResource("9_fymwn")
 

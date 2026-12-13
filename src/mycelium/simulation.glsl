@@ -3,6 +3,9 @@
 
 #include "common.glsl.include"
 
+const vec4 FOOD_COLOR = vec4(0.0, 0, 0.0, 1);
+
+
 layout(local_size_x = 256, local_size_y = 1, local_size_z = 1) in;
 
 // A binding to the buffer we create in our script

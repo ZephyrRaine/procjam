@@ -5,7 +5,8 @@ uniform sampler2D trailMap;
 uniform sampler2D environmentMap;
 const vec4 species_colors[3] = { vec4(1.0, 0.0, 0.0, 1.0), vec4(0.0, 1.0, 0.0, 1.0), vec4(0.0, 0.0, 1.0, 1.0) };
 
-const vec4 FOOD_COLOR = vec4(0.0, 1.0, 0.0, 0.5);
+// const vec4 FOOD_COLOR = vec4(0.0, 1.0, 0.0, 0.5);
+const vec4 FOOD_COLOR = vec4(0.0, 0, 0.0, 1);
 
 vec4 trail_to_color(vec4 trail)
 {

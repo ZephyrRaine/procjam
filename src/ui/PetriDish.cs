@@ -12,6 +12,8 @@ public partial class PetriDish : SimpleButton
   public static PetriDish Selected;
   public int specie_id;
 
+  [Export] public bool isFood = false;
+
 
   public override void _Ready()
   {

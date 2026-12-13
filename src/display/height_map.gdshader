@@ -28,7 +28,7 @@ const vec4 species3[5] = vec4[5](
 	vec4(0.325, 1.000, 0.886, 1.0)  // #53ffe2
 );
 
-const vec4 FOOD_COLOR = vec4(0.0, 1.0, 0.0, 0.5);
+const vec4 FOOD_COLOR = vec4(0.0, 0, 0.0, 1);
 
 // Some useful functions
 vec3 mod289(vec3 x) { return x - floor(x * (1.0 / 289.0)) * 289.0; }

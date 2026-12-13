@@ -58,12 +58,23 @@ public partial class Simulation : Node
       {
         if (PetriDish.Selected != null)
         {
-          var specie_id = PetriDish.Selected.specie_id;
-          var spawn = new SpawnNest() { Position = mousePos, NumAgents = FoodSettings.StartAgents, SpeciesIndex = (uint)specie_id, Infinite = false };
-          _foodManager.TryAddAt(spawn.Position, spawn.NumAgents, spawn.Infinite, spawn.SpeciesIndex);
+          if (PetriDish.Selected.isFood)
+          {
+            _foodManager.TryAddAt(mousePos);
+          }
+          else
+          {
+            var specie_id = PetriDish.Selected.specie_id;
+            var spawn = new SpawnNest() { Position = mousePos, NumAgents = FoodSettings.StartAgents, SpeciesIndex = (uint)specie_id, Infinite = false };
+            _foodManager.TryAddAt(spawn.Position, spawn.NumAgents, spawn.Infinite, spawn.SpeciesIndex);
+          }
           PetriDish.Selected = null;
           Mutagen.DisplayCursorAspect(false);
         }
+      }
+      else if (eventMouseButton.ButtonIndex == MouseButton.Right)
+      {
+        _foodManager.RemoveAt(mousePos);
       }
 
       // if (eventMouseButton.ButtonIndex == MouseButton.Right)
