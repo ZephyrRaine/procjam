@@ -4,7 +4,7 @@
 
 [resource]
 script = ExtResource("1_hk41b")
-DisplayName = "Wolfbane"
+DisplayName = "wolfbane"
 DisplayColor = Color(0.3649829, 0.28385416, 0.8371071, 1)
 GrowthInstability = 1.0
 Repulsive = true
