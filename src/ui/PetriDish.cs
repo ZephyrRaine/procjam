@@ -1,6 +1,8 @@
 namespace PROCJAM;
 
 using System;
+using System.Linq;
+using System.Net.Mail;
 using Godot;
 
 public partial class PetriDish : SimpleButton
@@ -15,6 +17,8 @@ public partial class PetriDish : SimpleButton
   [Export] public bool isFood = false;
   [Export] private Control _dropRoot;
   [Export] private SimpleButton _resetButton;
+  [Export] private Label _petriDesc;
+  [Export] private string _displayName;
 
 
   public override void _Ready()
@@ -33,7 +37,7 @@ public partial class PetriDish : SimpleButton
     {
       Mutagen.DisplayCursorAspect(true);
     }
-
+    ShowDesc();
   }
 
   private void OnMouseExit()
@@ -63,6 +67,7 @@ public partial class PetriDish : SimpleButton
           Mutagen.Selected = null;
           Mutagen.DisplayCursorAspect(false);
           _resetButton?.Visible = true;
+          ShowDesc();
         }
       }
       else
@@ -85,5 +90,26 @@ public partial class PetriDish : SimpleButton
       }
     }
     _resetButton?.Visible = false;
+    ShowDesc();
+  }
+
+  private void ShowDesc()
+  {
+    if (_petriDesc != null)
+    {
+      _petriDesc.Text = $"{_displayName}\n\n";
+      Dictionary<string, int> modCounts = new Dictionary<string, int>();
+      foreach (var m in Modifiers)
+      {
+        if (modCounts.ContainsKey(m.DisplayName))
+          modCounts[m.DisplayName]++;
+        else
+          modCounts.Add(m.DisplayName, 1);
+      }
+      foreach (var pair in modCounts)
+      {
+        _petriDesc.Text += $"{pair.Key}\n____{pair.Value} cc\n\n";
+      }
+    }
   }
 }
