@@ -4,6 +4,8 @@ using Godot;
 
 public partial class Simulation : Node
 {
+
+  [Export] public Camera3D Camera3D;
   public void CheckMouseInteraction()
   {
 
@@ -24,8 +26,35 @@ public partial class Simulation : Node
       }
       var view_port_size = SubViewPort2d.GetVisibleRect().Size;
 
-      var mousePos = ((eventMouseButton.Position - new Vector2(view_port_size.X / 2.0f, view_port_size.Y / 2.0f)) / (Camera.Zoom)) + Camera.Position;
-      mousePos += new Vector2(_simulationParams.Width * 0.5f, _simulationParams.Height * 0.5f);
+      Vector2 mousePos;
+      if (!_debugPostProcess)
+      {
+        mousePos = ((eventMouseButton.Position - new Vector2(view_port_size.X / 2.0f, view_port_size.Y / 2.0f)) / (Camera.Zoom)) + Camera.Position;
+        mousePos += new Vector2(_simulationParams.Width * 0.5f, _simulationParams.Height * 0.5f);
+
+      }
+      else
+      {
+        var local = Camera3D.GetViewport().GetMousePosition();
+        var origin = Camera3D.ProjectRayOrigin(local);
+        var direction = Camera3D.ProjectRayNormal(local);
+
+        var p = new Plane(Vector3.Up, 0.1f * 0.5f);
+        var v = p.IntersectsRay(origin, direction);
+
+        if (!v.HasValue)
+        {
+          return;
+        }
+        var center = MeshInstance.ToLocal(v.Value)
+          / MeshInstance.GetAabb().Size + new Vector3(0.5f, 0.5f, 0.5f);
+        if (center.X < 0 || center.X > 1 || center.Z < 0 || center.Z > 1)
+        {
+          return;
+        }
+        mousePos = new Vector2(center.X * _simulationParams.Width, center.Z * _simulationParams.Height);
+      }
+
 
       if (eventMouseButton.ButtonIndex == MouseButton.Right)
       {

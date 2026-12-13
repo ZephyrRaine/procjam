@@ -195,6 +195,7 @@ public partial class Simulation : Node
 
   public void SetDebugPostProcess(bool b)
   {
+    _debugPostProcess = b;
     View2D.ProcessMode = b ? ProcessModeEnum.Disabled : ProcessModeEnum.Inherit;
     View2D.Visible = !b;
     View2D.MouseFilter = b ? Control.MouseFilterEnum.Ignore : Control.MouseFilterEnum.Stop;
