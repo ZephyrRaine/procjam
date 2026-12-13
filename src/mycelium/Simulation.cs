@@ -106,6 +106,27 @@ public partial class Simulation : Node
     {
       _species[index].Hunter = true;
     }
+    float hate_if_eq_index(int i, Vector4 original) => (i == index) ? -1 : original[i];
+    float hate_if_not_index(int i, Vector4 original) => (i != index) ? -1 : original[i];
+    if (modifier.Repulsive)
+    {
+      for (var i = 0; i < 3; i++)
+      {
+        var original = parseCombinedColor(_species[i].TrailPref) * 2 - Vector4.One;
+        Vector4 trailPref;
+        if (i != index)
+        {
+          // all the other species hates your color.
+          trailPref = new Vector4(hate_if_eq_index(0, original), hate_if_eq_index(1, original), hate_if_eq_index(2, original), original.W);
+        }
+        else
+        {
+          // You hate all the color that are not your own.
+          trailPref = new Vector4(hate_if_not_index(0, original), hate_if_not_index(1, original), hate_if_not_index(2, original), original.W);
+        }
+        _species[i].TrailPref = trailHelper(trailPref);
+      }
+    }
 
   }
 
@@ -190,9 +211,9 @@ public partial class Simulation : Node
         Hunter = false,
       };
     }
-    species[0].TrailPref = trailHelper(new Vector4(0.05f, -1, 0.05f, 0.2f));
-    species[1].TrailPref = trailHelper(new Vector4(-1, 0.05f, -1, 0.2f));
-    species[2].TrailPref = trailHelper(new Vector4(0.05f, -1, 0.05f, 0.2f));
+    species[0].TrailPref = trailHelper(new Vector4(0.05f, 0, 0, 0.2f));
+    species[1].TrailPref = trailHelper(new Vector4(0, 0.05f, 0, 0.2f));
+    species[2].TrailPref = trailHelper(new Vector4(0, 0, 0.05f, 0.2f));
     return species;
   }
 

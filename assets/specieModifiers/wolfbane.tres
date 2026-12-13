@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="SpecieModifier" format=3 uid="uid://d4hr1a4frh3n"]
+
+[ext_resource type="Script" uid="uid://co1c4do4rju7c" path="res://src/ui/SpecieModifier.cs" id="1_hk41b"]
+
+[resource]
+script = ExtResource("1_hk41b")
+DisplayName = "Wolfbane"
+DisplayColor = Color(0.3649829, 0.28385416, 0.8371071, 1)
+GrowthInstability = 1.0
+Repulsive = true
