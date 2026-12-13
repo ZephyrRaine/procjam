@@ -10,9 +10,9 @@ const vec4 FOOD_COLOR = vec4(0.0, 1.0, 0.0, 0.5);
 vec4 trail_to_color(vec4 trail)
 {
   return trail.x * species_colors[0]
-       + trail.y * species_colors[1]
-       + trail.z * species_colors[2]
-       + trail.w * FOOD_COLOR;
+	   + trail.y * species_colors[1]
+	   + trail.z * species_colors[2]
+	   + trail.w * FOOD_COLOR;
 }
 
 // https://godotshaders.com/shader/sub-pixel-accurate-pixel-sprite-filtering/

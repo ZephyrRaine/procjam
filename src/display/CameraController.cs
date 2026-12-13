@@ -34,7 +34,6 @@ public partial class CameraController : Control
       // 	position += (-right * event.relative.x + up * event.relative.y) * pan_speed
       var right = Camera.GlobalTransform.Basis.X;
       var up = Vector3.Forward;
-      GD.Print("yooo");
 
       Camera.Position += ((-right * eventMouseMotion.Relative.X) + (up * eventMouseMotion.Relative.Y)) * _panSpeed / (50f / _zoomLevel);
     }
@@ -76,7 +75,7 @@ public partial class CameraController : Control
     var origin = Camera.GlobalPosition;
     var direction = -Camera.GlobalTransform.Basis.Z.Normalized();
 
-    var p = new Plane(Vector3.Up, 0.25f * 0.5f);
+    var p = new Plane(Vector3.Up, 0.1f * 0.5f);
     var v = p.IntersectsRay(origin, direction);
 
     if (v.HasValue)

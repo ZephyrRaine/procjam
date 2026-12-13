@@ -21,7 +21,7 @@ shader_parameter/color_mid = Color(0.40185916, 0.40185916, 0.40185913, 1)
 shader_parameter/color_high = Color(1, 1, 1, 1)
 
 [sub_resource type="BoxMesh" id="BoxMesh_ekw50"]
-size = Vector3(100, 0.25, 100)
+size = Vector3(100, 0.1, 100)
 subdivide_width = 128
 subdivide_height = 32
 subdivide_depth = 128
