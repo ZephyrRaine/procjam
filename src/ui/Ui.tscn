@@ -326,7 +326,7 @@ script = ExtResource("7_lynp2")
 _texture_default = ExtResource("6_x84pg")
 _texture_hovered = ExtResource("8_fymwn")
 
-[node name="petridish" type="NinePatchRect" parent="bg" unique_id=351750005 node_paths=PackedStringArray("_dropRoot", "_resetButton")]
+[node name="petridish" type="NinePatchRect" parent="bg" unique_id=351750005 node_paths=PackedStringArray("_dropRoot", "_resetButton", "_petriDesc")]
 layout_mode = 1
 anchors_preset = 5
 anchor_left = 0.5
@@ -346,6 +346,8 @@ patch_margin_bottom = 10
 script = ExtResource("18_jhooq")
 _dropRoot = NodePath("dropRoot")
 _resetButton = NodePath("petri_reset")
+_petriDesc = NodePath("../SpecieInfo/MarginContainer/descLabel")
+_displayName = "specie A"
 _texture_default = ExtResource("9_fymwn")
 _texture_hovered = ExtResource("9_fymwn")
 
@@ -406,7 +408,7 @@ script = ExtResource("7_lynp2")
 _texture_default = ExtResource("20_05as6")
 _texture_hovered = ExtResource("21_qorxw")
 
-[node name="petridish2" type="NinePatchRect" parent="bg" unique_id=343305556 node_paths=PackedStringArray("_dropRoot", "_resetButton")]
+[node name="petridish2" type="NinePatchRect" parent="bg" unique_id=343305556 node_paths=PackedStringArray("_dropRoot", "_resetButton", "_petriDesc")]
 layout_mode = 1
 anchors_preset = 5
 anchor_left = 0.5
@@ -426,6 +428,8 @@ patch_margin_bottom = 10
 script = ExtResource("18_jhooq")
 _dropRoot = NodePath("dropRoot")
 _resetButton = NodePath("petri_reset")
+_petriDesc = NodePath("../SpecieInfo/MarginContainer/descLabel")
+_displayName = "specie B"
 _texture_default = ExtResource("9_fymwn")
 _texture_hovered = ExtResource("9_fymwn")
 
@@ -486,7 +490,7 @@ script = ExtResource("7_lynp2")
 _texture_default = ExtResource("20_05as6")
 _texture_hovered = ExtResource("21_qorxw")
 
-[node name="petridish3" type="NinePatchRect" parent="bg" unique_id=1116457216 node_paths=PackedStringArray("_dropRoot", "_resetButton")]
+[node name="petridish3" type="NinePatchRect" parent="bg" unique_id=1116457216 node_paths=PackedStringArray("_dropRoot", "_resetButton", "_petriDesc")]
 layout_mode = 1
 anchors_preset = 5
 anchor_left = 0.5
@@ -506,6 +510,8 @@ patch_margin_bottom = 10
 script = ExtResource("18_jhooq")
 _dropRoot = NodePath("dropRoot")
 _resetButton = NodePath("petri_reset")
+_petriDesc = NodePath("../SpecieInfo/MarginContainer/descLabel")
+_displayName = "specie C"
 _texture_default = ExtResource("9_fymwn")
 _texture_hovered = ExtResource("9_fymwn")
 
