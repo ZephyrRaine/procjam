@@ -1,0 +1,9 @@
+[gd_resource type="Resource" script_class="SpecieModifier" format=3 uid="uid://bsnqdbvffweya"]
+
+[ext_resource type="Script" uid="uid://co1c4do4rju7c" path="res://src/ui/SpecieModifier.cs" id="1_s454j"]
+
+[resource]
+script = ExtResource("1_s454j")
+DisplayName = "cordycepin"
+DisplayColor = Color(0.6417314, 0.18301618, 0.035309587, 1)
+Hunter = true

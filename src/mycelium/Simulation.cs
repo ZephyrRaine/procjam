@@ -101,6 +101,12 @@ public partial class Simulation : Node
     _species[index].ErraticMoveIntensity = Math.Clamp(_species[index].ErraticMoveIntensity + modifier.GrowthInstability, 0f, 10f);
 
     _species[index].SensorOffsetDst = Math.Clamp(_species[index].SensorOffsetDst + modifier.Thickness, 5f, 50f);
+
+    if (modifier.Hunter)
+    {
+      _species[index].Hunter = true;
+    }
+
   }
 
   public struct DiffusionParams
@@ -135,11 +141,11 @@ public partial class Simulation : Node
   {
     return new SimulationParams()
     {
-      MaxAgent = 5_000_000,
+      MaxAgent = 1_000_000,
       NumAgent = 0, // the first agents come from the initial food's Nest.ToSpawn (foodspawn.glsl)
       OutAgent = 0,
-      Width = 4096,
-      Height = 4096,
+      Width = 2048,
+      Height = 2048,
       NumFoods = FoodSettings.InitialCount,
       FoodRadius = FoodSettings.Radius,
       Delta = 0,
@@ -185,6 +191,7 @@ public partial class Simulation : Node
       };
     }
     species[0].TrailPref = trailHelper(new Vector4(0.05f, -1, 0.05f, 0.2f));
+    species[0].ColorFlag = flagHelper(true, false, true, false);
     species[1].TrailPref = trailHelper(new Vector4(-1, 0.05f, -1, 0.2f));
     species[2].TrailPref = trailHelper(new Vector4(0.05f, -1, 0.05f, 0.2f));
     return species;

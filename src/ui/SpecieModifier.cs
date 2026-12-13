@@ -7,12 +7,13 @@ using Godot;
 [GlobalClass]
 public partial class SpecieModifier : Resource
 {
-	[Export] public string DisplayName = "???";
-	[Export] public Color DisplayColor;
+  [Export] public string DisplayName = "???";
+  [Export] public Color DisplayColor;
 
-	[Export] public float GrowthSpeed;
-	[Export] public float GrowthInstability;
-	[Export] public float Thickness;
-	// ...
+  [Export] public float GrowthSpeed;
+  [Export] public float GrowthInstability;
+  [Export] public float Thickness;
+  [Export] public bool Hunter;
+  // ...
 
 }
