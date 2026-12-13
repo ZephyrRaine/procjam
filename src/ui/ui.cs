@@ -36,6 +36,11 @@ public partial class ui : Node
         scrollIndex = _mutagensRoot.GetChildCount() / 2;
       }
     }
+
+    foreach (var p in _petriDishes)
+    {
+      p.UpdateDisplayOnSimuRun(false);
+    }
   }
 
   public override void _Process(double delta)
@@ -93,22 +98,28 @@ public partial class ui : Node
       _simulation.StopSimulation();
       SetDisplayState(false);
       PetriDish.Selected = null;
+      foreach (var p in _petriDishes)
+      {
+        p.UpdateDisplayOnSimuRun(false);
+      }
     }
     else
     {
       Mutagen.Selected = null;
       Mutagen.DisplayCursorAspect(false);
-      for (int i = 0; i < _petriDishes.Length; i++)
+      for (var p = 0; p < _petriDishes.Length; p++)
       {
-        foreach (var modifier in _petriDishes[i].Modifiers)
+        foreach (var modifier in _petriDishes[p].Modifiers)
         {
-          _simulation.ModifySpecie(modifier, i);
+          _simulation.ModifySpecie(modifier, p);
         }
+        _petriDishes[p].UpdateDisplayOnSimuRun(true);
       }
       _simulation.ResetSimulation();
       SetDisplayState(true);
       scrollIndex = _mutagensRoot.GetChildCount() / 2;
     }
+
   }
 
   void SetDisplayState(bool isSimulationOn)

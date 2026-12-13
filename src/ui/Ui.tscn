@@ -19,6 +19,7 @@
 [ext_resource type="Texture2D" uid="uid://ctu0fanj11w2k" path="res://assets/sprites/petridish.png" id="9_fymwn"]
 [ext_resource type="Resource" uid="uid://bsnqdbvffweya" path="res://assets/specieModifiers/cordycepin.tres" id="9_to3mf"]
 [ext_resource type="Resource" uid="uid://d4hr1a4frh3n" path="res://assets/specieModifiers/wolfbane.tres" id="10_o2l43"]
+[ext_resource type="Resource" uid="uid://b7ls7to3pa3hi" path="res://assets/specieModifiers/orellanine.tres" id="11_42qd8"]
 [ext_resource type="Script" uid="uid://bcnubdqunwe2b" path="res://src/ui/PetriDish.cs" id="18_jhooq"]
 [ext_resource type="Texture2D" uid="uid://c4mamvglq5g0a" path="res://assets/sprites/spores.png" id="19_1iwhh"]
 [ext_resource type="Texture2D" uid="uid://bjx2bdnpbne7r" path="res://assets/sprites/petridish2.png" id="20_2x7tb"]
@@ -265,6 +266,46 @@ patch_margin_right = 10
 patch_margin_bottom = 10
 script = ExtResource("3_ry017")
 _modifier = ExtResource("10_o2l43")
+_label = NodePath("../../../../../bg/Zoom/MarginContainer/zoomLabel")
+_colorTexture = NodePath("../TextureRect")
+_texture_default = ExtResource("4_ry017")
+_texture_hovered = ExtResource("4_ry017")
+
+[node name="mutagen6" type="Control" parent="lens_closed/mutagens/dragRoot" unique_id=1255052141]
+anchors_preset = 0
+offset_left = 1190.0
+offset_top = 7.0
+offset_right = 1190.0
+offset_bottom = 7.0
+
+[node name="TextureRect" type="TextureRect" parent="lens_closed/mutagens/dragRoot/mutagen6" unique_id=408387549]
+modulate = Color(1, 0.07058824, 1, 1)
+layout_mode = 0
+offset_left = -125.0
+offset_top = -478.0
+offset_right = 131.0
+offset_bottom = 34.0
+texture = ExtResource("3_p3yy4")
+
+[node name="mutagen" type="NinePatchRect" parent="lens_closed/mutagens/dragRoot/mutagen6" unique_id=1133848643 node_paths=PackedStringArray("_label", "_colorTexture")]
+layout_mode = 1
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -125.0
+offset_top = -478.0
+offset_right = 131.0
+offset_bottom = 34.0
+grow_horizontal = 2
+mouse_filter = 0
+texture = ExtResource("4_ry017")
+region_rect = Rect2(0, 0, 256, 512)
+patch_margin_left = 10
+patch_margin_top = 10
+patch_margin_right = 10
+patch_margin_bottom = 10
+script = ExtResource("3_ry017")
+_modifier = ExtResource("11_42qd8")
 _label = NodePath("../../../../../bg/Zoom/MarginContainer/zoomLabel")
 _colorTexture = NodePath("../TextureRect")
 _texture_default = ExtResource("4_ry017")
@@ -671,10 +712,10 @@ layout_mode = 1
 anchors_preset = 1
 anchor_left = 1.0
 anchor_right = 1.0
-offset_left = -407.0
+offset_left = -430.0
 offset_top = 53.0
-offset_right = -187.0
-offset_bottom = 653.0
+offset_right = -160.0
+offset_bottom = 693.0
 grow_horizontal = 0
 texture = ExtResource("4_lynp2")
 patch_margin_left = 9
@@ -687,6 +728,10 @@ layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
+offset_left = 6.0
+offset_top = 9.0
+offset_right = -7.0
+offset_bottom = -7.0
 grow_horizontal = 2
 grow_vertical = 2
 theme_override_constants/margin_left = 8
@@ -697,8 +742,20 @@ theme_override_constants/margin_bottom = 8
 [node name="descLabel" type="Label" parent="bg/SpecieInfo/MarginContainer" unique_id=396098280]
 layout_mode = 2
 size_flags_vertical = 1
-text = "specie info
-TBD"
+text = "
+TODO:
+
+-modify species
+
+-launch simu
+
+-put food
+
+-put species
+
+-watch & learn
+
+-start again"
 label_settings = ExtResource("5_fymwn")
 
 [node name="mutagens" type="TextureRect" parent="." unique_id=1258178591]

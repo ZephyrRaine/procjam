@@ -47,6 +47,7 @@ public partial class PetriDish : SimpleButton
       Mutagen.DisplayCursorAspect(false);
     }
   }
+
   public override void _GuiInput(InputEvent @event)
   {
     if (@event is InputEventMouseButton eventMouseButton && @event.IsPressed() && eventMouseButton.ButtonIndex is MouseButton.Left)
@@ -54,16 +55,9 @@ public partial class PetriDish : SimpleButton
       // if eventMouseButton.ButtonIndex == MouseButton.Left
       if (Simulation == null || !Simulation.IsRunning)
       {
-        if (Mutagen.Selected != null)
+        if (Mutagen.Selected != null && !isFood)
         {
-          var petriDrop = GD.Load<PackedScene>("res://src/ui/PetriDrop.tscn");
-          var drop = (TextureRect)petriDrop.Instantiate();
-          _dropRoot.AddChild(drop);
-          drop.Modulate = Mutagen.Selected.Modifier.DisplayColor;
-          drop.Position = new Vector2(GD.RandRange(60, 170), GD.RandRange(60, 120));
-          drop.Scale = new Vector2(GD.Randi() % 2 == 0 ? 1 : -1, GD.Randi() % 2 == 0 ? 1 : -1);
-
-          Modifiers.Add(Mutagen.Selected.Modifier);
+          TryAddModifier(Mutagen.Selected.Modifier);
           Mutagen.Selected = null;
           Mutagen.DisplayCursorAspect(false);
           _resetButton?.Visible = true;
@@ -75,6 +69,15 @@ public partial class PetriDish : SimpleButton
         Selected = this;
       }
       OnClick?.Invoke();
+    }
+  }
+
+  public void UpdateDisplayOnSimuRun(bool run)
+  {
+    _resetButton?.Visible = !run && Modifiers.Count > 0;
+    if (isFood)
+    {
+      Visible = run;
     }
   }
 
@@ -111,5 +114,48 @@ public partial class PetriDish : SimpleButton
         _petriDesc.Text += $"{pair.Key}\n____{pair.Value} cc\n\n";
       }
     }
+  }
+
+  /// <summary> Add Modifier if it's not neutralized by another one in the list (if so, the neutralizer is removed) </summary>
+  private void TryAddModifier(SpecieModifier newModif)
+  {
+    // food petri : returns
+    if (isFood)
+    {
+      return;
+    }
+
+    // no one can neutralize it: add
+    if (newModif.Neutralized == string.Empty)
+    {
+      AddModifier(newModif);
+    }
+    else
+    {
+      foreach (var m in Modifiers)
+      {
+        // NEutralizer found : remove it and return (no add)
+        if (newModif.Neutralized == m.DisplayName)
+        {
+          Modifiers.Remove(m);
+          _dropRoot.FindChild($"{newModif.Neutralized}*", false, false)?.QueueFree();
+          return;
+        }
+      }
+      // If no neutralizer, add
+      AddModifier(newModif);
+    }
+  }
+
+  private void AddModifier(SpecieModifier newModif)
+  {
+    var petriDrop = GD.Load<PackedScene>("res://src/ui/PetriDrop.tscn");
+    var drop = (TextureRect)petriDrop.Instantiate();
+    _dropRoot.AddChild(drop);
+    drop.Name = Mutagen.Selected.Modifier.DisplayName;
+    drop.Modulate = Mutagen.Selected.Modifier.DisplayColor;
+    drop.Position = new Vector2(GD.RandRange(60, 170), GD.RandRange(60, 120));
+    drop.Scale = new Vector2(GD.Randi() % 2 == 0 ? 1 : -1, GD.Randi() % 2 == 0 ? 1 : -1);
+    Modifiers.Add(newModif);
   }
 }
