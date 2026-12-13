@@ -6,7 +6,7 @@ public partial class CameraController : Control
   [Export] public MeshInstance3D MeshPlane;
   private float _zoomLevel;
   public float MinSize = 1f;
-  public float MaxSize = 80f;
+  public float MaxSize = 120f;
   public float ZoomLevel => _zoomLevel;
   public Vector3 CenterCamNoramlized;
   private float _zoomFactor = 5f;
