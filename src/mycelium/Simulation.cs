@@ -96,9 +96,10 @@ public partial class Simulation : Node
     float speed = _species[index].MoveSpeed;
     _species[index].MoveSpeed = Math.Clamp(speed + modifier.GrowthSpeed, 20f, 100f);
     float ratio = speed / _species[index].MoveSpeed;
-    _species[index].SuppLife *= ratio;
+    _species[index].SuppLife = _simulationParams.MaxLife * (ratio - 1);
 
-    _species[index].ErraticMoveIntensity = Math.Clamp(_species[index].ErraticMoveIntensity, 0f, 10f);
+    _species[index].ErraticMoveIntensity = Math.Clamp(_species[index].ErraticMoveIntensity + modifier.GrowthInstability, 0f, 10f);
+
     _species[index].SensorOffsetDst = Math.Clamp(_species[index].SensorOffsetDst + modifier.Thickness, 5f, 50f);
   }
 
