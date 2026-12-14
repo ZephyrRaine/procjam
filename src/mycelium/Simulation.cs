@@ -292,8 +292,6 @@ public partial class Simulation : Node
 
   private void InitCompute()
   {
-
-
     _simulationParams = _simulationParams with { NumAgent = 0, OutAgent = 0, Time = 0 };
     // Shader compute does the init now
     var agents = new AgentData[_simulationParams.MaxAgent];
@@ -432,7 +430,6 @@ public partial class Simulation : Node
     if (!float.IsFinite(pan))
       pan = 0.5f;
     pan = Mathf.Clamp(pan, 0f, 1f);
-
     foreach (var s in list)
     {
       FmodGameManager.Instance.SetParameter("event:/music", $"{s}_intensity", intensity);
@@ -447,11 +444,7 @@ public partial class Simulation : Node
 
   public void ResetSimulation()
   {
-    _speciesParamsFmod = new List<string>[3];
-    for (var i = 0; i < 3; i++)
-    {
-      _speciesParamsFmod[i] = [];
-    }
+
     RenderingServer.CallOnRenderThread(Callable.From(FreeComputeResources));
     InitCompute();
     InitDisplay();
@@ -461,6 +454,11 @@ public partial class Simulation : Node
   public void StopSimulation()
   {
     _isRunning = false;
+    _speciesParamsFmod = new List<string>[3];
+    for (var i = 0; i < 3; i++)
+    {
+      _speciesParamsFmod[i] = [];
+    }
   }
 
 
