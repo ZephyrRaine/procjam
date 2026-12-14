@@ -2,6 +2,10 @@ name: "Build and Deploy to Itch.io"
 
 on:
   push:
+    branches: ['**']   # branches only, so creating a release tag doesn't start a second run
+  release:
+    types: [published]
+  workflow_dispatch:   # adds a "Run workflow" button in the Actions tab
 
 permissions:
   contents: write
@@ -12,6 +16,8 @@ env:
   # NOTE: If your `project.godot` is at the repository root, set `PROJECT_PATH` to "."
   # If it's in a subdirectory, set it to the subdirectory name (e.g., "your-game")
   PROJECT_PATH: .
+  # debug on plain pushes, release for GitHub releases and manual "Run workflow"
+  EXPORT_MODE: ${{ github.event_name == 'push' && 'debug' || 'release' }}
 
 jobs:
 
@@ -53,7 +59,7 @@ jobs:
           mkdir -v -p build/windows
           EXPORT_DIR="$(readlink -f build)"
           cd $PROJECT_PATH
-          godot --headless --verbose --export-debug "Windows Desktop" "$EXPORT_DIR/windows/${EXPORT_NAME}.exe"
+          godot --headless --verbose --export-${EXPORT_MODE} "Windows Desktop" "$EXPORT_DIR/windows/${EXPORT_NAME}.exe"
 
       - name: Archive Build
         run: |
@@ -109,7 +115,7 @@ jobs:
           mkdir -v -p build/linux
           EXPORT_DIR="$(readlink -f build)"
           cd $PROJECT_PATH
-          godot --headless --verbose --export-debug "Linux" "$EXPORT_DIR/linux/${EXPORT_NAME}.x86_64"
+          godot --headless --verbose --export-${EXPORT_MODE} "Linux" "$EXPORT_DIR/linux/${EXPORT_NAME}.x86_64"
 
       - name: Archive Build
         run: |
@@ -165,7 +171,7 @@ jobs:
           mkdir -v -p build/mac
           EXPORT_DIR="$(readlink -f build)"
           cd $PROJECT_PATH
-          godot --headless --verbose --export-debug "macOS" "$EXPORT_DIR/mac/${EXPORT_NAME}-mac.zip"
+          godot --headless --verbose --export-${EXPORT_MODE} "macOS" "$EXPORT_DIR/mac/${EXPORT_NAME}-mac.zip"
 
       - name: Upload to GitHub Release (if this run is a release)
         if: ${{ github.event_name == 'release' }}
