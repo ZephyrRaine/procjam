@@ -7,3 +7,4 @@ script = ExtResource("1_dqt60")
 DisplayName = " β-glucans"
 DisplayColor = Color(0.37960762, 0.6094415, 0.9558558, 1)
 GrowthSpeed = 10.0
+FmodParam = "pad4"

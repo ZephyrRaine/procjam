@@ -8,3 +8,4 @@ DisplayName = "capsaicin"
 DisplayColor = Color(0.86531276, 0.80546093, 0, 1)
 Thickness = 10.0
 Neutralized = "orellanine"
+FmodParam = "noise4"

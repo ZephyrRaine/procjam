@@ -16,6 +16,7 @@ public partial class SpecieModifier : Resource
   [Export] public bool Hunter;
   [Export] public bool Repulsive;
   [Export] public string Neutralized;
+  [Export] public string FmodParam;
   // ...
 
 }

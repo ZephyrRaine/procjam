@@ -138,7 +138,8 @@ grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
 
-[node name="ui" parent="FinalDisplay" unique_id=1082687215 node_paths=PackedStringArray("_cameraController", "_simulation") instance=ExtResource("5_x3gab")]
+[node name="ui" parent="FinalDisplay" unique_id=1082687215 node_paths=PackedStringArray("_cameraController", "_simulation", "_resolutionButtons") instance=ExtResource("5_x3gab")]
 mouse_filter = 2
 _cameraController = NodePath("../../3dView")
 _simulation = NodePath("../..")
+_resolutionButtons = []

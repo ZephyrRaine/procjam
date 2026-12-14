@@ -7,3 +7,4 @@ script = ExtResource("1_s454j")
 DisplayName = "cordycepin"
 DisplayColor = Color(0.6417314, 0.18301618, 0.035309587, 1)
 Hunter = true
+FmodParam = "pluck2"

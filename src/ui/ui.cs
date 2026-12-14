@@ -59,6 +59,7 @@ public partial class ui : Node
     {
       p.UpdateDisplayOnSimuRun(false);
     }
+    FmodGameManager.Instance.PlayEvent("event:/lab");
   }
 
   public override void _Process(double delta)
@@ -115,6 +116,8 @@ public partial class ui : Node
   {
     if (_simulation.IsRunning)
     {
+      FmodGameManager.Instance.StopEvent("event:/music");
+      FmodGameManager.Instance.PlayEvent("event:/lab");
       _simulation.StopSimulation();
       SetDisplayState(false);
       PetriDish.Selected = null;
@@ -125,6 +128,8 @@ public partial class ui : Node
     }
     else
     {
+      FmodGameManager.Instance.StopEvent("event:/lab");
+      FmodGameManager.Instance.PlayEvent("event:/music");
       Mutagen.Selected = null;
       Mutagen.DisplayCursorAspect(false);
       for (var p = 0; p < _petriDishes.Length; p++)

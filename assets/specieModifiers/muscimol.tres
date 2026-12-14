@@ -7,3 +7,4 @@ script = ExtResource("1_cgq8i")
 DisplayName = "muscimol"
 DisplayColor = Color(0.9053126, 0.34319884, 0.8439565, 1)
 GrowthInstability = 1.0
+FmodParam = "pluck4"

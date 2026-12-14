@@ -87,6 +87,7 @@ public partial class Simulation : Node
 
   };
   SpeciesParams[] _species;
+  List<string>[] _speciesParamsFmod;
 
   public void ModifySpecie(SpecieModifier modifier, int index)
   {
@@ -127,7 +128,7 @@ public partial class Simulation : Node
         _species[i].TrailPref = trailHelper(trailPref);
       }
     }
-
+    _speciesParamsFmod[index].Add(modifier.FmodParam);
   }
 
   public struct DiffusionParams
@@ -267,6 +268,7 @@ public partial class Simulation : Node
   {
     _simulationParams = GetDefaultParams();
     _species = GetDefaultSpecies();
+
     _diffusionParams = GetDefaultDiffusionParams(_simulationParams.Width, _simulationParams.Height);
     _trailStats = new TrailStats
     {
@@ -277,15 +279,21 @@ public partial class Simulation : Node
       GRight = 0f,
       BRight = 0f
     };
+    _speciesParamsFmod = new List<string>[3];
+    for (var i = 0; i < 3; i++)
+    {
+      _speciesParamsFmod[i] = [];
+    }
     // launch via ui button
     //InitCompute();
     //InitDisplay();
-    FmodGameManager.Instance.PlayEvent("event:/music");
     FmodGameManager.Instance.SetBusVolume("bus:/", 0.3f);
   }
 
   private void InitCompute()
   {
+
+
     _simulationParams = _simulationParams with { NumAgent = 0, OutAgent = 0, Time = 0 };
     // Shader compute does the init now
     var agents = new AgentData[_simulationParams.MaxAgent];
@@ -362,11 +370,9 @@ public partial class Simulation : Node
     var foodBuffer = _foodManager.UpdateFromGpuBuffer(gpuFoods);
     _trailStats = GetDataFromBuffer<TrailStats>((int)Buffers.TrailStats);
 
-    FmodGameManager.Instance.SetParameter("event:/music", "noise4_intensity", 0.5f * (_trailStats.RLeft + _trailStats.RRight));
-    FmodGameManager.Instance.SetParameter("event:/music", "pluck2_intensity", 0.5f * (_trailStats.BLeft + _trailStats.BRight));
-
-    FmodGameManager.Instance.SetParameter("event:/music", "noise4_pan", ComputePan(_trailStats.RLeft, _trailStats.RRight));
-    FmodGameManager.Instance.SetParameter("event:/music", "pluck2_pan", ComputePan(_trailStats.BLeft, _trailStats.BRight));
+    ApplyFmodSettings(_speciesParamsFmod[0], _trailStats.RLeft, _trailStats.RRight);
+    ApplyFmodSettings(_speciesParamsFmod[1], _trailStats.GLeft, _trailStats.GRight);
+    ApplyFmodSettings(_speciesParamsFmod[2], _trailStats.BLeft, _trailStats.BRight);
 
     _simulationParams = _simulationParams with
     {
@@ -415,6 +421,25 @@ public partial class Simulation : Node
     // _computeManager.UpdateBuffer((int)Buffers.Environment, environmentImage.GetData());
   }
 
+  private void ApplyFmodSettings(List<string> list, float rLeft, float rRight)
+  {
+    if (!float.IsFinite(rLeft))
+      rLeft = 0f;
+    if (!float.IsFinite(rRight))
+      rRight = 0f;
+    var intensity = Mathf.Clamp(0.5f * (rLeft + rRight), 0f, 1f);
+    var pan = ComputePan(rLeft, rRight);
+    if (!float.IsFinite(pan))
+      pan = 0.5f;
+    pan = Mathf.Clamp(pan, 0f, 1f);
+
+    foreach (var s in list)
+    {
+      FmodGameManager.Instance.SetParameter("event:/music", $"{s}_intensity", intensity);
+      FmodGameManager.Instance.SetParameter("event:/music", $"{s}_pan", pan);
+    }
+  }
+
   public override void _PhysicsProcess(double delta)
   {
 
@@ -422,6 +447,11 @@ public partial class Simulation : Node
 
   public void ResetSimulation()
   {
+    _speciesParamsFmod = new List<string>[3];
+    for (var i = 0; i < 3; i++)
+    {
+      _speciesParamsFmod[i] = [];
+    }
     RenderingServer.CallOnRenderThread(Callable.From(FreeComputeResources));
     InitCompute();
     InitDisplay();

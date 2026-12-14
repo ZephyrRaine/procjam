@@ -8,3 +8,4 @@ DisplayName = "orellanine"
 DisplayColor = Color(0.15950006, 0.87, 0, 1)
 Thickness = -10.0
 Neutralized = "capsaicin"
+FmodParam = "basse2"

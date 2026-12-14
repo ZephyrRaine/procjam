@@ -31,23 +31,21 @@ public partial class FmodGameManager : Node
 
   public void PlayEvent(string eventId)
   {
-    var fmodEvent = FmodServerWrapper.CreateEventInstance(eventId);
-    AddChild(fmodEvent);
-    if (fmodEvent != null)
+    if (currentEvents.TryGetValue(eventId, out var existing))
     {
-      if (currentEvents.ContainsKey(eventId))
-      {
-        currentEvents[eventId].Stop();
-        // currentEvents[eventId].QueueFree();
-        // currentEvents.Remove(eventId);
-        currentEvents[eventId].Start();
-      }
-      else
-      {
-        currentEvents.Add(eventId, fmodEvent);
-        fmodEvent.Start();
-      }
+      existing.Start();
+      return;
     }
+
+    var fmodEvent = FmodServerWrapper.CreateEventInstance(eventId);
+    if (fmodEvent == null)
+    {
+      GD.PushWarning($"[FMOD] could not create event instance {eventId}");
+      return;
+    }
+    AddChild(fmodEvent);
+    currentEvents.Add(eventId, fmodEvent);
+    fmodEvent.Start();
   }
 
   public void StopEvent(string eventId)
