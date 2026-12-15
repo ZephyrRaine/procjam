@@ -50,6 +50,8 @@ public partial class ui : Node
       if (_playButton != null)
       {
         _playButton.OnClick += PlayPauseSimulation;
+        _playButton.MouseEntered += OnPlayMouseEntered;
+        _playButton.MouseExited += OnPlayMouseExit;
         _simulation.SetDebugPostProcess(true);
         scrollIndex = _mutagensRoot.GetChildCount() / 2;
       }
@@ -124,6 +126,7 @@ public partial class ui : Node
       _simulation.StopSimulation();
       SetDisplayState(false);
       PetriDish.Selected = null;
+      Mutagen.DisplayCursorAspect(false);
       foreach (var p in _petriDishes)
       {
         p.UpdateDisplayOnSimuRun(false);
@@ -158,5 +161,13 @@ public partial class ui : Node
     _playButton.ShowVariation(isSimulationOn ? 1 : 0);
     _zoomLabel.Text = "...";
     _resolution.Visible = !isSimulationOn;
+  }
+  void OnPlayMouseEntered()
+  {
+    Mutagen.DisplayCursorAspect(false);
+  }
+  void OnPlayMouseExit()
+  {
+    Mutagen.DisplayCursorAspect(Mutagen.Selected != null || PetriDish.Selected != null);
   }
 }

@@ -77,8 +77,6 @@ public partial class Simulation : Node
             var spawn = new SpawnNest() { Position = mousePos, NumAgents = FoodSettings.StartAgents, SpeciesIndex = (uint)specie_id, Infinite = false };
             _foodManager.TryAddAt(spawn.Position, spawn.NumAgents, spawn.Infinite, spawn.SpeciesIndex);
           }
-          PetriDish.Selected = null;
-          Mutagen.DisplayCursorAspect(false);
         }
       }
       else if (eventMouseButton.ButtonIndex == MouseButton.Right)
