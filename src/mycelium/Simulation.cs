@@ -453,6 +453,7 @@ public partial class Simulation : Node
 
   public void StopSimulation()
   {
+    _species = GetDefaultSpecies();
     _isRunning = false;
     _speciesParamsFmod = new List<string>[3];
     for (var i = 0; i < 3; i++)
