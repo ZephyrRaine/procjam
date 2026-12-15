@@ -87,7 +87,10 @@ public partial class ui : Node
       _zoom = newZoom;
     }
     // _zoomLabel.Text = $"x{(5 - (int)Math.Ceiling(newZoom) + 1) * 200}";//(50f - newZoom + 5f) * 20f)}";
-    _zoomLabel.Text = $"x{(10 - (int)Math.Ceiling(newZoom)) * 200}";//(50f - newZoom + 5f) * 20f)}";
+    // var zoom_factor = (20 - (int)Math.Ceiling(newZoom) + 1) * 100;
+    _zoomLabel.Text = $"x{Mathf.RoundToInt(_cameraController.MaxSize / _cameraController.ZoomLevel) * 100f}";
+
+    // _zoomLabel.Text = $"x{zoom_factor}";//(50f - newZoom + 5f) * 20f)}";
 
   }
 
