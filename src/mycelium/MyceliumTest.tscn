@@ -91,7 +91,7 @@ render_target_update_mode = 4
 [node name="CameraNode" type="Node3D" parent="3dView/SubViewportContainer/SubViewport" unique_id=1848831893]
 
 [node name="Camera3D" type="Camera3D" parent="3dView/SubViewportContainer/SubViewport/CameraNode" unique_id=1775155309]
-transform = Transform3D(1, 0, 0, 0, 0.8660254, 0.5, 0, -0.5, 0.8660254, 0, 25, 43.301)
+transform = Transform3D(1, 0, 0, 0, 0.8660254, 0.5, 0, -0.5, 0.8660254, 0, 76.385254, 131.45126)
 cull_mask = 1048574
 projection = 1
 current = true
@@ -138,8 +138,7 @@ grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
 
-[node name="ui" parent="FinalDisplay" unique_id=1082687215 node_paths=PackedStringArray("_cameraController", "_simulation", "_resolutionButtons") instance=ExtResource("5_x3gab")]
+[node name="ui" parent="FinalDisplay" unique_id=1082687215 node_paths=PackedStringArray("_cameraController", "_simulation") instance=ExtResource("5_x3gab")]
 mouse_filter = 2
 _cameraController = NodePath("../../3dView")
 _simulation = NodePath("../..")
-_resolutionButtons = []
